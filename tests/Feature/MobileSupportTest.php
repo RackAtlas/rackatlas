@@ -43,7 +43,10 @@ class MobileSupportTest extends TestCase
 
         $this->withToken($plain)->getJson('/api/v1/widget')
             ->assertOk()
-            ->assertJsonPath('servers', ['total' => 3, 'online' => 1, 'problems' => 1, 'offline' => 1])
+            ->assertJsonPath('servers.total', 3)
+            ->assertJsonPath('servers.online', 1)
+            ->assertJsonPath('servers.problems', 1)
+            ->assertJsonPath('servers.offline', 1)
             ->assertJsonPath('alerts.open', 2)
             ->assertJsonCount(2, 'alerts.items');
     }
@@ -99,6 +102,58 @@ class MobileSupportTest extends TestCase
         $this->assertNull(ApiToken::findByPlainToken($first->json('teams.0.token')));
         $this->assertSame(1, $team->apiTokens()->where('name', 'Android widget')->count());
         $this->assertSame(1, $other->apiTokens()->where('name', 'Android widget')->count());
+    }
+
+    public function test_the_widget_endpoint_lists_the_servers_worst_first_with_their_usage(): void
+    {
+        $team = Team::factory()->create();
+        $fine = $this->server($team, 'a-fine', ServerStatus::Online);
+        $busy = $this->server($team, 'b-busy', ServerStatus::Online);
+        $this->server($team, 'c-down', ServerStatus::Offline);
+        $busy->alerts()->create(['type' => AlertType::Resource, 'key' => 'cpu', 'opened_at' => now()]);
+        $metric = $fine->metrics()->create([
+            'collected_at' => now(), 'cpu_percent' => '42.4', 'cpu_cores' => 4, 'load_1' => '0.5', 'load_5' => '0.5', 'load_15' => '0.5',
+            'memory_total' => 1000, 'memory_used' => 250, 'swap_total' => 0, 'swap_used' => 0, 'uptime_seconds' => 10,
+        ]);
+        $metric->disks()->create(['device' => '/dev/sda1', 'mount' => '/', 'filesystem' => 'ext4', 'total_bytes' => 100 * 1024 ** 3, 'used_bytes' => 61 * 1024 ** 3]);
+        [, $plain] = ApiToken::issue($team, $team->owner, 'Widget', [ApiToken::SCOPE_SERVERS]);
+
+        $this->withToken($plain)->getJson('/api/v1/widget')
+            ->assertOk()
+            ->assertJsonPath('servers.items.0.name', 'c-down')
+            ->assertJsonPath('servers.items.0.state', 'offline')
+            ->assertJsonPath('servers.items.1.name', 'b-busy')
+            ->assertJsonPath('servers.items.1.state', 'problem')
+            ->assertJsonPath('servers.items.1.alert', 'resource')
+            ->assertJsonPath('servers.items.2.state', 'ok')
+            ->assertJsonPath('servers.items.2.cpu', 42)
+            ->assertJsonPath('servers.items.2.ram', 25)
+            ->assertJsonPath('servers.items.2.disk', 61);
+    }
+
+    public function test_each_phone_keeps_its_own_widget_keys(): void
+    {
+        $team = Team::factory()->create();
+        $user = $team->owner;
+        $app = fn () => $this->actingAs($user)->withHeader('User-Agent', 'RackAtlasApp');
+
+        $phone = $app()->postJson(route('widget-token.store'), ['device' => 'aaaaaaaa-1111'])->assertCreated();
+        $tablet = $app()->postJson(route('widget-token.store'), ['device' => 'bbbbbbbb-2222'])->assertCreated();
+        $phoneAgain = $app()->postJson(route('widget-token.store'), ['device' => 'aaaaaaaa-1111'])->assertCreated();
+
+        $this->assertNull(ApiToken::findByPlainToken($phone->json('teams.0.token')));
+        $this->assertNotNull(ApiToken::findByPlainToken($tablet->json('teams.0.token')));
+        $this->assertNotNull(ApiToken::findByPlainToken($phoneAgain->json('teams.0.token')));
+        $this->assertSame(2, $team->apiTokens()->count());
+    }
+
+    public function test_a_widget_key_needs_a_plain_device_name(): void
+    {
+        $team = Team::factory()->create();
+
+        $this->actingAs($team->owner)->withHeader('User-Agent', 'RackAtlasApp')
+            ->postJson(route('widget-token.store'), ['device' => '../../etc'])
+            ->assertUnprocessable();
     }
 
     public function test_a_team_without_access_to_servers_gets_no_widget_key(): void

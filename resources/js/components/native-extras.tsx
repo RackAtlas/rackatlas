@@ -100,8 +100,10 @@ export function NativeExtras() {
                         credentials: 'same-origin',
                         headers: {
                             Accept: 'application/json',
+                            'Content-Type': 'application/json',
                             'X-XSRF-TOKEN': xsrfToken(),
                         },
+                        body: JSON.stringify({ device: state.installId }),
                     },
                 );
 
@@ -111,15 +113,14 @@ export function NativeExtras() {
                         teams: { id: number; name: string; token: string }[];
                     };
 
-                    await setWidgetTeams(data.teams, data.url);
-
-                    try {
-                        localStorage.setItem(WIDGET_TEAMS_KEY, teamSignature);
-                    } catch {
-                        // Harmless, see above.
+                    // Remembered only once the app really holds the keys, so a failure is retried at the next start.
+                    if (await setWidgetTeams(data.teams, data.url)) {
+                        try {
+                            localStorage.setItem(WIDGET_TEAMS_KEY, teamSignature);
+                        } catch {
+                            // Harmless, see above.
+                        }
                     }
-
-                    refreshWidget();
                 }
             } catch {
                 // The widget stays unconfigured until the next start.

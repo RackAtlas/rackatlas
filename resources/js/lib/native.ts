@@ -403,37 +403,52 @@ export function setScreenSecure(secure: boolean): void {
     callNative('RackAtlas', 'setSecure', { secure }).catch(() => {});
 }
 
-/** Gives the home-screen widgets a read-only key per team. Older app builds have no widget and ignore it. */
+/**
+ * Gives the home-screen widgets a read-only key per team. Older app builds have no widget and ignore it.
+ * Resolves to whether the app really stored the keys.
+ */
 export async function setWidgetTeams(
     teams: { id: number; name: string; token: string }[],
     baseUrl: string,
-): Promise<void> {
+): Promise<boolean> {
     if (!isNativeApp()) {
-        return;
+        return false;
     }
 
-    await callNative('RackAtlas', 'setWidget', { teams, baseUrl }).catch(
-        () => {},
-    );
+    try {
+        await callNative('RackAtlas', 'setWidget', { teams, baseUrl });
+
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 export async function widgetState(): Promise<{
     available: boolean;
     configured: boolean;
+    /** A stable id of this installation, so each phone gets its own keys. Missing in older builds. */
+    installId: string | null;
 }> {
+    const none = { available: false, configured: false, installId: null };
+
     if (!isNativeApp()) {
-        return { available: false, configured: false };
+        return none;
     }
 
     try {
-        const state = await callNative<{ configured?: boolean }>(
-            'RackAtlas',
-            'state',
-        );
+        const state = await callNative<{
+            configured?: boolean;
+            installId?: string;
+        }>('RackAtlas', 'state');
 
-        return { available: true, configured: Boolean(state?.configured) };
+        return {
+            available: true,
+            configured: Boolean(state?.configured),
+            installId: state?.installId ?? null,
+        };
     } catch {
-        return { available: false, configured: false };
+        return none;
     }
 }
 
