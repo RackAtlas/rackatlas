@@ -51,6 +51,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { errorMessage, ServerApiError, serverRequest } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/firewall';
+import { PageIntro } from '@/components/page-intro';
 
 type Rule = {
     spec: string;
@@ -250,14 +251,10 @@ export default function FirewallPage({ team, servers, canManage, selected }: Pro
             <Head title={t('Firewall')} />
 
             <div className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-5 p-4 md:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t('Firewall')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t(
-                            'Rules of ufw, the ports that listen and fail2ban. Risky changes are put back by the server itself unless you keep them.',
-                        )}
-                    </p>
-                </div>
+                <PageIntro
+                    title={t('Firewall')}
+                    description={t('Rules of ufw, the ports that listen and fail2ban. Risky changes are put back by the server itself unless you keep them.')}
+                />
 
                 {servers.length === 0 ? (
                     <NoSshServers team={team} />

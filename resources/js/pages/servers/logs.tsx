@@ -352,7 +352,7 @@ export default function Logs({
         <>
             <Head title={t('Logs')} />
 
-            <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-6 p-4 md:p-6 lg:h-[calc(100svh-5rem)] lg:overflow-hidden">
+            <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-6 p-4 md:p-6 lg:h-[calc(100svh-5rem-var(--server-header-height,0px))] lg:overflow-hidden">
                 <div className="space-y-1 lg:shrink-0">
                     <h1 className="text-2xl font-semibold">{t('Logs')}</h1>
                     <p className="text-sm text-muted-foreground">

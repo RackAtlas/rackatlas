@@ -46,6 +46,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useTranslation } from '@/hooks/use-translation';
+import { useCurrentServer } from '@/lib/server-nav';
 import { dotClass } from '@/lib/server-colors';
 import { cn } from '@/lib/utils';
 import { terminal } from '@/routes';
@@ -160,6 +161,7 @@ export default function TerminalPage({
     snippets,
 }: Props) {
     const { t } = useTranslation();
+    const pinned = useCurrentServer();
     const [sessions, setSessions] = useState<Session[]>([]);
     const [activeId, setActiveId] = useState<number | null>(null);
     const [search, setSearch] = useState('');
@@ -295,6 +297,20 @@ export default function TerminalPage({
                     },
                 ),
             );
+
+            // Opened from a server: a shell on it, unless one came back already.
+            const wanted = pinned
+                ? servers.find(
+                      (server) => server.id === pinned.id && server.can_connect,
+                  )
+                : undefined;
+
+            if (
+                wanted &&
+                !reopened.some((item) => item.serverId === wanted.id)
+            ) {
+                open(wanted);
+            }
 
             if (reopened.length > 0) {
                 toast.info(
@@ -534,12 +550,12 @@ export default function TerminalPage({
             <Head title={t('Terminal')} />
             <div
                 className={cn(
-                    'mx-auto flex w-full max-w-[100rem] flex-col gap-4 p-4 md:p-6 lg:h-[calc(100svh-5rem)] lg:overflow-hidden',
+                    'mx-auto flex w-full max-w-[100rem] flex-col gap-4 p-4 md:p-6 lg:h-[calc(100svh-5rem-var(--server-header-height,0px))] lg:overflow-hidden',
                     fullscreen &&
                         'fixed inset-0 z-50 h-svh max-w-none gap-0 bg-background p-0 md:p-0 lg:h-svh',
                 )}
             >
-                {!fullscreen && (
+                {!fullscreen && !pinned && (
                     <div className="shrink-0">
                         <h1 className="text-2xl font-semibold">
                             {t('Terminal')}

@@ -57,7 +57,7 @@ import type { Auth, NavItem } from '@/types';
 type Tab = NavItem & { icon: LucideIcon; exact?: boolean };
 
 const tabs: Tab[] = [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid, exact: true },
+    { title: 'Overview', href: dashboard(), icon: LayoutGrid, exact: true },
     { title: 'Servers', href: serversIndex(), icon: Server },
     { title: 'Metrics', href: metricsIndex(), icon: Activity },
     { title: 'Logs', href: logsIndex(), icon: ScrollText },

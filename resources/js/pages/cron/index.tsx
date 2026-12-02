@@ -55,6 +55,7 @@ import { errorMessage, serverRequest } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/cron';
 import { index as filesIndex } from '@/routes/files';
+import { PageIntro } from '@/components/page-intro';
 
 type Job = {
     line: number;
@@ -190,12 +191,10 @@ export default function CronPage({ team, servers, canManage, selected }: Props) 
             <Head title={t('Cron and timers')} />
 
             <div className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-5 p-4 md:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t('Cron and timers')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Jobs that run on a schedule: the crontabs of the users, the system cron files and the systemd timers.')}
-                    </p>
-                </div>
+                <PageIntro
+                    title={t('Cron and timers')}
+                    description={t('Jobs that run on a schedule: the crontabs of the users, the system cron files and the systemd timers.')}
+                />
 
                 {servers.length === 0 ? (
                     <NoSshServers team={team} />
