@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Servers;
 use App\Http\Controllers\Controller;
 use App\Jobs\ExplainLog;
 use App\Models\ServerLog;
+use App\Services\Ai\AiClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -74,7 +75,7 @@ class LogController extends Controller
                 'level' => $filters['level'] ?? null,
                 'status' => $status,
             ],
-            'ai_enabled' => (bool) config('watch.llm.enabled'),
+            'ai_enabled' => app(AiClient::class)->enabled(),
             'open_count' => $scoped()->open()->count(),
             'retention_days' => ServerLog::RETENTION_DAYS,
             'generated_at' => now()->toIso8601String(),
@@ -94,14 +95,14 @@ class LogController extends Controller
     }
 
     /**
-     * Ask the local model to analyse one entry now, also an old or resolved one.
+     * Ask the AI model to analyse one entry now, also an old or resolved one.
      */
     public function analyze(Request $request, ServerLog $log): RedirectResponse
     {
         $this->authorizeLog($request, $log);
 
-        if (! config('watch.llm.enabled')) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('The local AI model is switched off.')]);
+        if (! app(AiClient::class)->enabled()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('The AI model is switched off.')]);
 
             return back();
         }

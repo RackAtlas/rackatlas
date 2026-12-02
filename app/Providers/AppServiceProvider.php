@@ -6,6 +6,9 @@ use App\Listeners\DisableBiometricsOnLogout;
 use App\Listeners\LogAuthActivity;
 use App\Listeners\RemoveFcmTokensOnLogout;
 use App\Models\User;
+use App\Services\Ai\AiClient;
+use App\Services\Ai\AnthropicCompatibleClient;
+use App\Services\Ai\OpenAiCompatibleClient;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -29,7 +32,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(AiClient::class, fn (): AiClient => match (config('ai.provider')) {
+            'anthropic' => new AnthropicCompatibleClient,
+            default => new OpenAiCompatibleClient,
+        });
     }
 
     /**

@@ -28,17 +28,4 @@ return [
         'disk_days' => (int) env('WATCH_DISK_DAYS', 3),
     ],
 
-    // A local language model that explains an anomaly in a few sentences. It never decides anything.
-    'llm' => [
-        'enabled' => (bool) env('WATCH_LLM_ENABLED', false),
-        'url' => env('WATCH_LLM_URL', 'http://127.0.0.1:11434'),
-        'model' => env('WATCH_LLM_MODEL', 'qwen3:8b'),
-        'timeout' => (int) env('WATCH_LLM_TIMEOUT', 240),
-        'keep_alive' => env('WATCH_LLM_KEEP_ALIVE', '30m'),
-        // Also look at every new error and critical log entry of a watched server.
-        'logs' => (bool) env('WATCH_LLM_LOGS', true),
-        'language' => env('WATCH_LLM_LANGUAGE', 'Slovak'),
-        'queue' => env('WATCH_LLM_QUEUE', 'llm'),
-    ],
-
 ];

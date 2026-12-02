@@ -77,6 +77,7 @@ class RedisKeyBrowserTest extends TestCase
 
         $this->assertSame(['session:1', 'session:2'], array_column($page['keys'], 'key'));
         $this->assertSame(2, $page['database']);
+        $this->assertSame(2, $page['total']);
         $this->assertSame([['database' => 0, 'keys' => 1], ['database' => 2, 'keys' => 2]], $page['databases']);
         $this->assertContains('8.8.8.8:6379/2', $this->connections);
     }
@@ -87,7 +88,10 @@ class RedisKeyBrowserTest extends TestCase
         $server = $this->redis();
 
         $this->assertNull($browser->read($server, 'token'));
-        $this->assertSame('abc', $browser->read($server, 'token', 3)['value']);
+        $token = $browser->read($server, 'token', 3);
+        $this->assertSame('abc', $token['value']);
+        $this->assertSame(59, $token['memory']);
+        $this->assertSame('embstr', $token['encoding']);
         $this->assertTrue($browser->delete($server, 'token', 3));
     }
 
@@ -109,6 +113,7 @@ class RedisKeyBrowserTest extends TestCase
         $page = $browser->scan($server, null, null, null);
 
         $this->assertTrue($page['cluster']);
+        $this->assertSame(3, $page['total']);
         $this->assertEqualsCanonicalizing(['user:1', 'user:2', 'user:3'], array_column($page['keys'], 'key'));
         $this->assertSame([], array_filter($this->connections, fn (string $c) => str_starts_with($c, '10.')));
     }
@@ -177,6 +182,9 @@ class FakeRedisClient extends Client
             $command === 'STRLEN' => strlen($this->keys[$arguments[1]] ?? ''),
             $command === 'GET' => $this->keys[$arguments[1]] ?? null,
             $command === 'EXISTS' => (int) isset($this->keys[$arguments[1]]),
+            $command === 'DBSIZE' => count($this->keys),
+            $command === 'MEMORY' => isset($this->keys[$arguments[2]]) ? 56 + strlen($this->keys[$arguments[2]]) : null,
+            $command === 'OBJECT' => isset($this->keys[$arguments[2]]) ? 'embstr' : null,
             $command === 'DEL' => (function () use ($arguments) {
                 $existed = isset($this->keys[$arguments[1]]);
                 unset($this->keys[$arguments[1]]);

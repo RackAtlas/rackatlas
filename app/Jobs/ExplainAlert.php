@@ -3,14 +3,14 @@
 namespace App\Jobs;
 
 use App\Models\ServerAlert;
-use App\Services\Watch\LocalLlm;
+use App\Services\Ai\AiClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Asks the local model for a short explanation of an alert and stores it with the alert.
+ * Asks the AI model for a short explanation of an alert and stores it with the alert.
  * It runs on its own queue (one worker), so a slow model never delays the collection of metrics.
  */
 class ExplainAlert implements ShouldQueue
@@ -23,14 +23,14 @@ class ExplainAlert implements ShouldQueue
 
     public function __construct(public readonly int $alertId)
     {
-        $this->onQueue((string) config('watch.llm.queue'));
+        $this->onQueue((string) config('ai.queue'));
     }
 
-    public function handle(LocalLlm $llm): void
+    public function handle(AiClient $ai): void
     {
         $alert = ServerAlert::query()->with('server')->find($this->alertId);
 
-        if ($alert === null || ! $llm->enabled() || $alert->resolved_at !== null || isset($alert->context['summary'])) {
+        if ($alert === null || ! $ai->enabled() || $alert->resolved_at !== null || isset($alert->context['summary'])) {
             return;
         }
 
@@ -62,7 +62,7 @@ class ExplainAlert implements ShouldQueue
             $logs !== '' ? "Open log entries:\n".$logs : null,
         ]));
 
-        $system = 'You are an operations assistant for a Linux administrator. Write in '.config('watch.llm.language')
+        $system = 'You are an operations assistant for a Linux administrator. Write in '.config('ai.language')
             .', in at most three short sentences, plain and natural, no markdown. '
             .'Sentence 1 starts with a verdict: either "Pravdepodobne neškodné" (harmless) or "Treba skontrolovať" (needs a look), then says why in a few words. '
             .'Sentence 2 says what you see in the numbers (use MB/s for network, name the server). Sentence 3, only if needed, says the one thing to check first. '
@@ -71,13 +71,13 @@ class ExplainAlert implements ShouldQueue
             .'Use only the data given and never invent numbers, processes or commands. If the data is not enough, say so.';
 
         try {
-            $summary = $llm->explain($system, $prompt);
+            $summary = $ai->complete($system, $prompt);
         } catch (Throwable $e) {
-            Log::warning('Local model could not explain an alert', ['alert' => $alert->id, 'error' => $e->getMessage()]);
+            Log::warning('AI model could not explain an alert', ['alert' => $alert->id, 'error' => $e->getMessage()]);
 
             return;
         }
 
-        $alert->update(['context' => [...($alert->context ?? []), 'summary' => mb_substr($summary, 0, 1500), 'model' => config('watch.llm.model')]]);
+        $alert->update(['context' => [...($alert->context ?? []), 'summary' => mb_substr($summary, 0, 1500), 'model' => $ai->model()]]);
     }
 }

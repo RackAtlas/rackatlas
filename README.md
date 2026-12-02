@@ -35,7 +35,7 @@ The screenshots show the built-in demo workspace with made-up servers.
 - **Alerts.** Thresholds for CPU, memory and disk, failed services, offline servers, databases and Redis. Per-server
   mute rules and maintenance mode.
 - **Anomaly detection.** Compares a server with its own last day (median + MAD) and forecasts disks that are about to fill.
-  Optionally explains incidents with a local LLM through [Ollama](https://ollama.com); nothing leaves your network.
+  Optionally explains incidents with an external AI model: any OpenAI-compatible or Anthropic-compatible API.
 - **Applications.** List systemd services, start, stop, restart, read the status and the journal. All over SSH, instantly.
 - **Docker.** Containers, state, restart and logs over SSH.
 - **MySQL and Redis.** Connections, throughput, replication topology, slow query insight and memory metrics.
@@ -104,7 +104,8 @@ Copy `.env.example` to `.env`. The most important settings:
 | `VAPID_*`                                  | Web Push keys. Generate with `php artisan webpush:keys`. |
 | `FIREBASE_CREDENTIALS`                     | Optional, for mobile push.                                                   |
 | `TERMINAL_*`                               | Address, port and shared secret of the terminal bridge.                      |
-| `WATCH_*`                                  | Continuous watching and the optional local LLM. See `resources/watch/README.md`. |
+| `WATCH_*`                                  | Continuous watching. See `resources/watch/README.md`.                        |
+| `AI_*`                                     | Optional AI model (OpenAI- or Anthropic-compatible) that explains incidents. |
 
 ### Long-running processes
 
@@ -118,7 +119,7 @@ Besides PHP-FPM (or any web server running the app), RackAtlas needs a few backg
 | SSR (optional)   | `php artisan inertia:start-ssr`          | Server-side rendering of the public pages               |
 | Terminal bridge  | `npm run terminal`                       | The web terminal                                        |
 | Watcher (opt.)   | `php artisan watch:run`                  | Continuous anomaly watching (see `resources/watch/README.md`) |
-| LLM queue (opt.) | `php artisan queue:work --queue=llm`     | Incident explanations from a local model                |
+| AI queue (opt.)  | `php artisan queue:work --queue=llm`     | Incident explanations from the AI model                 |
 
 Instead of `schedule:work` you can use cron: `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`.
 

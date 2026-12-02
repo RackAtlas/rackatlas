@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\ExplainLog;
+use App\Services\Ai\AiClient;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $level
  * @property string $source
  * @property string $message
- * @property string|null $ai_summary What the local model found in the entry, empty until it answered
+ * @property string|null $ai_summary What the AI model found in the entry, empty until it answered
  * @property string|null $ai_model
  * @property int $count
  * @property Carbon $occurred_at
@@ -35,12 +36,12 @@ class ServerLog extends Model
     public $timestamps = false;
 
     /**
-     * A new entry on a watched server is looked at by the local model.
+     * A new entry on a watched server is looked at by the AI model.
      */
     protected static function booted(): void
     {
         static::created(function (ServerLog $log): void {
-            if (config('watch.llm.enabled') && config('watch.llm.logs') && $log->server?->watch_enabled) {
+            if (app(AiClient::class)->enabled() && config('ai.explain_logs') && $log->server?->watch_enabled) {
                 ExplainLog::dispatch($log->id)->afterCommit();
             }
         });

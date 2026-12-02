@@ -176,7 +176,7 @@ function LogDetail({
                     </p>
                     {log.ai_model && (
                         <p className="text-xs text-muted-foreground">
-                            {t('Written by the local model :model. It can be wrong, check the message above.', { model: log.ai_model })}
+                            {t('Written by the AI model :model. It can be wrong, check the message above.', { model: log.ai_model })}
                         </p>
                     )}
                 </div>

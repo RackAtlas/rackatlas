@@ -1,4 +1,4 @@
-# Nonstop dohľad nad servermi (lokálne, bez cloudu)
+# Nonstop dohľad nad servermi
 
 Server zapnete v appke: **Servery → upraviť server → „Sledovať nonstop“**.
 
@@ -8,65 +8,56 @@ Server zapnete v appke: **Servery → upraviť server → „Sledovať nonstop�
 | --- | --- | --- |
 | Pravidlá (existujúce) | prahy CPU/RAM/disk, spadnuté služby, offline, DB, Redis | pri každom reporte agenta + každú minútu |
 | Odchýlky od normálu | porovná server s jeho vlastným posledným dňom (medián + MAD). Zachytí skok CPU, RAM, loadu, siete, ktorý nie je pre tento server bežný. Predpovedá aj plnenie disku („zaplní sa o 2 dni“) | pri každom reporte + každých 15 s vo `watch:run` |
-| Lokálny model | krátke vysvetlenie incidentu (čo sa asi deje, čo skontrolovať). **Nerozhoduje** o alerte, len ho dopĺňa | po otvorení alertu, vo vlastnej fronte `llm` |
+| AI model (voliteľný) | krátke vysvetlenie incidentu (čo sa asi deje, čo skontrolovať). **Nerozhoduje** o alerte, len ho dopĺňa | po otvorení alertu, vo vlastnej fronte `llm` |
 
-Všetko beží u vás. Model komunikuje len s vašou Ollamou.
+Pravidlá a odchýlky bežia u vás. Na vysvetlenie sa posiela externému AI modelu (OpenAI-kompatibilné alebo Anthropic-kompatibilné API) len text alertu alebo logu, posledné merania a názvy procesov daného servera. Bez AI modelu všetko ostatné funguje rovnako.
 
 Vysvetlenie sa zobrazí na stránke servera v „Recent problems“. Notifikácia o alerte príde hneď, bez čakania na model.
 
-## 1. Model (Ollama, bez GPU)
+## 1. AI model (voliteľné)
 
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
+Model sa pripája cez `.env`. `AI_PROVIDER=openai` je akékoľvek OpenAI-kompatibilné Chat Completions API (OpenAI, OpenRouter, vLLM, LiteLLM…), `AI_PROVIDER=anthropic` je Anthropic-kompatibilné Messages API. Prázdne `AI_BASE_URL` použije oficiálny endpoint poskytovateľa.
 
-Ollama sa nainštaluje ako služba `ollama` na `127.0.0.1:11434`. Pre CPU-only server (EPYC) odporúčam obmedziť súbežnosť, aby model nezabral stroj:
-
-```bash
-sudo systemctl edit ollama
-```
-
-```ini
-[Service]
-Environment="OLLAMA_NUM_PARALLEL=1"
-Environment="OLLAMA_MAX_LOADED_MODELS=1"
-Environment="OLLAMA_KEEP_ALIVE=30m"
-# nech model nezoberie celý stroj (napr. 8 jadier z viacerých):
-CPUQuota=800%
-Nice=10
-```
-
-```bash
-sudo systemctl restart ollama
-```
-
-Výber modelu (kvantizácia Q4, orientačne):
-
-| Model | RAM | Rýchlosť na EPYC |
-| --- | --- | --- |
-| `qwen3:4b` | ~3 GB | rýchly, na stručné vysvetlenia stačí |
-| `qwen3:8b` (predvolený) | ~6 GB | dobrý pomer kvalita/rýchlosť |
-| `qwen3:30b-a3b` | ~19 GB | najlepšia kvalita, na CPU stále použiteľný (MoE, aktívne ~3B) |
-
-Stiahnutie a skúška z appky:
-
-```bash
-php artisan watch:model --pull
-php artisan watch:model --ask="Čo je load average?"
-```
-
-## 2. Nastavenie `.env`
+Anthropic:
 
 ```dotenv
-WATCH_LLM_ENABLED=true
-WATCH_LLM_URL=http://127.0.0.1:11434
-WATCH_LLM_MODEL=qwen3:8b
-WATCH_LLM_LANGUAGE=Slovak
+AI_ENABLED=true
+AI_PROVIDER=anthropic
+AI_API_KEY=sk-ant-...
+AI_MODEL=claude-sonnet-5-5
+AI_ANTHROPIC_EFFORT=low
+AI_LANGUAGE=Slovak
 ```
 
-Ak je Ollama na inom stroji, dajte jeho adresu do `WATCH_LLM_URL` (a nevystavujte port 11434 do internetu).
+OpenAI-kompatibilné (napr. OpenRouter; pre vlastný vLLM dajte `AI_BASE_URL=http://host:8000/v1`):
 
-## 3. Watcher a fronta pre model (systemd)
+```dotenv
+AI_ENABLED=true
+AI_PROVIDER=openai
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_API_KEY=sk-or-...
+AI_MODEL=anthropic/claude-sonnet-5-5
+AI_LANGUAGE=Slovak
+```
+
+Priamo OpenAI chce pri novších modeloch `AI_OPENAI_TOKEN_PARAMETER=max_completion_tokens` a prázdne `AI_TEMPERATURE`.
+
+| Premenná | Predvolené | Význam |
+| --- | --- | --- |
+| `AI_TIMEOUT` | 120 | sekundy čakania na jednu odpoveď |
+| `AI_MAX_TOKENS` | 4096 | najdlhšia odpoveď (modely, ktoré premýšľajú, do nej rátajú aj premýšľanie) |
+| `AI_TEMPERATURE` | prázdne | prázdne = predvolené modelu (novšie modely iné hodnoty odmietnu) |
+| `AI_EXPLAIN_LOGS` | true | vysvetliť aj každý nový error/critical log sledovaného servera |
+| `AI_QUEUE` | `llm` | fronta, na ktorej bežia vysvetlenia |
+
+Skúška z appky:
+
+```bash
+php artisan ai:test
+php artisan ai:test --ask="Čo je load average?"
+```
+
+## 2. Watcher a fronta pre model (systemd)
 
 `/etc/systemd/system/rackatlas-watch.service`:
 
@@ -91,7 +82,7 @@ WantedBy=multi-user.target
 
 ```ini
 [Unit]
-Description=RackAtlas queue worker pre lokálny model
+Description=RackAtlas queue worker pre AI model
 After=network.target
 
 [Service]
@@ -115,7 +106,7 @@ Existujúci worker (`queue:work` bez `--queue`) spracúva len frontu `default`, 
 
 Watcher sa po zaplnení pamäte (`WATCH_MEMORY_LIMIT_MB`, predvolene 256) sám ukončí a systemd ho spustí čistý. Ak by spadol úplne, každú minútu stále beží `servers:evaluate-alerts` (scheduler), ktorý tiež vyhodnocuje sledované servery.
 
-## 4. Kontrola, že to žije
+## 3. Kontrola, že to žije
 
 ```bash
 php artisan watch:run --once        # jedno kolo, vypíše počet sledovaných serverov

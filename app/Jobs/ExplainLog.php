@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\ServerLog;
-use App\Services\Watch\LocalLlm;
+use App\Services\Ai\AiClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Lets the local model read a new log entry together with what the server was doing and say what is wrong.
+ * Lets the AI model read a new log entry together with what the server was doing and say what is wrong.
  * It shares the queue of {@see ExplainAlert}, so one worker answers one question at a time.
  */
 class ExplainLog implements ShouldQueue
@@ -24,7 +24,7 @@ class ExplainLog implements ShouldQueue
 
     public function __construct(public readonly int $logId, public readonly bool $force = false)
     {
-        $this->onQueue((string) config('watch.llm.queue'));
+        $this->onQueue((string) config('ai.queue'));
     }
 
     /**
@@ -35,10 +35,10 @@ class ExplainLog implements ShouldQueue
         return 'log-ai-pending:'.$logId;
     }
 
-    public function handle(LocalLlm $llm): void
+    public function handle(AiClient $ai): void
     {
         try {
-            $this->explain($llm);
+            $this->explain($ai);
         } finally {
             Cache::forget(self::pendingKey($this->logId));
         }
@@ -49,12 +49,12 @@ class ExplainLog implements ShouldQueue
         Cache::forget(self::pendingKey($this->logId));
     }
 
-    private function explain(LocalLlm $llm): void
+    private function explain(AiClient $ai): void
     {
         $entry = ServerLog::query()->with('server')->find($this->logId);
 
         // New entries are only judged while they are open; the one who asks for it gets an answer for any entry.
-        if ($entry === null || ! $llm->enabled() || (! $this->force && ($entry->ai_summary !== null || $entry->resolved_at !== null))) {
+        if ($entry === null || ! $ai->enabled() || (! $this->force && ($entry->ai_summary !== null || $entry->resolved_at !== null))) {
             return;
         }
 
@@ -96,7 +96,7 @@ class ExplainLog implements ShouldQueue
         ]));
 
         $instructions = 'You are an operations assistant for a Linux administrator who reads a log entry from one of their servers. Write in '
-            .config('watch.llm.language').', plain and natural, no markdown, at most four short sentences. '
+            .config('ai.language').', plain and natural, no markdown, at most four short sentences. '
             .'Sentence 1 starts with a verdict: "Pravdepodobne neškodné" or "Treba skontrolovať" or "Závažné", and says in a few words what the entry is about. '
             .'Sentence 2 says what is wrong or what was found: name the program, file, service or error code from the entry. '
             .'Sentence 3 says the probable cause, using the server data only if it really fits. '
@@ -106,13 +106,13 @@ class ExplainLog implements ShouldQueue
             .'Use only the data given and never invent numbers, files or commands. If it is not enough to say, say so.';
 
         try {
-            $summary = $llm->explain($instructions, $prompt);
+            $summary = $ai->complete($instructions, $prompt);
         } catch (Throwable $e) {
-            Log::warning('Local model could not explain a log entry', ['log' => $entry->id, 'error' => $e->getMessage()]);
+            Log::warning('AI model could not explain a log entry', ['log' => $entry->id, 'error' => $e->getMessage()]);
 
             return;
         }
 
-        $entry->update(['ai_summary' => mb_substr($summary, 0, 1500), 'ai_model' => config('watch.llm.model')]);
+        $entry->update(['ai_summary' => mb_substr($summary, 0, 1500), 'ai_model' => $ai->model()]);
     }
 }

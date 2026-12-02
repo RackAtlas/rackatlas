@@ -132,11 +132,11 @@ class WatchTest extends TestCase
         $this->assertSame([], $this->openKeys($server));
     }
 
-    public function test_a_new_alert_on_a_watched_server_is_explained_by_the_local_model(): void
+    public function test_a_new_alert_on_a_watched_server_is_explained_by_the_ai_model(): void
     {
         Notification::fake();
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
 
         $this->openKeys($this->server(true));
 
@@ -156,21 +156,21 @@ class WatchTest extends TestCase
     public function test_the_explanation_is_stored_with_the_alert(): void
     {
         Notification::fake();
-        config(['watch.llm.enabled' => true, 'watch.llm.url' => 'http://llm.test']);
-        Http::fake(['llm.test/api/chat' => Http::response(['message' => ['content' => '<think>x</think>Proces php-fpm zaberá CPU.']])]);
+        config(['ai.enabled' => true, 'ai.provider' => 'openai', 'ai.model' => 'test-model', 'ai.base_url' => 'http://llm.test/v1']);
+        Http::fake(['llm.test/v1/chat/completions' => Http::response(['choices' => [['message' => ['content' => '<think>x</think>Proces php-fpm zaberá CPU.']]]])]);
 
         $server = $this->server(true);
         $this->openKeys($server);
 
         $alert = $server->alerts()->first();
         $this->assertSame('Proces php-fpm zaberá CPU.', $alert->fresh()->context['summary']);
-        Http::assertSent(fn ($request) => $request['model'] === config('watch.llm.model') && $request['stream'] === false);
+        Http::assertSent(fn ($request) => $request['model'] === 'test-model');
     }
 
     public function test_an_unreachable_model_does_not_break_the_alert(): void
     {
         Notification::fake();
-        config(['watch.llm.enabled' => true, 'watch.llm.url' => 'http://llm.test']);
+        config(['ai.enabled' => true, 'ai.provider' => 'openai', 'ai.model' => 'test-model', 'ai.base_url' => 'http://llm.test/v1']);
         Http::fake(['llm.test/*' => Http::response('down', 500)]);
 
         $server = $this->server(true);
@@ -272,10 +272,10 @@ class WatchTest extends TestCase
         $this->assertSame([], $this->openKeys($server));
     }
 
-    public function test_a_new_log_entry_of_a_watched_server_is_explained_by_the_local_model(): void
+    public function test_a_new_log_entry_of_a_watched_server_is_explained_by_the_ai_model(): void
     {
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
 
         $server = $this->server(true, 10);
         $log = $server->logs()->create(['level' => 'error', 'source' => 'nginx', 'message' => 'upstream timed out', 'count' => 1, 'occurred_at' => now()]);
@@ -286,7 +286,7 @@ class WatchTest extends TestCase
     public function test_log_entries_of_a_server_that_is_not_watched_are_not_sent_to_the_model(): void
     {
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
 
         $this->server(false, 10)->logs()->create(['level' => 'error', 'source' => 'nginx', 'message' => 'x', 'count' => 1, 'occurred_at' => now()]);
 
@@ -295,8 +295,8 @@ class WatchTest extends TestCase
 
     public function test_the_answer_of_the_model_is_stored_with_the_log_entry(): void
     {
-        config(['watch.llm.enabled' => true, 'watch.llm.model' => 'test-model']);
-        Http::fake(['*/api/chat' => Http::response(['message' => ['content' => 'Treba skontrolovať. Nginx nestíha.']])]);
+        config(['ai.enabled' => true, 'ai.provider' => 'openai', 'ai.model' => 'test-model']);
+        Http::fake(['*/chat/completions' => Http::response(['choices' => [['message' => ['content' => 'Treba skontrolovať. Nginx nestíha.']]]])]);
         Queue::fake();
 
         $server = $this->server(true, 10);

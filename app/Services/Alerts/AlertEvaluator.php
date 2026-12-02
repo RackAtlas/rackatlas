@@ -8,8 +8,8 @@ use App\Jobs\ExplainAlert;
 use App\Models\NotificationPreference;
 use App\Models\Server;
 use App\Notifications\ServerAlertNotification;
+use App\Services\Ai\AiClient;
 use App\Services\Watch\BaselineDetector;
-use App\Services\Watch\LocalLlm;
 use App\Support\DashboardSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -42,7 +42,7 @@ class AlertEvaluator
 
     public function __construct(
         private readonly BaselineDetector $baseline,
-        private readonly LocalLlm $llm,
+        private readonly AiClient $ai,
     ) {}
 
     /**
@@ -117,8 +117,8 @@ class AlertEvaluator
                 'opened_at' => now(),
             ]);
 
-            // A watched server gets a short explanation from the local model, which arrives later on its own queue.
-            if ($server->watch_enabled && $type !== AlertType::Offline && $this->llm->enabled()) {
+            // A watched server gets a short explanation from the AI model, which arrives later on its own queue.
+            if ($server->watch_enabled && $type !== AlertType::Offline && $this->ai->enabled()) {
                 ExplainAlert::dispatch($alert->id)->afterCommit();
             }
 

@@ -36,7 +36,7 @@ class LogAnalysisTest extends TestCase
     public function test_an_old_entry_can_be_analysed_on_request(): void
     {
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
         [$team, $log] = $this->resolvedLog();
 
         $this->actingAs($team->owner)->post(route('logs.analyze', $log))->assertRedirect();
@@ -47,7 +47,7 @@ class LogAnalysisTest extends TestCase
     public function test_the_page_says_that_an_analysis_is_running_and_asking_again_does_not_queue_a_second_one(): void
     {
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
         [$team, $log] = $this->resolvedLog();
 
         $this->actingAs($team->owner)->post(route('logs.analyze', $log));
@@ -71,7 +71,7 @@ class LogAnalysisTest extends TestCase
     public function test_an_entry_of_another_team_cannot_be_analysed(): void
     {
         Queue::fake();
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
         [, $log] = $this->resolvedLog();
 
         $this->actingAs(Team::factory()->create()->owner)->post(route('logs.analyze', $log))->assertForbidden();
@@ -81,8 +81,8 @@ class LogAnalysisTest extends TestCase
 
     public function test_the_forced_job_stores_the_answer_for_a_resolved_entry_and_clears_the_waiting_mark(): void
     {
-        config(['watch.llm.enabled' => true, 'watch.llm.model' => 'test-model']);
-        Http::fake(['*/api/chat' => Http::response(['message' => ['content' => 'Treba skontrolovať. Nginx nestíha.']])]);
+        config(['ai.enabled' => true, 'ai.provider' => 'openai', 'ai.model' => 'test-model']);
+        Http::fake(['*/chat/completions' => Http::response(['choices' => [['message' => ['content' => 'Treba skontrolovať. Nginx nestíha.']]]])]);
         [, $log] = $this->resolvedLog();
 
         app()->call([new ExplainLog($log->id, true), 'handle']);
@@ -93,7 +93,7 @@ class LogAnalysisTest extends TestCase
 
     public function test_the_automatic_job_leaves_a_resolved_entry_alone(): void
     {
-        config(['watch.llm.enabled' => true]);
+        config(['ai.enabled' => true, 'ai.model' => 'test-model']);
         Http::fake();
         [, $log] = $this->resolvedLog();
 

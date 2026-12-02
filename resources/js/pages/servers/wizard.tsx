@@ -649,7 +649,7 @@ export default function ServerWizard({
                                     </span>
                                     <span className="block text-muted-foreground">
                                         {t(
-                                            "Compares this server with its own normal behaviour as soon as data arrives, warns about unusual changes and disks that will fill up, and explains problems with the local model.",
+                                            "Compares this server with its own normal behaviour as soon as data arrives, warns about unusual changes and disks that will fill up, and explains problems with an AI model.",
                                         )}
                                     </span>
                                 </span>
