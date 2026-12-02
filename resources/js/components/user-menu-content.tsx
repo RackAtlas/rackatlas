@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Download, LogOut, Settings } from 'lucide-react';
+import { Download, LogOut, Settings, Smartphone } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -9,6 +9,7 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { useInstallPrompt } from '@/hooks/use-install-prompt';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { ANDROID_APK_URL, isNativeApp } from '@/lib/native';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
@@ -48,6 +49,18 @@ export function UserMenuContent({ user }: Props) {
                         {t('Settings')}
                     </Link>
                 </DropdownMenuItem>
+                {!isNativeApp() && (
+                    <DropdownMenuItem asChild>
+                        <a
+                            className="block w-full cursor-pointer"
+                            href={ANDROID_APK_URL}
+                            download
+                        >
+                            <Smartphone className="mr-2" />
+                            {t('Android app')}
+                        </a>
+                    </DropdownMenuItem>
+                )}
                 {canInstall && (
                     <DropdownMenuItem
                         className="cursor-pointer"

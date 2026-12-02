@@ -1,29 +1,13 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
-    Activity,
-    BookOpen,
-    CalendarClock,
-    ChevronUp,
-    Container,
-    Database,
-    DatabaseBackup,
-    FolderTree,
-    KeyRound,
-    Layers,
-    LayoutGrid,
     LogOut,
-    MemoryStick,
-    PackageCheck,
-    ScrollText,
-    Server,
+    Menu,
     Settings,
     Shield,
-    ShieldCheck,
-    SquareTerminal,
-    UserCog,
+    Smartphone,
+    Users,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -33,165 +17,128 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useTranslation } from '@/hooks/use-translation';
+import { ANDROID_APK_URL, isNativeApp } from '@/lib/native';
+import {
+    activeTab,
+    navLevelDot,
+    serverSections,
+    switchHref,
+    teamSections,
+    useCurrentServer,
+    useNavServers,
+} from '@/lib/server-nav';
+import type { ServerTab } from '@/lib/server-nav';
 import { cn } from '@/lib/utils';
-import { dashboard, logout, terminal } from '@/routes';
+import { dashboard, logout } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
-import { index as applicationsIndex } from '@/routes/applications';
-import { index as backupsIndex } from '@/routes/backups';
-import { index as cronIndex } from '@/routes/cron';
-import { index as databasesIndex } from '@/routes/databases';
-import { index as dockerIndex } from '@/routes/docker';
-import { index as documentsIndex } from '@/routes/documents';
-import { index as filesIndex } from '@/routes/files';
-import { index as firewallIndex } from '@/routes/firewall';
-import { index as logsIndex } from '@/routes/logs';
-import { index as metricsIndex } from '@/routes/metrics';
-import { index as redisIndex } from '@/routes/redis';
 import { edit as editProfile } from '@/routes/profile';
-import { index as serversIndex } from '@/routes/servers';
-import { index as sshKeysIndex } from '@/routes/ssh-keys';
-import { index as updatesIndex } from '@/routes/updates';
-import { index as serverUsersIndex } from '@/routes/server-users';
-import type { Auth, NavItem } from '@/types';
+import type { Auth } from '@/types';
 
-type Tab = NavItem & { icon: LucideIcon; exact?: boolean };
+const OPEN_EVENT = 'rackatlas:mobile-menu';
 
-const tabs: Tab[] = [
-    { title: 'Overview', href: dashboard(), icon: LayoutGrid, exact: true },
-    { title: 'Servers', href: serversIndex(), icon: Server },
-    { title: 'Metrics', href: metricsIndex(), icon: Activity },
-    { title: 'Logs', href: logsIndex(), icon: ScrollText },
+/** The tabs that make it into the bar, in this order of preference; the rest waits in the menu. */
+const TEAM_TABS = ['overview', 'metrics', 'logs', 'backups', 'terminal'];
+const SERVER_TABS = [
+    'overview',
+    'metrics',
+    'logs',
+    'terminal',
+    'docker',
+    'applications',
+    'network',
 ];
+const BAR_SIZE = 4;
 
-/** Everything else the sidebar offers, shown in the sheet behind the "More" tab. */
-const moreItems: Tab[] = [
-    {
-        title: 'Terminal',
-        permission: 'terminal.edit',
-        href: terminal(),
-        icon: SquareTerminal,
-    },
-    {
-        title: 'Applications',
-        permission: 'applications.view',
-        href: applicationsIndex(),
-        icon: Layers,
-    },
-    {
-        title: 'Docker',
-        permission: 'docker.view',
-        href: dockerIndex(),
-        icon: Container,
-    },
-    {
-        title: 'Files',
-        permission: 'files.view',
-        href: filesIndex(),
-        icon: FolderTree,
-    },
-    {
-        title: 'Firewall',
-        permission: 'firewall.view',
-        href: firewallIndex(),
-        icon: ShieldCheck,
-    },
-    {
-        title: 'Cron and timers',
-        permission: 'cron.view',
-        href: cronIndex(),
-        icon: CalendarClock,
-    },
-    {
-        title: 'Updates',
-        permission: 'updates.view',
-        href: updatesIndex(),
-        icon: PackageCheck,
-    },
-    {
-        title: 'Server users',
-        permission: 'server_users.view',
-        href: serverUsersIndex(),
-        icon: UserCog,
-    },
-    {
-        title: 'Backups',
-        permission: 'backups.view',
-        href: backupsIndex(),
-        icon: DatabaseBackup,
-    },
-    {
-        title: 'MySQL',
-        permission: 'databases.view',
-        href: databasesIndex(),
-        icon: Database,
-    },
-    {
-        title: 'Redis',
-        permission: 'redis.view',
-        href: redisIndex(),
-        icon: MemoryStick,
-    },
-    {
-        title: 'SSH keys',
-        permission: 'ssh_keys.view',
-        href: sshKeysIndex(),
-        icon: KeyRound,
-    },
-    {
-        title: 'Documentation',
-        permission: 'docs.view',
-        href: documentsIndex(),
-        icon: BookOpen,
-    },
-    { title: 'Settings', href: editProfile(), icon: Settings },
-];
+/** Open the menu sheet from anywhere, e.g. the server strip under the header. */
+export function openMobileMenu(): void {
+    window.dispatchEvent(new Event(OPEN_EVENT));
+}
 
 const tabClass =
     'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors';
 
 const iconPill = (active: boolean) =>
     cn(
-        'flex items-center justify-center transition-colors native:rounded-full native:px-4 native:py-1',
-        active && 'native:bg-primary/15',
+        'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+        active && 'bg-primary/15',
     );
 
+function pick(tabs: ServerTab[], preferred: string[]): ServerTab[] {
+    return preferred
+        .map((id) => tabs.find((tab) => tab.id === id))
+        .filter((tab): tab is ServerTab => !!tab)
+        .slice(0, BAR_SIZE);
+}
+
 /**
- * Thumb-reach navigation for phones. Hidden from the `md` breakpoint up, where the sidebar takes over.
+ * Thumb-reach navigation for phones, hidden from the `md` breakpoint up where the sidebar takes over.
+ * Like the sidebar it follows the scope: the team's views, or the tools of the server that is open.
+ * Everything else, and the switch between team and servers, sits in the menu sheet.
  */
 export function MobileTabBar() {
     const { t } = useTranslation();
     const { url, props } = usePage<{ auth: Auth }>();
-    const { currentUrl, isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+    const { isCurrentUrl } = useCurrentUrl();
     const { can } = usePermissions();
+    const server = useCurrentServer();
+    const servers = useNavServers();
     const [open, setOpen] = useState(false);
 
-    const isActive = (tab: Tab): boolean =>
-        tab.exact ? isCurrentUrl(tab.href) : isCurrentOrParentUrl(tab.href);
+    useEffect(() => {
+        const onOpen = () => setOpen(true);
+        window.addEventListener(OPEN_EVENT, onOpen);
 
-    const items: Tab[] = [
-        ...moreItems.filter((item) => !item.permission || can(item.permission)),
-        ...(props.auth.user.is_admin
-            ? [{ title: 'Administration', href: adminIndex(), icon: Shield }]
-            : []),
-    ];
-    const moreActive = items.some((item) =>
-        item.title === 'Settings'
-            ? currentUrl.startsWith('/app/settings')
-            : isCurrentOrParentUrl(item.href),
+        return () => window.removeEventListener(OPEN_EVENT, onOpen);
+    }, []);
+
+    // The chip of the open scope may sit far to the right in a long list of servers.
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        const frame = window.requestAnimationFrame(() =>
+            document
+                .querySelector(
+                    '[data-test="mobile-scope-chips"] [aria-current="true"]',
+                )
+                ?.scrollIntoView({ block: 'nearest', inline: 'center' }),
+        );
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [open]);
+
+    const sections = useMemo(
+        () => (server ? serverSections(server, can) : teamSections(can)),
+        // can only changes with the team, which reloads the page.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [server],
     );
+    const allTabs = sections.flatMap((section) => section.tabs);
+    const barTabs = pick(allTabs, server ? SERVER_TABS : TEAM_TABS);
+    const currentTabId = server
+        ? (activeTab(sections, url)?.tab.id ?? null)
+        : null;
+
+    const isActive = (tab: ServerTab): boolean =>
+        server ? currentTabId === tab.id : isCurrentUrl(tab.href);
+    const menuActive = !barTabs.some(isActive);
+
+    const go = () => setOpen(false);
 
     return (
         <>
             <nav
                 aria-label={t('Platform')}
-                className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/80 native:inset-x-3 native:bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] native:rounded-[1.75rem] native:border native:bg-background/70 native:pb-0 native:shadow-xl native:shadow-black/10 native:backdrop-blur-2xl native:backdrop-saturate-150 md:hidden"
+                className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden native:inset-x-3 native:bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] native:rounded-[1.75rem] native:border native:bg-background/70 native:pb-0 native:shadow-xl native:shadow-black/10 native:backdrop-blur-2xl"
+                data-test="mobile-tab-bar"
             >
                 <ul className="grid grid-cols-5">
-                    {tabs.map((tab) => {
+                    {barTabs.map((tab) => {
                         const active = isActive(tab);
 
                         return (
-                            <li key={tab.title}>
+                            <li key={tab.id}>
                                 <Link
                                     href={tab.href}
                                     prefetch
@@ -203,6 +150,7 @@ export function MobileTabBar() {
                                             ? 'text-primary'
                                             : 'text-muted-foreground active:text-foreground',
                                     )}
+                                    data-test={`mobile-tab-${tab.id}`}
                                 >
                                     <span className={iconPill(active)}>
                                         <tab.icon className="size-5" />
@@ -214,7 +162,11 @@ export function MobileTabBar() {
                             </li>
                         );
                     })}
-                    <li>
+                    <li
+                        className={cn(
+                            barTabs.length < BAR_SIZE && 'col-start-5',
+                        )}
+                    >
                         <button
                             type="button"
                             onClick={() => setOpen(true)}
@@ -224,16 +176,16 @@ export function MobileTabBar() {
                             data-test="mobile-more-button"
                             className={cn(
                                 tabClass,
-                                moreActive
+                                menuActive
                                     ? 'text-primary'
                                     : 'text-muted-foreground active:text-foreground',
                             )}
                         >
-                            <span className={iconPill(moreActive)}>
-                                <ChevronUp className="size-5" />
+                            <span className={iconPill(menuActive)}>
+                                <Menu className="size-5" />
                             </span>
                             <span className="max-w-full truncate">
-                                {t('More')}
+                                {t('Menu')}
                             </span>
                         </button>
                     </li>
@@ -243,52 +195,154 @@ export function MobileTabBar() {
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetContent
                     side="bottom"
-                    className="max-h-[60svh] gap-0 overflow-y-auto rounded-t-2xl pb-[env(safe-area-inset-bottom)] md:hidden"
+                    className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-3xl pb-[calc(env(safe-area-inset-bottom)+1rem)] md:hidden [&>button]:hidden"
                 >
-                    <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted" />
-                    <SheetTitle className="px-5 pt-3 pb-1 text-base">
-                        {t('More')}
-                    </SheetTitle>
+                    <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
+                    <SheetTitle className="sr-only">{t('Menu')}</SheetTitle>
                     <SheetDescription className="sr-only">
                         {t('Other sections of the app')}
                     </SheetDescription>
 
-                    <ul className="grid grid-cols-3 gap-2 p-4">
-                        {items.map((item) => (
-                            <li key={item.title}>
-                                <Link
-                                    href={item.href}
-                                    prefetch
-                                    onClick={() => setOpen(false)}
-                                    className={cn(
-                                        'flex h-full flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center text-xs font-medium active:bg-muted',
-                                        url.startsWith(
-                                            typeof item.href === 'string'
-                                                ? item.href
-                                                : item.href.url,
-                                        ) && 'border-primary/50 text-primary',
-                                    )}
-                                >
-                                    <item.icon className="size-6" />
-                                    {t(item.title)}
-                                </Link>
-                            </li>
-                        ))}
-                        <li>
+                    {/* Scope: the whole team or one server, the same switch as at the top of the sidebar. */}
+                    <div
+                        className="flex shrink-0 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pt-4 pb-1"
+                        data-test="mobile-scope-chips"
+                    >
+                        <Link
+                            href={dashboard()}
+                            onClick={go}
+                            aria-current={server ? undefined : 'true'}
+                            className={cn(
+                                'flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium',
+                                server
+                                    ? 'text-muted-foreground'
+                                    : 'border-primary/50 bg-primary/10 text-primary',
+                            )}
+                        >
+                            <Users className="size-4" />
+                            {t('Whole team')}
+                        </Link>
+                        {servers.map((other) => (
                             <Link
-                                href={logout()}
-                                as="button"
-                                onClick={() => {
-                                    setOpen(false);
-                                    router.flushAll();
-                                }}
-                                className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center text-xs font-medium active:bg-muted"
+                                key={other.id}
+                                href={switchHref(other, currentTabId, can)}
+                                onClick={go}
+                                aria-current={
+                                    other.id === server?.id ? 'true' : undefined
+                                }
+                                className={cn(
+                                    'flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm',
+                                    other.id === server?.id
+                                        ? 'border-primary/50 bg-primary/10 font-medium text-primary'
+                                        : 'text-foreground/80',
+                                )}
                             >
-                                <LogOut className="size-6" />
-                                {t('Log out')}
+                                <span
+                                    className={cn(
+                                        'size-2 rounded-full',
+                                        navLevelDot[other.level],
+                                    )}
+                                />
+                                {other.name}
                             </Link>
-                        </li>
-                    </ul>
+                        ))}
+                    </div>
+
+                    <div className="shrink-0 space-y-5 px-4 pt-4">
+                        {sections
+                            .filter((section) => section.id !== 'overview')
+                            .map((section) => (
+                                <section key={section.id}>
+                                    <h3 className="mb-2 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                        {t(section.title)}
+                                    </h3>
+                                    <ul className="grid grid-cols-3 gap-2">
+                                        {section.tabs.map((tab) => {
+                                            const active = isActive(tab);
+
+                                            return (
+                                                <li key={tab.id}>
+                                                    <Link
+                                                        href={tab.href}
+                                                        prefetch
+                                                        onClick={go}
+                                                        data-native-press
+                                                        className={cn(
+                                                            'flex h-full min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border bg-card p-2.5 text-center text-xs font-medium active:bg-muted',
+                                                            active &&
+                                                                'border-primary/50 bg-primary/10 text-primary',
+                                                        )}
+                                                    >
+                                                        <tab.icon className="size-5" />
+                                                        {t(tab.title)}
+                                                    </Link>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </section>
+                            ))}
+
+                        <section>
+                            <h3 className="mb-2 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                {t('Account')}
+                            </h3>
+                            <ul className="divide-y overflow-hidden rounded-2xl border bg-card text-sm">
+                                <li>
+                                    <Link
+                                        href={editProfile()}
+                                        onClick={go}
+                                        className={cn(
+                                            'flex items-center gap-3 px-4 py-3 active:bg-muted',
+                                            url.startsWith('/app/settings') &&
+                                                'text-primary',
+                                        )}
+                                    >
+                                        <Settings className="size-4" />
+                                        {t('Settings')}
+                                    </Link>
+                                </li>
+                                {props.auth.user.is_admin && (
+                                    <li>
+                                        <Link
+                                            href={adminIndex()}
+                                            onClick={go}
+                                            className="flex items-center gap-3 px-4 py-3 active:bg-muted"
+                                        >
+                                            <Shield className="size-4" />
+                                            {t('Administration')}
+                                        </Link>
+                                    </li>
+                                )}
+                                {!isNativeApp() && (
+                                    <li>
+                                        <a
+                                            href={ANDROID_APK_URL}
+                                            download
+                                            className="flex items-center gap-3 px-4 py-3 active:bg-muted"
+                                        >
+                                            <Smartphone className="size-4" />
+                                            {t('Android app')}
+                                        </a>
+                                    </li>
+                                )}
+                                <li>
+                                    <Link
+                                        href={logout()}
+                                        as="button"
+                                        onClick={() => {
+                                            go();
+                                            router.flushAll();
+                                        }}
+                                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-red-600 active:bg-muted dark:text-red-400"
+                                    >
+                                        <LogOut className="size-4" />
+                                        {t('Log out')}
+                                    </Link>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
                 </SheetContent>
             </Sheet>
         </>

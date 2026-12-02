@@ -164,6 +164,9 @@ function xsrfToken(): string {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
+/** The Android app, offered for download outside the app itself. */
+export const ANDROID_APK_URL = '/apps/app-release.apk';
+
 export const PUSH_CHOICE_KEY = 'ra_push';
 export const BIOMETRIC_ASKED_KEY = 'ra_biometrics_asked';
 export const PUSH_ANSWERED_EVENT = 'ra:push-answered';

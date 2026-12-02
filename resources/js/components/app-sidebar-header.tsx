@@ -1,11 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronLeft, Shield } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronsUpDown, Search, Shield } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { openCommandPalette } from '@/components/command-palette';
 import { FeedbackDialog } from '@/components/feedback-dialog';
 import { TeamSwitcher } from '@/components/team-switcher';
+import { openMobileMenu } from '@/components/mobile-tab-bar';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useTranslation } from '@/hooks/use-translation';
+import { navLevelDot, useCurrentServer } from '@/lib/server-nav';
 import { cn } from '@/lib/utils';
+import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -43,6 +48,87 @@ function NativeTopBar({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[] }) {
     );
 }
 
+/** Opens the command palette; the one search for servers, pages and actions. */
+function SearchButton() {
+    const { t } = useTranslation();
+    const [isMac, setIsMac] = useState(true);
+
+    useEffect(() => {
+        setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
+    }, []);
+
+    return (
+        <button
+            type="button"
+            onClick={openCommandPalette}
+            className="flex h-9 items-center gap-2 rounded-lg border bg-muted/40 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:w-64 lg:w-80"
+            aria-label={t('Search')}
+            data-test="header-search"
+        >
+            <Search className="size-4 shrink-0" />
+            <span className="hidden flex-1 text-left md:inline">
+                {t('Search…')}
+            </span>
+            <kbd className="hidden rounded border bg-background px-1.5 font-mono text-[10px] md:inline">
+                {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
+        </button>
+    );
+}
+
+/**
+ * On small screens the sidebar is folded away, so this strip says which server the page is about, leads
+ * back to the team and opens the menu with the server's tools and the switch to other servers.
+ */
+function MobileServerBar() {
+    const { t } = useTranslation();
+    const server = useCurrentServer();
+
+    if (!server) {
+        return null;
+    }
+
+    return (
+        <div
+            className="flex items-center gap-1 border-b bg-muted/30 px-2 py-1.5 md:hidden"
+            data-test="mobile-server-bar"
+        >
+            <Link
+                href={dashboard()}
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground active:bg-muted"
+                aria-label={t('Back to the team')}
+                title={t('Back to the team')}
+            >
+                <ArrowLeft className="size-4" />
+            </Link>
+            <button
+                type="button"
+                onClick={openMobileMenu}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1 text-left active:bg-muted"
+                aria-label={t('Server menu')}
+            >
+                <span
+                    className={cn(
+                        'size-2.5 shrink-0 rounded-full',
+                        navLevelDot[server.level],
+                    )}
+                />
+                <span className="grid min-w-0 flex-1 leading-tight">
+                    <span className="truncate text-sm font-semibold">
+                        {server.name}
+                    </span>
+                    {server.host && (
+                        <span className="truncate font-mono text-[11px] text-muted-foreground">
+                            {server.host}
+                        </span>
+                    )}
+                </span>
+                <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+            </button>
+        </div>
+    );
+}
+
 function AdminLink() {
     const { t } = useTranslation();
     const { props, url } = usePage<{ auth: { user: { is_admin?: boolean } } }>();
@@ -74,17 +160,19 @@ export function AppSidebarHeader({
     return (
         <>
             <NativeTopBar breadcrumbs={breadcrumbs} />
-            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/50 bg-background/95 px-4 backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 native:hidden md:h-16 md:px-4">
-                <div className="flex min-w-0 shrink items-center gap-2">
-                    <SidebarTrigger className="-ml-1" />
+            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-sidebar-border/50 bg-background/85 px-4 backdrop-blur-xl transition-[width,height] ease-linear native:hidden md:px-5">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
-                <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
+                <SearchButton />
+                <div className="flex min-w-0 shrink-0 items-center gap-2">
                     <FeedbackDialog />
                     <AdminLink />
                     <TeamSwitcher />
                 </div>
             </header>
+            <MobileServerBar />
         </>
     );
 }

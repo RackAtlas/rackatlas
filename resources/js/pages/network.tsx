@@ -15,6 +15,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { formatBytes, timeAgo } from '@/lib/dashboard';
 import { findingText, SENSITIVE_PORTS } from '@/lib/network';
+import { useCurrentServer } from '@/lib/server-nav';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/network';
 import { show as agentShow } from '@/routes/servers/agent';
@@ -91,6 +92,8 @@ export default function Network({
     fleet = null,
 }: Props) {
     const { t, locale } = useTranslation();
+    // Opened from a server: the sidebar already names it and switches between servers.
+    const insideServer = useCurrentServer() !== null;
 
     usePoll(60000, { only: ['server', 'report', 'fleet'] });
 
@@ -127,27 +130,29 @@ export default function Network({
 
     const controls = (
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <Select
-                value={fleet ? 'all' : server ? String(server.id) : undefined}
-                onValueChange={(value) =>
-                    go({ server: value === 'all' ? 'all' : Number(value) })
-                }
-            >
-                <SelectTrigger
-                    className="w-full sm:w-56"
-                    aria-label={t('Server')}
+            {!insideServer && (
+                <Select
+                    value={fleet ? 'all' : server ? String(server.id) : undefined}
+                    onValueChange={(value) =>
+                        go({ server: value === 'all' ? 'all' : Number(value) })
+                    }
                 >
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">{t('All servers')}</SelectItem>
-                    {servers.map((item) => (
-                        <SelectItem key={item.id} value={String(item.id)}>
-                            {item.name}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+                    <SelectTrigger
+                        className="w-full sm:w-56"
+                        aria-label={t('Server')}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">{t('All servers')}</SelectItem>
+                        {servers.map((item) => (
+                            <SelectItem key={item.id} value={String(item.id)}>
+                                {item.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
 
             <div
                 className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1"

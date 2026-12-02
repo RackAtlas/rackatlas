@@ -10,7 +10,6 @@ import { CommandPalette } from "@/components/command-palette";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { NativeExtras } from "@/components/native-extras";
 import { NativePush } from "@/components/native-push";
-import { ServerHeader } from "@/components/server-header";
 import { usePermissions } from "@/hooks/use-permissions";
 import { activeTab, serverSections, useCurrentServer } from "@/lib/server-nav";
 import type { AppLayoutProps, BreadcrumbItem } from "@/types";
@@ -49,7 +48,6 @@ export default function AppSidebarLayout({
                 <DemoBanner />
                 <ImpersonationBanner />
                 <AppSidebarHeader breadcrumbs={trail} />
-                {server && <ServerHeader key={server.id} server={server} />}
                 {children}
             </AppContent>
             <CommandPalette />

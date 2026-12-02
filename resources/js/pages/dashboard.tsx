@@ -1,6 +1,5 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import {
-    CheckCircle2,
     DatabaseBackup,
     LayoutDashboard,
     LayoutGrid,
@@ -13,9 +12,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import CustomizeSheet from '@/components/dashboard/customize-sheet';
+import FleetList from '@/components/dashboard/fleet-list';
 import FleetTable from '@/components/dashboard/fleet-table';
 import type { FleetSort } from '@/components/dashboard/fleet-table';
 import ServerCard from '@/components/dashboard/server-card';
+import SummaryTiles from '@/components/dashboard/summary-tiles';
+import type { SummaryFilter } from '@/components/dashboard/summary-tiles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -30,7 +32,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { evaluateServer, levelRank, timeAgo } from '@/lib/dashboard';
 import type { Evaluated } from '@/lib/dashboard';
 import { dotClass } from '@/lib/server-colors';
-import { cn } from '@/lib/utils';
+import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index as backupsIndex } from '@/routes/backups';
 import { create as createServer } from '@/routes/servers';
@@ -53,7 +55,7 @@ type Props = {
     backups: DashboardBackup[];
 };
 
-type StatusFilter = 'all' | 'attention' | 'healthy';
+type StatusFilter = SummaryFilter;
 type View = 'table' | 'grid';
 
 const POLLED = ['servers', 'history', 'backups', 'generated_at'];
@@ -84,8 +86,7 @@ function sortItems(
         (item.server.metrics?.net_rx_bps ?? -1) +
         (item.server.metrics?.net_tx_bps ?? 0);
     const value: Record<FleetSort, (item: Evaluated) => number> = {
-        status: (item) =>
-            levelRank[item.level] * 1000 + item.problems.length,
+        status: (item) => levelRank[item.level] * 1000 + item.problems.length,
         name: () => 0,
         cpu: (item) => item.cpu ?? -1,
         ram: (item) => item.ram ?? -1,
@@ -202,9 +203,6 @@ function OverviewContent({
         [servers],
     );
 
-    const attention = items.filter(needsAttention).length;
-    const healthy = items.filter((item) => item.level === 'ok').length;
-
     const visible = useMemo(() => {
         const needle = query.trim().toLowerCase();
 
@@ -231,30 +229,6 @@ function OverviewContent({
     const badBackups = backups.filter(
         (backup) => backup.last_status === 'failed' || backup.overdue,
     );
-    const filtered = status !== 'all' || category !== ALL || query !== '';
-
-    const statusChip = (
-        id: StatusFilter,
-        label: string,
-        count: number,
-        dot?: string,
-    ) => (
-        <button
-            type="button"
-            onClick={() => setStatus(status === id && id !== 'all' ? 'all' : id)}
-            className={cn(
-                'inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-sm transition-colors',
-                status === id
-                    ? 'border-primary/40 bg-primary/10 font-medium text-primary'
-                    : 'bg-card text-muted-foreground hover:text-foreground',
-            )}
-            data-test={`overview-filter-${id}`}
-        >
-            {dot && <span className={cn('size-2 rounded-full', dot)} />}
-            {label}
-            <span className="tabular-nums">{count}</span>
-        </button>
-    );
 
     return (
         <>
@@ -265,9 +239,9 @@ function OverviewContent({
             />
 
             <div className="mx-auto w-full max-w-[100rem] space-y-4 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h1 className="text-2xl font-semibold tracking-tight">
                             {t('Overview')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -277,7 +251,7 @@ function OverviewContent({
                             })}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -329,22 +303,26 @@ function OverviewContent({
                     </div>
                 ) : (
                     <>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {statusChip('all', t('All'), items.length)}
-                            {statusChip(
-                                'attention',
-                                t('Needs attention'),
-                                attention,
-                                attention > 0 ? 'bg-red-500' : 'bg-zinc-400',
-                            )}
-                            {statusChip(
-                                'healthy',
-                                t('Healthy'),
-                                healthy,
-                                'bg-emerald-500',
-                            )}
+                        <SummaryTiles
+                            items={items}
+                            backups={backups}
+                            backupsHref={toUrl(backupsIndex())}
+                            filter={status}
+                            onFilter={setStatus}
+                        />
 
-                            <div className="relative ml-auto w-full sm:w-56">
+                        <div className="flex flex-wrap items-center gap-2 pt-2">
+                            <h2 className="mr-auto text-sm font-medium">
+                                {status === 'all'
+                                    ? t('All servers')
+                                    : status === 'attention'
+                                      ? t('Needs attention')
+                                      : t('Healthy')}
+                                <span className="ml-1.5 text-muted-foreground tabular-nums">
+                                    {visible.length}
+                                </span>
+                            </h2>
+                            <div className="relative w-full sm:w-56">
                                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     type="search"
@@ -396,6 +374,7 @@ function OverviewContent({
                                 type="single"
                                 variant="outline"
                                 size="sm"
+                                className="hidden md:flex"
                                 value={view}
                                 onValueChange={(value) =>
                                     value && changeView(value as View)
@@ -441,13 +420,6 @@ function OverviewContent({
                             </Link>
                         )}
 
-                        {attention === 0 && !filtered && (
-                            <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
-                                <CheckCircle2 className="size-4" />
-                                {t('Everything looks fine')}
-                            </div>
-                        )}
-
                         {visible.length === 0 ? (
                             <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                                 {t('No server matches the filter.')}
@@ -466,15 +438,23 @@ function OverviewContent({
                             </div>
                         ) : view === 'table' ? (
                             <>
-                                <FleetTable
-                                    items={visible}
-                                    history={history}
-                                    thresholds={settings.thresholds}
-                                    generatedAt={generated_at}
-                                    sort={sort}
-                                    descending={descending}
-                                    onSort={changeSort}
-                                />
+                                <div className="md:hidden">
+                                    <FleetList
+                                        items={visible}
+                                        thresholds={settings.thresholds}
+                                    />
+                                </div>
+                                <div className="hidden md:block">
+                                    <FleetTable
+                                        items={visible}
+                                        history={history}
+                                        thresholds={settings.thresholds}
+                                        generatedAt={generated_at}
+                                        sort={sort}
+                                        descending={descending}
+                                        onSort={changeSort}
+                                    />
+                                </div>
                                 <p className="hidden text-xs text-muted-foreground md:block">
                                     <kbd className="rounded border px-1 font-mono">
                                         j

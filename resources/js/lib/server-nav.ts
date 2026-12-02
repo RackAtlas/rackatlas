@@ -1,10 +1,13 @@
 import { usePage } from '@inertiajs/react';
 import {
     Activity,
+    BookOpen,
     CalendarClock,
     Container,
     Database,
+    DatabaseBackup,
     FolderTree,
+    KeyRound,
     LayoutGrid,
     Layers,
     MemoryStick,
@@ -18,11 +21,16 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toUrl } from '@/lib/utils';
-import { terminal } from '@/routes';
+import { dashboard, terminal } from '@/routes';
 import { index as applicationsIndex } from '@/routes/applications';
+import { index as backupsIndex } from '@/routes/backups';
 import { index as cronIndex } from '@/routes/cron';
-import { show as databaseShow } from '@/routes/databases';
+import {
+    index as databasesIndex,
+    show as databaseShow,
+} from '@/routes/databases';
 import { index as dockerIndex } from '@/routes/docker';
+import { index as documentsIndex } from '@/routes/documents';
 import { index as filesIndex } from '@/routes/files';
 import { index as firewallIndex } from '@/routes/firewall';
 import { index as logsIndex } from '@/routes/logs';
@@ -32,6 +40,7 @@ import { index as redisIndex } from '@/routes/redis';
 import { index as serverUsersIndex } from '@/routes/server-users';
 import { edit as serverEdit, show as serverShow } from '@/routes/servers';
 import { show as agentShow } from '@/routes/servers/agent';
+import { index as sshKeysIndex } from '@/routes/ssh-keys';
 import { index as updatesIndex } from '@/routes/updates';
 
 export type NavLevel =
@@ -334,6 +343,108 @@ function settingsSection(
     }
 
     return { id: 'settings', title: 'Settings', icon: Settings2, tabs };
+}
+
+/**
+ * The team-wide views, grouped the same way as the tools of one server: what is watched, the data
+ * kept, and the tools that reach into the servers. Items the member may not use are left out.
+ */
+export function teamSections(
+    can: (ability: string) => boolean,
+): ServerSection[] {
+    const item = (permission: string | null, tab: ServerTab): ServerTab[] =>
+        permission === null || can(permission) ? [tab] : [];
+
+    const sections: ServerSection[] = [
+        {
+            id: 'overview',
+            title: 'Overview',
+            icon: LayoutGrid,
+            tabs: item(null, {
+                id: 'overview',
+                title: 'Overview',
+                icon: LayoutGrid,
+                href: toUrl(dashboard()),
+            }),
+        },
+        {
+            id: 'monitoring',
+            title: 'Monitoring',
+            icon: Activity,
+            tabs: [
+                ...item('metrics.view', {
+                    id: 'metrics',
+                    title: 'Metrics',
+                    icon: Activity,
+                    href: toUrl(metricsIndex()),
+                }),
+                ...item('metrics.view', {
+                    id: 'network',
+                    title: 'Network',
+                    icon: Network,
+                    href: toUrl(networkIndex()),
+                }),
+                ...item('logs.view', {
+                    id: 'logs',
+                    title: 'Logs',
+                    icon: ScrollText,
+                    href: toUrl(logsIndex()),
+                }),
+            ],
+        },
+        {
+            id: 'data',
+            title: 'Data',
+            icon: Database,
+            tabs: [
+                ...item('databases.view', {
+                    id: 'mysql',
+                    title: 'MySQL',
+                    icon: Database,
+                    href: toUrl(databasesIndex()),
+                }),
+                ...item('redis.view', {
+                    id: 'redis',
+                    title: 'Redis',
+                    icon: MemoryStick,
+                    href: toUrl(redisIndex()),
+                }),
+                ...item('backups.view', {
+                    id: 'backups',
+                    title: 'Backups',
+                    icon: DatabaseBackup,
+                    href: toUrl(backupsIndex()),
+                }),
+            ],
+        },
+        {
+            id: 'tools',
+            title: 'Tools',
+            icon: SquareTerminal,
+            tabs: [
+                ...item('terminal.edit', {
+                    id: 'terminal',
+                    title: 'Terminal',
+                    icon: SquareTerminal,
+                    href: toUrl(terminal()),
+                }),
+                ...item('ssh_keys.view', {
+                    id: 'ssh-keys',
+                    title: 'SSH keys',
+                    icon: KeyRound,
+                    href: toUrl(sshKeysIndex()),
+                }),
+                ...item('docs.view', {
+                    id: 'documents',
+                    title: 'Documentation',
+                    icon: BookOpen,
+                    href: toUrl(documentsIndex()),
+                }),
+            ],
+        },
+    ];
+
+    return sections.filter((section) => section.tabs.length > 0);
 }
 
 function pathOf(url: string): string {
