@@ -41,6 +41,7 @@ import { formatUptime, timeAgo } from '@/lib/dashboard';
 import { errorMessage, serverRequest } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/updates';
+import { PageIntro } from '@/components/page-intro';
 
 type Package = {
     name: string;
@@ -190,12 +191,10 @@ export default function UpdatesPage({ team, servers, canManage, selected }: Prop
             <Head title={t('Updates')} />
 
             <div className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-5 p-4 md:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t('Updates')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Packages that can be upgraded, security updates first. Upgrades run in the background on the server, so they finish even when you close the page.')}
-                    </p>
-                </div>
+                <PageIntro
+                    title={t('Updates')}
+                    description={t('Packages that can be upgraded, security updates first. Upgrades run in the background on the server, so they finish even when you close the page.')}
+                />
 
                 {servers.length === 0 ? (
                     <NoSshServers team={team} />

@@ -1,12 +1,18 @@
 import { Head, Link, usePoll } from "@inertiajs/react";
-import { AlertTriangle, CheckCircle2, MemoryStick, Plus } from "lucide-react";
+import {
+    AlertTriangle,
+    CheckCircle2,
+    KeyRound,
+    MemoryStick,
+    Plus,
+} from "lucide-react";
 import ServerController from "@/actions/App/Http/Controllers/Servers/ServerController";
 import UsageBar from "@/components/dashboard/usage-bar";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatBytes, formatUptime, timeAgo } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
-import { index as redisIndex } from "@/routes/redis";
+import { index as redisIndex, show as redisShow } from "@/routes/redis";
 import { index as teamsIndex } from "@/routes/teams";
 import type { RedisCluster, RedisSummary, ServerStatus } from "@/types";
 
@@ -68,7 +74,6 @@ export default function Redis({
     generated_at,
 }: Props) {
     const { t, locale } = useTranslation();
-
     usePoll(30000, { only: ["servers", "clusters", "generated_at"] });
 
     if (!team) {
@@ -150,6 +155,12 @@ export default function Redis({
                                     (server) =>
                                         server.metric?.cluster?.myself === id,
                                 );
+                            // Keys can be browsed through a node the app connects to itself, not through the agent.
+                            const entry = servers.find(
+                                (server) =>
+                                    !server.via_agent &&
+                                    cluster.server_ids.includes(server.key),
+                            );
 
                             return (
                                 <section
@@ -180,17 +191,35 @@ export default function Redis({
                                                 })}
                                             </p>
                                         </div>
-                                        <Badge
-                                            tone={
-                                                cluster.state === "ok"
-                                                    ? "ok"
-                                                    : "bad"
-                                            }
-                                        >
-                                            {cluster.state === "ok"
-                                                ? t("Cluster is healthy")
-                                                : t("Cluster is down")}
-                                        </Badge>
+                                        <div className="flex items-center gap-2">
+                                            {entry && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={redisShow(
+                                                            entry.id,
+                                                        )}
+                                                    >
+                                                        <KeyRound className="size-4" />
+                                                        {t("Keys")}
+                                                    </Link>
+                                                </Button>
+                                            )}
+                                            <Badge
+                                                tone={
+                                                    cluster.state === "ok"
+                                                        ? "ok"
+                                                        : "bad"
+                                                }
+                                            >
+                                                {cluster.state === "ok"
+                                                    ? t("Cluster is healthy")
+                                                    : t("Cluster is down")}
+                                            </Badge>
+                                        </div>
                                     </div>
 
                                     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -422,6 +451,22 @@ export default function Redis({
                                                 >
                                                     {roleLabel(metric.role)}
                                                 </Badge>
+                                            )}
+                                            {!server.via_agent && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={redisShow(
+                                                            server.id,
+                                                        )}
+                                                    >
+                                                        <KeyRound className="size-4" />
+                                                        {t("Keys")}
+                                                    </Link>
+                                                </Button>
                                             )}
                                         </div>
 

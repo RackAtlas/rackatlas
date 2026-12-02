@@ -6,7 +6,6 @@ use App\Enums\ServerErrorType;
 use App\Enums\ServerStatus;
 use App\Models\RedisMetric;
 use App\Models\Server;
-use App\Services\Ssh\PublicHost;
 use InvalidArgumentException;
 use Predis\Client;
 use Predis\Connection\ConnectionException;
@@ -15,9 +14,7 @@ use Throwable;
 
 class RedisMetricsCollector
 {
-    private const CONNECT_TIMEOUT = 8;
-
-    public function __construct(private RedisParser $parser = new RedisParser) {}
+    public function __construct(private RedisParser $parser = new RedisParser, private RedisConnector $connector = new RedisConnector) {}
 
     /**
      * Read the status of one Redis server (and its cluster, when it is a cluster node) and store it.
@@ -121,27 +118,7 @@ class RedisMetricsCollector
 
     private function connect(string $host, int $port, ?string $username, ?string $password): Client
     {
-        $parameters = [
-            'scheme' => 'tcp',
-            'host' => trim(PublicHost::resolve($host), '[]'),
-            'port' => $port,
-            'timeout' => self::CONNECT_TIMEOUT,
-            'read_write_timeout' => self::CONNECT_TIMEOUT,
-        ];
-
-        if (filled($password)) {
-            $parameters['password'] = $password;
-
-            if (filled($username)) {
-                $parameters['username'] = $username;
-            }
-        }
-
-        $client = new Client($parameters);
-        // Connecting here throws on a wrong address or password, so the callers get the error at once.
-        $client->connect();
-
-        return $client;
+        return $this->connector->connect($host, $port, $username, $password);
     }
 
     /**

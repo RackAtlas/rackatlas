@@ -32,6 +32,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatBytes, timeAgo } from "@/lib/dashboard";
+import { useCurrentServer } from "@/lib/server-nav";
 import { cn } from "@/lib/utils";
 import { index } from "@/routes/docker";
 
@@ -110,7 +111,11 @@ export default function DockerPage({
 }: Props) {
     const { t, locale } = useTranslation();
     const [group, setGroup] = useState<Group | typeof ALL>(ALL);
-    const [server, setServer] = useState<string>(ALL);
+    // Opened from a server: show just that one, the server header switches between servers.
+    const pinned = useCurrentServer();
+    const [server, setServer] = useState<string>(
+        pinned ? String(pinned.id) : ALL,
+    );
     const [search, setSearch] = useState("");
     const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
     const [logsOf, setLogsOf] = useState<{
@@ -160,7 +165,7 @@ export default function DockerPage({
 
         setCollapsed(next);
     };
-    const dirty = group !== ALL || server !== ALL || query !== "";
+    const dirty = group !== ALL || (server !== ALL && !pinned) || query !== "";
 
     const candidates = useMemo(
         () =>
@@ -210,7 +215,7 @@ export default function DockerPage({
 
     const clearFilters = () => {
         setGroup(ALL);
-        setServer(ALL);
+        setServer(pinned ? String(pinned.id) : ALL);
         setSearch("");
     };
 
@@ -219,14 +224,18 @@ export default function DockerPage({
             <Head title={t("Docker")} />
 
             <div className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-5 p-4 md:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t("Docker")}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t(
-                            "The containers of all servers that have Docker switched on in their settings, with their state and use of CPU and memory.",
-                        )}
-                    </p>
-                </div>
+                {!pinned && (
+                    <div className="space-y-1">
+                        <h1 className="text-2xl font-semibold">
+                            {t("Docker")}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {t(
+                                "The containers of all servers that have Docker switched on in their settings, with their state and use of CPU and memory.",
+                            )}
+                        </p>
+                    </div>
+                )}
 
                 {team === null || servers.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-12 text-center">
@@ -255,30 +264,32 @@ export default function DockerPage({
                                     />
                                 </div>
 
-                                <Select
-                                    value={server}
-                                    onValueChange={setServer}
-                                >
-                                    <SelectTrigger
-                                        className="w-48"
-                                        aria-label={t("Server")}
+                                {!pinned && (
+                                    <Select
+                                        value={server}
+                                        onValueChange={setServer}
                                     >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={ALL}>
-                                            {t("All servers")}
-                                        </SelectItem>
-                                        {servers.map((s) => (
-                                            <SelectItem
-                                                key={s.id}
-                                                value={String(s.id)}
-                                            >
-                                                {s.name}
+                                        <SelectTrigger
+                                            className="w-48"
+                                            aria-label={t("Server")}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={ALL}>
+                                                {t("All servers")}
                                             </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                            {servers.map((s) => (
+                                                <SelectItem
+                                                    key={s.id}
+                                                    value={String(s.id)}
+                                                >
+                                                    {s.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
 
                                 {dirty && (
                                     <Button

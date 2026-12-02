@@ -13,6 +13,7 @@ import Servers from './Servers'
 import DatabaseController from './DatabaseController'
 import DatabaseProcessController from './DatabaseProcessController'
 import RedisController from './RedisController'
+import RedisKeyController from './RedisKeyController'
 import Terminal from './Terminal'
 import ApplicationController from './ApplicationController'
 import DockerController from './DockerController'
@@ -44,6 +45,7 @@ const Controllers = {
     DatabaseController: Object.assign(DatabaseController, DatabaseController),
     DatabaseProcessController: Object.assign(DatabaseProcessController, DatabaseProcessController),
     RedisController: Object.assign(RedisController, RedisController),
+    RedisKeyController: Object.assign(RedisKeyController, RedisKeyController),
     Terminal: Object.assign(Terminal, Terminal),
     ApplicationController: Object.assign(ApplicationController, ApplicationController),
     DockerController: Object.assign(DockerController, DockerController),

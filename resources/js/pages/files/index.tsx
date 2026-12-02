@@ -62,6 +62,7 @@ import { formatBytes } from '@/lib/dashboard';
 import { errorMessage, serverDownload, serverRequest, serverUpload } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/files';
+import { PageIntro } from '@/components/page-intro';
 
 type Entry = {
     name: string;
@@ -447,12 +448,10 @@ export default function FilesPage({ team, servers, canManage, selected, initialP
                     }
                 }}
             >
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t('Files')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Browse, edit, upload and download the files of a server. Every change is written to the activity log.')}
-                    </p>
-                </div>
+                <PageIntro
+                    title={t('Files')}
+                    description={t('Browse, edit, upload and download the files of a server. Every change is written to the activity log.')}
+                />
 
                 {servers.length === 0 ? (
                     <NoSshServers team={team} />

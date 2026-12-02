@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Enums\PermissionLevel;
+use App\Enums\ServerStatus;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\CurrentTeamController;
+use App\Models\Server;
 use App\Services\TurnstileVerifier;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -69,6 +71,7 @@ class HandleInertiaRequests extends Middleware
             'locales' => config('app.supported_locales'),
             'translations' => $this->translations(),
             'permissions' => fn () => $this->currentPermissions($request, $currentTeam['id'] ?? null),
+            'navServers' => fn () => $this->navServers($request, $currentTeam['id'] ?? null),
             'impersonating' => fn () => $this->impersonating($request),
             'auth' => [
                 'user' => $request->user(),
@@ -77,6 +80,54 @@ class HandleInertiaRequests extends Middleware
             'biometrics' => (bool) TrackDevice::current($request)?->biometrics_enabled,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Every server of the current team with just enough state for the sidebar, the server header and
+     * the command palette: a status dot and which tools make sense for it.
+     *
+     * @return array<int, array{id: int, name: string, type: string, host: string|null, level: string, problems: int, category: array{id: int, name: string, color: string|null}|null, ssh: bool, agent: bool, docker: bool}>
+     */
+    private function navServers(Request $request, ?int $teamId): array
+    {
+        $team = $teamId === null ? null : $request->user()?->teams()->whereKey($teamId)->first();
+
+        if ($team === null || ! $request->user()->can('permit', [$team, 'servers.view'])) {
+            return [];
+        }
+
+        return $team->servers()
+            ->with('category:id,name,color')
+            ->orderBy('name')
+            ->get(['id', 'team_id', 'server_category_id', 'name', 'type', 'host', 'auth_type', 'uses_agent', 'has_docker', 'status', 'failed_units', 'in_maintenance'])
+            ->map(fn (Server $server) => [
+                'id' => $server->id,
+                'name' => $server->name,
+                'type' => $server->type->value,
+                'host' => $server->host,
+                'level' => $this->navLevel($server),
+                'problems' => count($server->failed_units ?? []) + ($server->status === ServerStatus::Offline ? 1 : 0),
+                'category' => $server->category?->only('id', 'name', 'color'),
+                'ssh' => $server->hasSshAccess(),
+                'agent' => $server->collectsViaAgent(),
+                'docker' => (bool) $server->has_docker,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * A rough state for the status dot; the overview refines it with the metric thresholds.
+     */
+    private function navLevel(Server $server): string
+    {
+        return match (true) {
+            $server->in_maintenance => 'maintenance',
+            $server->status === ServerStatus::Offline => 'offline',
+            ! empty($server->failed_units) => 'warning',
+            $server->status === ServerStatus::Online => 'ok',
+            default => 'unknown',
+        };
     }
 
     /**

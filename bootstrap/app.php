@@ -45,7 +45,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // A file saved from the file manager keeps its exact bytes: leading spaces and the final newline matter.
-        $middleware->trimStrings(except: [fn (Request $request) => $request->is('app/files/*/save')]);
+        $middleware->trimStrings(except: [fn (Request $request) => $request->is('app/files/*/save', 'app/redis/*/key', 'app/redis/*/key/*', 'app/redis/*/keys/delete')]);
+
+        // The same for a value saved to Redis: an empty string is a value, not a missing one.
+        $middleware->convertEmptyStringsToNull(except: [fn (Request $request) => $request->is('app/redis/*/key', 'app/redis/*/key/*', 'app/redis/*/keys/delete')]);
 
         // The biometric device must be signed in before the auth middleware looks for a user.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SignInBiometricDevice::class);

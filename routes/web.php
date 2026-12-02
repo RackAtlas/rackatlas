@@ -27,6 +27,7 @@ use App\Http\Controllers\MetricsProcessesController;
 use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\RedisController;
+use App\Http\Controllers\RedisKeyController;
 use App\Http\Controllers\Servers\LogController;
 use App\Http\Controllers\Servers\ServerAgentController;
 use App\Http\Controllers\Servers\ServerCategoryController;
@@ -99,6 +100,17 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
         ->whereNumber(['server', 'process']);
 
     Route::get('redis', [RedisController::class, 'index'])->middleware('permission:redis.view')->name('redis.index');
+    Route::prefix('redis/{server}')->whereNumber('server')->name('redis.')->group(function () {
+        Route::get('/', [RedisKeyController::class, 'page'])->name('show');
+        Route::get('keys', [RedisKeyController::class, 'index'])->middleware('throttle:120,1')->name('keys.index');
+        Route::post('keys/delete', [RedisKeyController::class, 'destroyMany'])->middleware('throttle:30,1')->name('keys.destroy');
+        Route::get('key', [RedisKeyController::class, 'show'])->middleware('throttle:300,1')->name('key.show');
+        Route::post('key/rename', [RedisKeyController::class, 'rename'])->middleware('throttle:60,1')->name('key.rename');
+        Route::put('key/ttl', [RedisKeyController::class, 'expire'])->middleware('throttle:60,1')->name('key.ttl');
+        Route::post('key', [RedisKeyController::class, 'store'])->middleware('throttle:60,1')->name('key.store');
+        Route::put('key', [RedisKeyController::class, 'update'])->middleware('throttle:60,1')->name('key.update');
+        Route::delete('key', [RedisKeyController::class, 'destroy'])->middleware('throttle:60,1')->name('key.destroy');
+    });
 
     Route::get('terminal', TerminalController::class)->middleware('permission:terminal.edit')->name('terminal');
     Route::post('terminal/sessions', [TerminalSessionController::class, 'store'])

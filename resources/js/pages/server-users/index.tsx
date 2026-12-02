@@ -43,6 +43,7 @@ import { timeAgo } from '@/lib/dashboard';
 import { errorMessage, serverRequest } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/server-users';
+import { PageIntro } from '@/components/page-intro';
 
 type Group = { name: string; gid: number; members: string[]; system: boolean; primary_of: string[] };
 type Session = { user: string; tty: string; since: string | null; idle: string | null; pid: number | null; from: string | null };
@@ -194,12 +195,10 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
             <Head title={t('Server users')} />
 
             <div className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-5 p-4 md:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{t('Server users')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Linux users and groups, their SSH keys and passwords, who is logged in, failed logins and the SSH login settings.')}
-                    </p>
-                </div>
+                <PageIntro
+                    title={t('Server users')}
+                    description={t('Linux users and groups, their SSH keys and passwords, who is logged in, failed logins and the SSH login settings.')}
+                />
 
                 {servers.length === 0 ? (
                     <NoSshServers team={team} />
