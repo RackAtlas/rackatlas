@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Jobs\ExplainLog;
 use App\Services\Ai\AiClient;
+use App\Services\Files\FileWatch;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -30,6 +32,9 @@ class ServerLog extends Model
     use Prunable;
 
     public const RETENTION_DAYS = 14;
+
+    /** Changed files are evidence that may matter weeks later (a break-in is often found late), so they stay longer. */
+    public const FILES_RETENTION_DAYS = 90;
 
     public const LEVELS = ['critical', 'error'];
 
@@ -70,6 +75,14 @@ class ServerLog extends Model
         return $this->belongsTo(User::class, 'resolved_by');
     }
 
+    /**
+     * @return HasMany<FileChange, $this>
+     */
+    public function fileChanges(): HasMany
+    {
+        return $this->hasMany(FileChange::class);
+    }
+
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class);
@@ -77,6 +90,8 @@ class ServerLog extends Model
 
     public function prunable(): Builder
     {
-        return static::where('occurred_at', '<', now()->subDays(self::RETENTION_DAYS));
+        return static::query()->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query->where('source', '!=', FileWatch::LOG_SOURCE)->where('occurred_at', '<', now()->subDays(self::RETENTION_DAYS)))
+            ->orWhere(fn (Builder $query) => $query->where('source', FileWatch::LOG_SOURCE)->where('occurred_at', '<', now()->subDays(self::FILES_RETENTION_DAYS))));
     }
 }

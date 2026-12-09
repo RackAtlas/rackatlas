@@ -14,6 +14,7 @@ use App\Models\ServerLog;
 use App\Models\ServerMetric;
 use App\Models\ServerMetricDisk;
 use App\Models\Team;
+use App\Services\Files\FileWatch;
 use App\Support\DashboardSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -225,6 +226,11 @@ class ServerController extends Controller
                 'in_maintenance' => $server->in_maintenance,
                 'watch_enabled' => $server->watch_enabled,
                 'report_interval' => $server->report_interval,
+                'file_watch_paths' => implode("\n", $server->file_watch_paths ?? []),
+                'file_watch_excludes' => implode("\n", $server->file_watch_excludes ?? FileWatch::DEFAULT_EXCLUDES),
+                'file_watch_scanned_at' => $server->file_watch_scanned_at?->toIso8601String(),
+                'file_watch_count' => $server->file_watch_count,
+                'file_watch_missing' => $server->file_watch_missing ?? [],
             ],
         ]);
     }
@@ -294,6 +300,7 @@ class ServerController extends Controller
             'server' => null,
             'categories' => $team->serverCategories()->orderBy('name')->get(['id', 'name', 'color']),
             'sshKeys' => $team->sshKeys()->orderBy('name')->get(['id', 'name', 'algorithm', 'fingerprint', 'public_key']),
+            'fileWatchDefaults' => FileWatch::DEFAULT_EXCLUDES,
         ];
     }
 
@@ -370,6 +377,8 @@ class ServerController extends Controller
             'password' => $usesPassword ? ($data['password'] ?? null) : null,
             'ssh_key_id' => $usesKey ? $data['ssh_key_id'] : null,
             'ignored_alerts' => array_values(array_unique($data['ignored_alerts'] ?? [])) ?: null,
+            'file_watch_paths' => $request->fileWatchPaths() ?: null,
+            'file_watch_excludes' => $request->fileWatchPaths() !== [] ? $request->fileWatchExcludes() : null,
         ];
     }
 

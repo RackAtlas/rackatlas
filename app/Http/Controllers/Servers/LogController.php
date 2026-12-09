@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Servers;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ExplainLog;
+use App\Models\FileChange;
 use App\Models\ServerLog;
 use App\Services\Ai\AiClient;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,6 +18,8 @@ use Inertia\Response;
 class LogController extends Controller
 {
     private const PER_PAGE = 50;
+
+    private const MAX_FILES = 500;
 
     /**
      * Serious log entries of the servers of the current team, newest first.
@@ -80,6 +84,36 @@ class LogController extends Controller
             'retention_days' => ServerLog::RETENTION_DAYS,
             'generated_at' => now()->toIso8601String(),
         ]);
+    }
+
+    /**
+     * The files behind an entry of the file watch: what was added, modified or deleted in one scan.
+     */
+    public function files(Request $request, ServerLog $log): JsonResponse
+    {
+        Gate::forUser($request->user())->authorize('permit', [$log->server->team, 'logs.view']);
+
+        $changes = $log->fileChanges()
+            ->orderByRaw("case kind when 'added' then 0 when 'modified' then 1 else 2 end")
+            ->orderBy('path')
+            ->limit(self::MAX_FILES)
+            ->get()
+            ->map(fn (FileChange $change) => [
+                'kind' => $change->kind,
+                'path' => $change->path,
+                'size' => $change->size,
+                'previous_size' => $change->previous_size,
+                'modified_at' => $change->modified_at?->toIso8601String(),
+                'mode' => $change->mode,
+                'previous_mode' => $change->previous_mode,
+                'owner' => $change->owner,
+                'previous_owner' => $change->previous_owner,
+                'group' => $change->group,
+                'previous_group' => $change->previous_group,
+                'sha256' => $change->sha256,
+            ]);
+
+        return response()->json(['changes' => $changes]);
     }
 
     /**

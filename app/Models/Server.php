@@ -49,8 +49,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property ServerStatus $status
  * @property Carbon|null $last_checked_at
  * @property Carbon|null $last_seen_at
+ * @property array<int, string>|null $file_watch_paths Directories whose files are watched for changes
+ * @property array<int, string>|null $file_watch_excludes File and directory names skipped in the watched directories
+ * @property Carbon|null $file_watch_scanned_at
+ * @property int|null $file_watch_count Files in the watched directories at the last scan
+ * @property array<int, string>|null $file_watch_missing Watched directories that were not there at the last scan
  */
-#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'password', 'ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval'])]
+#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'password', 'ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])]
 #[Hidden(['password', 'agent_token_hash'])]
 class Server extends Model
 {
@@ -64,7 +69,7 @@ class Server extends Model
     ];
 
     /** The sources of warnings a server can be told to stay quiet about. */
-    public const IGNORABLE_ALERTS = ['cpu', 'ram', 'disk', 'services', 'logs'];
+    public const IGNORABLE_ALERTS = ['cpu', 'ram', 'disk', 'services', 'logs', 'files'];
 
     /** The choices for how often a server reports, in seconds: 10 s up to 12 h. */
     public const REPORT_INTERVALS = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200];
@@ -90,6 +95,11 @@ class Server extends Model
             'report_interval' => 'integer',
             'system_info' => 'array',
             'network_info' => 'array',
+            'file_watch_paths' => 'array',
+            'file_watch_excludes' => 'array',
+            'file_watch_scanned_at' => 'datetime',
+            'file_watch_count' => 'integer',
+            'file_watch_missing' => 'array',
         ];
     }
 
@@ -260,9 +270,28 @@ class Server extends Model
         return $this->hasOne(ServerMetric::class)->latestOfMany('collected_at');
     }
 
+    /**
+     * @return HasMany<ServerLog, $this>
+     */
     public function logs(): HasMany
     {
         return $this->hasMany(ServerLog::class);
+    }
+
+    /**
+     * @return HasMany<FileChange, $this>
+     */
+    public function fileChanges(): HasMany
+    {
+        return $this->hasMany(FileChange::class);
+    }
+
+    /**
+     * Whether changes of files are watched on this server: it needs at least one directory.
+     */
+    public function watchesFiles(): bool
+    {
+        return $this->isMachine() && ($this->file_watch_paths ?? []) !== [];
     }
 
     /**
@@ -313,7 +342,7 @@ class Server extends Model
     {
         return LogOptions::defaults()
             ->useLogName('server')
-            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'server_category_id', 'ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval'])
+            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'server_category_id', 'ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

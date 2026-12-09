@@ -6,6 +6,7 @@ use App\Enums\ServerErrorType;
 use App\Exceptions\MetricsCollectionException;
 use App\Http\Controllers\Controller;
 use App\Models\Server;
+use App\Services\Files\FileWatch;
 use App\Services\Ssh\AgentIngestor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class AgentIngestController extends Controller
     /**
      * Receive one report of the agent (plain text, see the agent script for the format).
      */
-    public function __invoke(Request $request, AgentIngestor $ingestor): JsonResponse
+    public function __invoke(Request $request, AgentIngestor $ingestor, FileWatch $files): JsonResponse
     {
         /** @var Server $server */
         $server = $request->attributes->get('agent_server');
@@ -46,8 +47,13 @@ class AgentIngestController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        // Actions go over SSH, so the agent has nothing to do but report. It learns whether to report Docker
-        // and how often to report.
-        return response()->json(['ok' => true, 'docker' => $server->has_docker, 'interval' => $server->reportEvery()]);
+        // Actions go over SSH, so the agent has nothing to do but report. It learns whether to report Docker,
+        // how often to report and which directories to watch (base64, so no JSON escaping matters to the shell).
+        return response()->json([
+            'ok' => true,
+            'docker' => $server->has_docker,
+            'interval' => $server->reportEvery(),
+            'files_watch' => base64_encode($files->config($server)),
+        ]);
     }
 }

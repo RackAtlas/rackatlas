@@ -7,6 +7,7 @@ use App\Exceptions\MetricsCollectionException;
 use App\Models\Server;
 use App\Services\Alerts\AlertEvaluator;
 use App\Services\Docker\DockerSync;
+use App\Services\Files\FileWatch;
 use App\Services\Network\NetworkParser;
 use App\Services\Redis\RedisParser;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class AgentIngestor
         private readonly RedisParser $redis,
         private readonly DockerSync $docker,
         private readonly NetworkParser $network,
+        private readonly FileWatch $files,
     ) {}
 
     /**
@@ -119,6 +121,23 @@ class AgentIngestor
         // Live: a problem is reported as soon as the agent sends the report that shows it.
         $this->alerts->evaluate($server);
         $this->alerts->notifyLogs($server, $fresh);
+        $this->storeFileScan($server, $sections['FILES'] ?? null);
+    }
+
+    /**
+     * The changes of the watched files, sent every few minutes. A scan of a server that stopped watching is dropped.
+     */
+    private function storeFileScan(Server $server, ?string $section): void
+    {
+        if ($section === null || ! $server->watchesFiles()) {
+            return;
+        }
+
+        $scan = $this->files->parse($section);
+
+        if ($scan !== null) {
+            $this->files->store($server, $scan);
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ enum AlertType: string
     case Database = 'database';
     case Redis = 'redis';
     case Anomaly = 'anomaly';
+    case Files = 'files';
 
     /**
      * The column of the notification preferences that switches this kind of alert on or off.
@@ -25,6 +26,7 @@ enum AlertType: string
             self::Database => 'notify_database',
             self::Redis => 'notify_redis',
             self::Anomaly => 'notify_resources',
+            self::Files => 'notify_files',
         };
     }
 }

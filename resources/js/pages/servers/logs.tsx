@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import LogController from '@/actions/App/Http/Controllers/Servers/LogController';
 import { levelStyle } from '@/components/dashboard/recent-logs';
+import FileChanges from '@/components/servers/file-changes';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -144,6 +145,8 @@ function LogDetail({
                     {log.message}
                 </pre>
             </div>
+
+            {log.source === 'files' && <FileChanges logId={log.id} />}
 
             {aiEnabled && canEdit && (
                 <Button

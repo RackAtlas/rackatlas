@@ -23,6 +23,7 @@ type Preferences = {
     notify_logs: boolean;
     notify_database: boolean;
     notify_redis: boolean;
+    notify_files: boolean;
     notify_recovery: boolean;
     quiet_hours_enabled: boolean;
     quiet_from: string;
@@ -289,6 +290,15 @@ export default function Notifications({
                             )}
                             checked={form.data.notify_redis}
                             onChange={set("notify_redis")}
+                        />
+                        <Row
+                            id="notify_files"
+                            title={t("Changed files")}
+                            description={t(
+                                "Files added, modified or deleted in the watched directories of a server. At most one message every 15 minutes per server.",
+                            )}
+                            checked={form.data.notify_files}
+                            onChange={set("notify_files")}
                         />
                         <Row
                             id="notify_recovery"

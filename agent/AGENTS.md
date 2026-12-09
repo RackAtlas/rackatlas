@@ -77,6 +77,19 @@ after 2xx). Logs go to `POST /api/agent/docker-logs` with `X-Container`. Only `s
 container id are accepted. The agent user needs `sudo usermod -aG docker rackatlas-agent`, which is root equivalent, so the
 package never does it. The Laravel side is `App\Services\Docker\DockerSync` (same sections as the SSH collector `DockerSsh`).
 
+## File watching (optional, off until the server asks for it)
+
+A server with watched directories (`servers.file_watch_paths`) gets `"files_watch":"<base64>"` in every answer: the
+config of `files_scan`, one `P <directory>` or `X <skipped name>` per line. An empty value switches watching off and
+the agent removes its state. The agent keeps the config in `$STATE_DIR/files-watch` and every `FILES_EVERY` (300) seconds
+adds the section `FILES` (format in the comment of `files_scan`). Only metadata is compared (size, ctime, mode, owner),
+the sha256 is computed for at most 100 added or modified files per scan. The new list of files replaces
+`$STATE_DIR/files-list` only after 2xx. The first scan, and the first after the config changed, is a baseline without
+changes. `files_scan` lives between the `# ---- files_scan: begin/end ----` markers: `App\Services\Files\FileWatchSsh`
+cuts it out and runs it over SSH for servers without the agent, so it must stay self-contained and POSIX. The Laravel
+side is `App\Services\Files\FileWatch`. The agent only sees what its user may read (`ProtectSystem=strict` keeps
+everything readable, `ProtectHome=yes` hides `/home` and `/root`).
+
 ## Releasing a new version
 
 1. Change the files under `agent/package/`.

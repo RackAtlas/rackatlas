@@ -65,6 +65,11 @@ export type ServerFormData = {
     in_maintenance?: boolean;
     watch_enabled?: boolean;
     report_interval?: number;
+    file_watch_paths?: string;
+    file_watch_excludes?: string;
+    file_watch_scanned_at?: string | null;
+    file_watch_count?: number | null;
+    file_watch_missing?: string[];
 };
 
 export type Backup = {

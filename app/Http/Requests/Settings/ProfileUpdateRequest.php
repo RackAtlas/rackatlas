@@ -4,6 +4,7 @@ namespace App\Http\Requests\Settings;
 
 use App\Concerns\ProfileValidationRules;
 use App\Http\Controllers\Admin\ImpersonationController;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -32,6 +33,8 @@ class ProfileUpdateRequest extends FormRequest
 
     /**
      * An administrator working in the account of a user may not move it to another email address.
+     *
+     * @return array<int, Closure(Validator): void>
      */
     public function after(): array
     {

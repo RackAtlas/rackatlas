@@ -97,6 +97,25 @@ class AlertEvaluator
         }
     }
 
+    /**
+     * Tell the team that files changed in a watched directory. A busy directory sends at most one message every
+     * few minutes; every change is still in the server log.
+     *
+     * @param  array{added: int, modified: int, deleted: int, path: string|null}  $context
+     */
+    public function notifyFiles(Server $server, array $context): void
+    {
+        if (! Cache::add('alerts:files:'.$server->id, true, now()->addMinutes(self::LOG_THROTTLE_MINUTES))) {
+            return;
+        }
+
+        try {
+            $this->notify($server, AlertType::Files, 'files', $context, false);
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
     private function sync(Server $server): void
     {
         $open = $server->alerts()->whereNull('resolved_at')->get()->keyBy('key');

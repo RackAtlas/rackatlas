@@ -43,11 +43,11 @@ class ServerAlertNotification extends Notification implements ShouldQueue
 
     /**
      * An outage, a failed service, a critical log entry or a broken database is worth waking somebody up.
-     * High resource use, an anomaly and every "resolved" message can wait.
+     * High resource use, an anomaly, changed files (mostly a deploy) and every "resolved" message can wait.
      */
     public function isCritical(): bool
     {
-        return ! $this->resolved && ! in_array($this->type, [AlertType::Resource, AlertType::Anomaly], true);
+        return ! $this->resolved && ! in_array($this->type, [AlertType::Resource, AlertType::Anomaly, AlertType::Files], true);
     }
 
     public function title(): string
@@ -56,6 +56,7 @@ class ServerAlertNotification extends Notification implements ShouldQueue
             $this->type === AlertType::Offline => __(':server is offline', ['server' => $this->serverName]),
             $this->type === AlertType::Service => __(':server: a service failed', ['server' => $this->serverName]),
             $this->type === AlertType::Log => __(':server: critical error in the log', ['server' => $this->serverName]),
+            $this->type === AlertType::Files => __(':server: files changed', ['server' => $this->serverName]),
             $this->key === 'db:connections' => __(':server: database connections almost exhausted', ['server' => $this->serverName]),
             $this->key === 'db:replication' => __(':server: database replication is broken', ['server' => $this->serverName]),
             $this->key === 'db:lag' => __(':server: database replica is lagging', ['server' => $this->serverName]),
@@ -85,6 +86,9 @@ class ServerAlertNotification extends Notification implements ShouldQueue
             $this->type === AlertType::Offline => __('No data from the server for :minutes minutes.', ['minutes' => $context['minutes'] ?? '?']),
             $this->type === AlertType::Service => __('The systemd unit :unit failed.', ['unit' => $context['unit'] ?? '?']),
             $this->type === AlertType::Log => (string) ($context['message'] ?? ''),
+            $this->type === AlertType::Files => trim(__('Added: :added, modified: :modified, deleted: :deleted.', [
+                'added' => $context['added'] ?? 0, 'modified' => $context['modified'] ?? 0, 'deleted' => $context['deleted'] ?? 0,
+            ]).' '.($context['path'] ?? '')),
             $this->key === 'db:connections' => __('Using :value% of the allowed connections (limit :limit%).', ['value' => $context['value'] ?? '?', 'limit' => $context['limit'] ?? '?']),
             $this->key === 'db:replication' => trim(__('The replica stopped reading or applying changes from the source.').' '.($context['error'] ?? '')),
             $this->key === 'db:lag' => __('The replica is :seconds seconds behind the source.', ['seconds' => $context['seconds'] ?? '?']),
@@ -119,7 +123,10 @@ class ServerAlertNotification extends Notification implements ShouldQueue
             ->level($this->resolved ? 'success' : 'error')
             ->greeting($this->title())
             ->line($this->body())
-            ->action(__('Open the dashboard'), route('dashboard'));
+            ->action(
+                $this->type === AlertType::Files ? __('Show the changes') : __('Open the dashboard'),
+                $this->type === AlertType::Files ? route('logs.index') : route('dashboard'),
+            );
 
         if ($this->type === AlertType::Log && ($this->context['count'] ?? 1) > 1) {
             $message->line(__(':count critical entries in the last minutes.', ['count' => $this->context['count']]));
@@ -136,7 +143,7 @@ class ServerAlertNotification extends Notification implements ShouldQueue
         return [
             'title' => $this->title(),
             'body' => $this->body(),
-            'url' => route('dashboard', [], false),
+            'url' => $this->type === AlertType::Files ? route('logs.index', [], false) : route('dashboard', [], false),
             'tag' => 'alert-'.$this->type->value.'-'.md5($this->serverName.$this->key),
             'critical' => $this->isCritical(),
         ];

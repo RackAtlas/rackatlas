@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\AgentIngestController::__invoke
-* @see app/Http/Controllers/Api/AgentIngestController.php:20
+* @see app/Http/Controllers/Api/AgentIngestController.php:21
 * @route '/api/agent/ingest'
 */
 export const ingest = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ingest.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\AgentIngestController::__invoke
-* @see app/Http/Controllers/Api/AgentIngestController.php:20
+* @see app/Http/Controllers/Api/AgentIngestController.php:21
 * @route '/api/agent/ingest'
 */
 ingest.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ingest.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\AgentIngestController::__invoke
-* @see app/Http/Controllers/Api/AgentIngestController.php:20
+* @see app/Http/Controllers/Api/AgentIngestController.php:21
 * @route '/api/agent/ingest'
 */
 ingest.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ingest.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\AgentIngestController::__invoke
-* @see app/Http/Controllers/Api/AgentIngestController.php:20
+* @see app/Http/Controllers/Api/AgentIngestController.php:21
 * @route '/api/agent/ingest'
 */
 const ingestForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ingestForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Api\AgentIngestController::__invoke
-* @see app/Http/Controllers/Api/AgentIngestController.php:20
+* @see app/Http/Controllers/Api/AgentIngestController.php:21
 * @route '/api/agent/ingest'
 */
 ingestForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -4,11 +4,16 @@ namespace App\Http\Requests\Servers;
 
 use App\Enums\ServerAuthType;
 use App\Enums\ServerType;
+use App\Exceptions\RemoteCommandException;
 use App\Models\Server;
 use App\Models\Team;
+use App\Services\Files\FileWatch;
+use App\Services\Files\RemotePath;
 use App\Support\EuropeanCountries;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ServerRequest extends FormRequest
 {
@@ -77,7 +82,87 @@ class ServerRequest extends FormRequest
                 'nullable',
                 Rule::exists('ssh_keys', 'id')->where('team_id', $team->id),
             ],
+            'file_watch_paths' => ['nullable', 'string', 'max:5000'],
+            'file_watch_excludes' => ['nullable', 'string', 'max:5000'],
         ];
+    }
+
+    /**
+     * The watched directories and skipped names come as text, one per line. Each one is checked here.
+     *
+     * @return array<int, Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $paths = $this->lines('file_watch_paths');
+                $excludes = $this->lines('file_watch_excludes');
+
+                if (count($paths) > FileWatch::MAX_PATHS) {
+                    $validator->errors()->add('file_watch_paths', __('Watch at most :count directories.', ['count' => FileWatch::MAX_PATHS]));
+                }
+
+                foreach ($paths as $path) {
+                    if (! str_starts_with($path, '/') || preg_match('/[\x00-\x1F\x7F]/', $path) === 1 || mb_strlen($path) > 1000) {
+                        $validator->errors()->add('file_watch_paths', __(':path is not an absolute path.', ['path' => mb_substr($path, 0, 100)]));
+                    } elseif (in_array($this->normalizedPath($path), FileWatch::FORBIDDEN_PATHS, true)) {
+                        $validator->errors()->add('file_watch_paths', __(':path cannot be watched, choose a smaller directory.', ['path' => $path]));
+                    }
+                }
+
+                if (count($excludes) > FileWatch::MAX_EXCLUDES) {
+                    $validator->errors()->add('file_watch_excludes', __('Skip at most :count names.', ['count' => FileWatch::MAX_EXCLUDES]));
+                }
+
+                foreach ($excludes as $name) {
+                    if (in_array($name, ['.', '..', '/', '*'], true) || preg_match('/[\x00-\x1F\x7F]/', $name) === 1 || mb_strlen($name) > 200) {
+                        $validator->errors()->add('file_watch_excludes', __(':name cannot be skipped.', ['name' => mb_substr($name, 0, 100)]));
+                    }
+                }
+            },
+        ];
+    }
+
+    /**
+     * The watched directories, cleaned up: absolute, without "..", duplicates or a trailing slash.
+     *
+     * @return list<string>
+     */
+    public function fileWatchPaths(): array
+    {
+        return array_values(array_unique(array_map(fn (string $path) => $this->normalizedPath($path), $this->lines('file_watch_paths'))));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function fileWatchExcludes(): array
+    {
+        return array_values(array_unique($this->lines('file_watch_excludes')));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function lines(string $field): array
+    {
+        $value = $this->input($field);
+
+        if (! is_string($value)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\n|\r/', $value) ?: []), fn (string $line) => $line !== ''));
+    }
+
+    private function normalizedPath(string $path): string
+    {
+        try {
+            return RemotePath::normalize($path);
+        } catch (RemoteCommandException) {
+            return $path;
+        }
     }
 
     /**

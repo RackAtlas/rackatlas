@@ -51,6 +51,7 @@ type Props = {
     server: ServerFormData | null;
     categories: ServerCategory[];
     sshKeys: SshKey[];
+    fileWatchDefaults: string[];
 };
 
 type TestResult = { success: boolean; message: string };
@@ -65,6 +66,7 @@ const ignorableAlerts: [string, string][] = [
     ["disk", "Disks"],
     ["services", "Failed services"],
     ["logs", "Critical log entries"],
+    ["files", "Changed files"],
 ];
 
 /** The choices for how often a server reports, in seconds (the same list as Server::REPORT_INTERVALS). */
@@ -93,6 +95,8 @@ const stepFields: Record<number, string[]> = {
         "watch_enabled",
         "has_docker",
         "report_interval",
+        "file_watch_paths",
+        "file_watch_excludes",
     ],
     1: [
         "auth_type",
@@ -110,6 +114,7 @@ export default function ServerWizard({
     server,
     categories,
     sshKeys: initialKeys,
+    fileWatchDefaults,
 }: Props) {
     const { t, locale } = useTranslation();
     const countries = sortedCountries(locale);
@@ -148,6 +153,9 @@ export default function ServerWizard({
         watch_enabled: server?.watch_enabled ?? false,
         has_docker: server?.has_docker ?? false,
         report_interval: server?.report_interval ?? 60,
+        file_watch_paths: server?.file_watch_paths ?? "",
+        file_watch_excludes:
+            server?.file_watch_excludes ?? fileWatchDefaults.join("\n"),
     });
 
     const tester = useHttp<Record<string, string>, TestResult>({});
@@ -724,6 +732,111 @@ export default function ServerWizard({
                                         </span>
                                     </span>
                                 </label>
+                            )}
+
+                            {!isDatabase && (
+                                <fieldset
+                                    className="grid gap-3"
+                                    data-test="file-watch"
+                                >
+                                    <legend className="text-sm font-medium">
+                                        {t("Watch files for changes")}
+                                    </legend>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t(
+                                            "Every 5 minutes the files in these directories are compared with the previous scan. Added, modified and deleted files are written to the logs and you get a notification. Only names, sizes, owners and checksums are read, never the content. With the agent the directories must be readable for its user; agents older than 1.14 do not watch files.",
+                                        )}
+                                    </p>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="grid content-start gap-2">
+                                            <Label htmlFor="file_watch_paths">
+                                                {t("Directories, one per line")}
+                                            </Label>
+                                            <textarea
+                                                id="file_watch_paths"
+                                                value={form.data.file_watch_paths}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        "file_watch_paths",
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="/www/wwwroot"
+                                                rows={4}
+                                                maxLength={5000}
+                                                spellCheck={false}
+                                                className="w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            />
+                                            <InputError
+                                                message={
+                                                    form.errors.file_watch_paths
+                                                }
+                                            />
+                                        </div>
+                                        <div className="grid content-start gap-2">
+                                            <Label htmlFor="file_watch_excludes">
+                                                {t("Skip these names")}
+                                            </Label>
+                                            <textarea
+                                                id="file_watch_excludes"
+                                                value={
+                                                    form.data.file_watch_excludes
+                                                }
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        "file_watch_excludes",
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                rows={4}
+                                                maxLength={5000}
+                                                spellCheck={false}
+                                                className="w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            />
+                                            <p className="text-xs text-muted-foreground">
+                                                {t(
+                                                    "A file or directory name, * and ? allowed (*.log). With a slash it matches the end of the path (storage/framework).",
+                                                )}
+                                            </p>
+                                            <InputError
+                                                message={
+                                                    form.errors
+                                                        .file_watch_excludes
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    {server?.file_watch_scanned_at && (
+                                        <p className="text-xs text-muted-foreground">
+                                            {t(
+                                                "Last scan :time, :count files.",
+                                                {
+                                                    time: new Date(
+                                                        server.file_watch_scanned_at,
+                                                    ).toLocaleString(locale),
+                                                    count: String(
+                                                        server.file_watch_count ??
+                                                            0,
+                                                    ),
+                                                },
+                                            )}
+                                        </p>
+                                    )}
+                                    {(server?.file_watch_missing ?? []).length >
+                                        0 && (
+                                        <p className="text-xs text-destructive">
+                                            {t(
+                                                "Not found on the server: :paths",
+                                                {
+                                                    paths: (
+                                                        server?.file_watch_missing ??
+                                                        []
+                                                    ).join(", "),
+                                                },
+                                            )}
+                                        </p>
+                                    )}
+                                </fieldset>
                             )}
 
                             <fieldset className="grid gap-3">

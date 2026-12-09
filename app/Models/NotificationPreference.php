@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $notify_logs
  * @property bool $notify_database
  * @property bool $notify_redis
+ * @property bool $notify_files
  * @property bool $notify_recovery
  * @property bool $quiet_hours_enabled
  * @property string $quiet_from
@@ -27,14 +28,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'user_id', 'email_enabled', 'push_enabled', 'notify_offline', 'notify_resources',
-    'notify_services', 'notify_logs', 'notify_database', 'notify_redis', 'notify_recovery',
+    'notify_services', 'notify_logs', 'notify_database', 'notify_redis', 'notify_files', 'notify_recovery',
     'quiet_hours_enabled', 'quiet_from', 'quiet_until', 'timezone',
 ])]
 class NotificationPreference extends Model
 {
     public const FLAGS = [
         'email_enabled', 'push_enabled', 'notify_offline', 'notify_resources',
-        'notify_services', 'notify_logs', 'notify_database', 'notify_redis', 'notify_recovery',
+        'notify_services', 'notify_logs', 'notify_database', 'notify_redis', 'notify_files', 'notify_recovery',
     ];
 
     /** The quiet hours: during this time of the day only critical alerts are pushed to the phone. */
