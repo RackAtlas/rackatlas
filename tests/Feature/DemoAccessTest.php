@@ -58,7 +58,7 @@ class DemoAccessTest extends TestCase
     {
         $this->get(route('demo'));
 
-        $this->postJson(route('terminal.sessions.store'), [])->assertForbidden();
+        $this->postJson(route('servers.store'), ['name' => 'x'])->assertForbidden();
     }
 
     public function test_the_demo_user_may_read_and_sign_out(): void
@@ -71,13 +71,6 @@ class DemoAccessTest extends TestCase
         $this->get(route('backups.index'))->assertOk();
         $this->post(route('logout'))->assertRedirect();
         $this->assertGuest();
-    }
-
-    public function test_the_demo_user_has_no_terminal_even_as_owner(): void
-    {
-        $this->get(route('demo'));
-
-        $this->get(route('terminal'))->assertForbidden();
     }
 
     public function test_a_real_user_is_not_signed_in_as_the_demo(): void

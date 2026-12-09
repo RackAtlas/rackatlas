@@ -252,7 +252,7 @@ export default function AgentInstall({
                         </ol>
                         <p className="text-sm text-muted-foreground">
                             {t(
-                                'The agent runs as the Windows service RackAtlasAgent, starts with Windows and updates itself (every update is signed). It reports CPU, memory, disks, network, the busiest programs, services and serious Event Log entries. The terminal, Docker and Redis are not available on Windows. To remove it: rackatlas-agent.exe uninstall in C:\\Program Files\\RackAtlas.',
+                                'The agent runs as the Windows service RackAtlasAgent, starts with Windows and updates itself (every update is signed). It reports CPU, memory, disks, network, the busiest programs, services and serious Event Log entries. Docker and Redis are not available on Windows. To remove it: rackatlas-agent.exe uninstall in C:\\Program Files\\RackAtlas.',
                             )}
                         </p>
                     </div>

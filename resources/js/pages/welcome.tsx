@@ -9,7 +9,7 @@ import {
     MapPin,
     Sparkles,
     Play,
-    SquareTerminal,
+    FolderTree,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -1015,10 +1015,10 @@ export default function Welcome({ canRegister, faq }: Props) {
                                     ),
                                 ],
                                 [
-                                    SquareTerminal,
-                                    t('Terminal in the browser'),
+                                    FolderTree,
+                                    t('Files on the server'),
                                     t(
-                                        'Open an SSH terminal to your server in the browser, with files and saved commands.',
+                                        'Browse, edit, upload and download files on your server right in the browser.',
                                     ),
                                 ],
                                 [

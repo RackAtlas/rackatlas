@@ -121,7 +121,7 @@ export default function ServerWizard({
     const editing = server !== null;
 
     const [step, setStep] = useState(0);
-    // A Windows server is a server that can only use the agent: no SSH, no terminal.
+    // A Windows server is a server that can only use the agent: no SSH.
     const [windows, setWindows] = useState(false);
     const [keys, setKeys] = useState<SshKey[]>(initialKeys);
     const [addingKey, setAddingKey] = useState(false);
@@ -898,7 +898,7 @@ export default function ServerWizard({
                                                 "agent",
                                                 t("Agent only"),
                                                 t(
-                                                    "Recommended. A small program on the server sends the data to us. No IP allowlist, no stored passwords. No terminal.",
+                                                    "Recommended. A small program on the server sends the data to us. No IP allowlist, no stored passwords. No file manager or other SSH tools.",
                                                 ),
                                                 Radio,
                                             ],
@@ -906,7 +906,7 @@ export default function ServerWizard({
                                                 "key",
                                                 t("SSH key"),
                                                 t(
-                                                    "We log in over SSH, for the terminal and optionally for collecting data. More secure than a password, reusable across servers.",
+                                                    "We log in over SSH, for files, Docker and other tools, and optionally for collecting data. More secure than a password, reusable across servers.",
                                                 ),
                                                 KeyRound,
                                             ],
@@ -914,7 +914,7 @@ export default function ServerWizard({
                                                 "password",
                                                 t("Password"),
                                                 t(
-                                                    "We log in over SSH with a password, for the terminal and optionally for collecting data. Simple, but weaker than a key.",
+                                                    "We log in over SSH with a password, for files, Docker and other tools, and optionally for collecting data. Simple, but weaker than a key.",
                                                 ),
                                                 Lock,
                                             ],
@@ -973,7 +973,7 @@ export default function ServerWizard({
                                         </li>
                                         <li>
                                             {t(
-                                                "Nothing connects into your server, so no port has to be opened. The terminal is not available on Windows.",
+                                                "Nothing connects into your server, so no port has to be opened. Tools that need SSH, such as files, are not available on Windows.",
                                             )}
                                         </li>
                                     </ul>
@@ -1115,7 +1115,7 @@ export default function ServerWizard({
                                         </span>
                                         <span className="block text-muted-foreground">
                                             {t(
-                                                "The agent sends the metrics, so we do not poll the server over SSH. The SSH login is kept for the terminal. After saving you get the install command.",
+                                                "The agent sends the metrics, so we do not poll the server over SSH. The SSH login is kept for files, Docker and other tools. After saving you get the install command.",
                                             )}
                                         </span>
                                     </span>

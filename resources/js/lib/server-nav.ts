@@ -16,12 +16,12 @@ import {
     ScrollText,
     Settings2,
     ShieldCheck,
-    SquareTerminal,
     UserCog,
+    Wrench,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toUrl } from '@/lib/utils';
-import { dashboard, terminal } from '@/routes';
+import { dashboard } from '@/routes';
 import { index as applicationsIndex } from '@/routes/applications';
 import { index as backupsIndex } from '@/routes/backups';
 import { index as cronIndex } from '@/routes/cron';
@@ -113,7 +113,6 @@ const SERVER_TOOL_PATHS = [
     '/app/firewall',
     '/app/updates',
     '/app/server-users',
-    '/app/terminal',
     '/app/redis',
 ];
 
@@ -270,15 +269,9 @@ export function serverSections(
         },
         {
             id: 'access',
-            title: 'Shell and files',
-            icon: SquareTerminal,
+            title: 'Files',
+            icon: FolderTree,
             tabs: [
-                ...tab('terminal.edit', server.ssh, {
-                    id: 'terminal',
-                    title: 'Terminal',
-                    icon: SquareTerminal,
-                    href: toUrl(terminal(query)),
-                }),
                 ...tab('files.view', server.ssh, {
                     id: 'files',
                     title: 'Files',
@@ -420,14 +413,8 @@ export function teamSections(
         {
             id: 'tools',
             title: 'Tools',
-            icon: SquareTerminal,
+            icon: Wrench,
             tabs: [
-                ...item('terminal.edit', {
-                    id: 'terminal',
-                    title: 'Terminal',
-                    icon: SquareTerminal,
-                    href: toUrl(terminal()),
-                }),
                 ...item('ssh_keys.view', {
                     id: 'ssh-keys',
                     title: 'SSH keys',

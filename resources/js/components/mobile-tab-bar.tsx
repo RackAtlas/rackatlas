@@ -37,12 +37,11 @@ import type { Auth } from '@/types';
 const OPEN_EVENT = 'rackatlas:mobile-menu';
 
 /** The tabs that make it into the bar, in this order of preference; the rest waits in the menu. */
-const TEAM_TABS = ['overview', 'metrics', 'logs', 'backups', 'terminal'];
+const TEAM_TABS = ['overview', 'metrics', 'logs', 'backups'];
 const SERVER_TABS = [
     'overview',
     'metrics',
     'logs',
-    'terminal',
     'docker',
     'applications',
     'network',

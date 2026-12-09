@@ -385,7 +385,6 @@ html[data-theme='forest'] {
     .native-app pre,
     .native-app code,
     .native-app [contenteditable],
-    .native-app .xterm,
     .native-app [data-selectable] {
         -webkit-user-select: text;
         user-select: text;

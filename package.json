@@ -2,7 +2,7 @@
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "license": "AGPL-3.0-only",
-    "version": "1.77.0",
+    "version": "1.78.0",
     "type": "module",
     "scripts": {
         "build": "vp build",
@@ -10,8 +10,7 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "tsc --noEmit",
-        "terminal": "node --env-file=.env resources/terminal/server.mjs"
+        "types:check": "tsc --noEmit"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
@@ -34,9 +33,6 @@
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.2.0",
         "@vitejs/plugin-react": "^6.1.1",
-        "@xterm/addon-fit": "^0.11.0",
-        "@xterm/addon-web-links": "^0.12.0",
-        "@xterm/xterm": "^6.0.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "concurrently": "^10.0.3",
@@ -46,13 +42,11 @@
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "sonner": "^2.0.0",
-        "ssh2": "^1.17.0",
         "tailwind-merge": "^3.0.1",
         "tailwindcss": "^4.0.0",
         "tw-animate-css": "^1.4.0",
         "typescript": "^5.7.2",
-        "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-        "ws": "^8.23.1"
+        "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
     },
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.3",

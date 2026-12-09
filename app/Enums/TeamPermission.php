@@ -9,7 +9,6 @@ namespace App\Enums;
 enum TeamPermission: string
 {
     case Servers = 'servers';
-    case Terminal = 'terminal';
     case Applications = 'applications';
     case Docker = 'docker';
     case Metrics = 'metrics';
@@ -34,7 +33,7 @@ enum TeamPermission: string
     public function levels(): array
     {
         return match ($this) {
-            self::Terminal, self::DatabaseKill => [PermissionLevel::None, PermissionLevel::Edit],
+            self::DatabaseKill => [PermissionLevel::None, PermissionLevel::Edit],
             default => [PermissionLevel::None, PermissionLevel::View, PermissionLevel::Edit],
         };
     }
@@ -46,7 +45,7 @@ enum TeamPermission: string
     public function defaultLevel(): PermissionLevel
     {
         return match ($this) {
-            self::Terminal, self::DatabaseKill, self::Files => PermissionLevel::None,
+            self::DatabaseKill, self::Files => PermissionLevel::None,
             default => PermissionLevel::View,
         };
     }

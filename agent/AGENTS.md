@@ -183,6 +183,6 @@ service `RackAtlasAgent` (LocalSystem), config in `%ProgramData%\RackAtlas\agent
 
 ## No terminal in the agent
 
-The web terminal works over SSH only (the bridge in `resources/terminal/server.mjs`). Earlier versions (up to 1.10) shipped
-an optional `rackatlas-terminal` service; 1.11 removed it and `postinst` cleans up what it left behind. Do not bring
-shell access back into the agent: it runs unprivileged on purpose.
+RackAtlas has no web terminal any more. Earlier agent versions (up to 1.10) shipped an optional `rackatlas-terminal`
+service; 1.11 removed it and `postinst` cleans up what it left behind. Do not bring shell access back into the agent:
+it runs unprivileged on purpose.

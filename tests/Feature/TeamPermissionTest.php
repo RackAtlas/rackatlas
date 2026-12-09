@@ -37,7 +37,7 @@ class TeamPermissionTest extends TestCase
 
         $this->assertTrue($team->permits($member, 'servers.view'));
         $this->assertFalse($team->permits($member, 'servers.edit'));
-        $this->assertFalse($team->permits($member, 'terminal.edit'));
+        $this->assertFalse($team->permits($member, 'files.view'));
         $this->assertFalse($team->permits($member, 'database_kill.edit'));
     }
 
@@ -48,7 +48,7 @@ class TeamPermissionTest extends TestCase
 
         $this->assertTrue($team->permits($team->owner, 'database_kill.edit'));
         $this->assertTrue($team->permits($admin, 'servers.edit'));
-        $this->assertTrue($team->permits($admin, 'terminal.edit'));
+        $this->assertTrue($team->permits($admin, 'database_kill.edit'));
     }
 
     public function test_a_section_can_be_closed_for_a_member(): void
@@ -103,13 +103,13 @@ class TeamPermissionTest extends TestCase
 
         $this->actingAs($team->owner)
             ->patch(route('teams.members.update', [$team, $member]), [
-                'permissions' => ['servers' => 'edit', 'logs' => 'none', 'bogus' => 'edit', 'terminal' => 'view'],
+                'permissions' => ['servers' => 'edit', 'logs' => 'none', 'bogus' => 'edit', 'database_kill' => 'view'],
             ])->assertRedirect();
 
         $levels = $team->permissionsOf($member);
         $this->assertSame(PermissionLevel::Edit, $levels['servers']);
         $this->assertSame(PermissionLevel::None, $levels['logs']);
-        $this->assertSame(PermissionLevel::None, $levels['terminal']);
+        $this->assertSame(PermissionLevel::None, $levels['database_kill']);
         $this->assertSame(PermissionLevel::View, $levels['metrics']);
     }
 
@@ -131,7 +131,7 @@ class TeamPermissionTest extends TestCase
 
         $this->actingAs($team->owner)->post(route('teams.invitations.store', $team), [
             'email' => 'new@example.com', 'role' => 'member',
-            'permissions' => ['servers' => 'none', 'terminal' => 'edit'],
+            'permissions' => ['servers' => 'none', 'database_kill' => 'edit'],
         ])->assertRedirect();
 
         $invitation = $team->invitations()->firstOrFail();
@@ -145,6 +145,6 @@ class TeamPermissionTest extends TestCase
 
         $levels = $team->permissionsOf($user);
         $this->assertSame(PermissionLevel::None, $levels['servers']);
-        $this->assertSame(PermissionLevel::Edit, $levels['terminal']);
+        $this->assertSame(PermissionLevel::Edit, $levels['database_kill']);
     }
 }

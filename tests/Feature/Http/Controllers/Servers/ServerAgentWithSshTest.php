@@ -100,16 +100,4 @@ class ServerAgentWithSshTest extends TestCase
 
         $this->artisan('servers:collect-metrics')->expectsOutput('1 jobs queued.')->assertSuccessful();
     }
-
-    public function test_terminal_stays_available_for_a_server_with_the_agent(): void
-    {
-        config(['terminal.secret' => 'bridge-secret', 'terminal.url' => 'wss://terminal.test']);
-
-        $team = Team::factory()->create();
-        $server = $team->servers()->create($this->payload(['uses_agent' => true]));
-
-        $this->actingAs($team->owner)
-            ->postJson(route('terminal.sessions.store'), ['server_id' => $server->id])
-            ->assertOk();
-    }
 }

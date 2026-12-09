@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The demo account can look at everything and change nothing. Every request that would write,
- * and every action such as the terminal or a restart, is answered with an alert instead.
+ * and every action such as a restart, is answered with an alert instead.
  */
 class BlockDemoChanges
 {

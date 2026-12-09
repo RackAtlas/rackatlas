@@ -41,8 +41,6 @@ The screenshots show the built-in demo workspace with made-up servers.
 - **MySQL and Redis.** Connections, throughput, replication topology, slow query insight and memory metrics.
 - **Network.** Interfaces, throughput and findings per server and across the fleet.
 - **Backups.** Expect a backup on a schedule and get notified when it is missing.
-- **Web terminal.** An SSH shell in the browser through a small WebSocket bridge, with persistent tmux sessions and
-  saved snippets. Credentials never reach the browser.
 - **SSH key management.** Store keys, copy a ready `authorized_keys` command, verify host key fingerprints.
 - **Teams.** Multiple teams, invitations, roles, two-factor authentication and device tracking.
 - **Notifications.** E-mail, Web Push and mobile push (Firebase) with per-event preferences.
@@ -59,7 +57,6 @@ The screenshots show the built-in demo workspace with made-up servers.
 | Frontend  | React, Inertia v3, TypeScript, Tailwind CSS, Vite, Laravel Wayfinder           |
 | Data      | MySQL (or any database Laravel supports), Redis for cache, sessions and queues |
 | Agents    | POSIX `sh` + systemd timer (`.deb`), Go (Windows service)                      |
-| Terminal  | Node.js WebSocket bridge in `resources/terminal`                               |
 | Quality   | PHPUnit, Larastan (PHPStan), Laravel Pint                                      |
 
 ## Requirements
@@ -103,7 +100,6 @@ Copy `.env.example` to `.env`. The most important settings:
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile on public forms. Empty turns it off.         |
 | `VAPID_*`                                  | Web Push keys. Generate with `php artisan webpush:keys`. |
 | `FIREBASE_CREDENTIALS`                     | Optional, for mobile push.                                                   |
-| `TERMINAL_*`                               | Address, port and shared secret of the terminal bridge.                      |
 | `WATCH_*`                                  | Continuous watching. See `resources/watch/README.md`.                        |
 | `AI_*`                                     | Optional AI model (OpenAI- or Anthropic-compatible) that explains incidents. |
 
@@ -117,7 +113,6 @@ Besides PHP-FPM (or any web server running the app), RackAtlas needs a few backg
 | Scheduler        | `php artisan schedule:work`              | Collecting metrics, evaluating alerts, backups, cleanup |
 | Queue worker     | `php artisan queue:work`                 | Notifications and other background jobs                 |
 | SSR (optional)   | `php artisan inertia:start-ssr`          | Server-side rendering of the public pages               |
-| Terminal bridge  | `npm run terminal`                       | The web terminal                                        |
 | Watcher (opt.)   | `php artisan watch:run`                  | Continuous anomaly watching (see `resources/watch/README.md`) |
 | AI queue (opt.)  | `php artisan queue:work --queue=llm`     | Incident explanations from the AI model                 |
 
@@ -176,57 +171,12 @@ RestartSec=3
 WantedBy=multi-user.target
 ```
 
-```ini
-# /etc/systemd/system/rackatlas-terminal.service
-[Unit]
-Description=RackAtlas web terminal bridge
-After=network.target
-
-[Service]
-User=www-data
-WorkingDirectory=/var/www/rackatlas
-ExecStart=/usr/bin/npm run terminal
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now rackatlas-scheduler rackatlas-queue rackatlas-ssr rackatlas-terminal
+sudo systemctl enable --now rackatlas-scheduler rackatlas-queue rackatlas-ssr
 ```
 
 After every deploy run `php artisan queue:restart` and restart the services, because they keep the old code in memory.
-
-### Web terminal
-
-The terminal is a small Node.js bridge (`resources/terminal/server.mjs`, Node 20.6+) between the browser (WebSocket) and
-the server (SSH). It reads `.env`, so set:
-
-```dotenv
-TERMINAL_SECRET=<long random string>   # shared with the app
-TERMINAL_HOST=127.0.0.1
-TERMINAL_PORT=8787
-TERMINAL_URL=wss://your-rackatlas/terminal-ws   # what the browser connects to
-```
-
-Start it with `npm run terminal` (the systemd unit above) and proxy a WebSocket path to it, for example in nginx:
-
-```nginx
-location /terminal-ws {
-    proxy_pass http://127.0.0.1:8787;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
-    proxy_set_header X-Forwarded-For $remote_addr;
-    proxy_read_timeout 3600s;
-}
-```
-
-The bridge exchanges a one-time ticket from the app for SSH login details over a private
-API, so passwords and keys never reach the browser. It keeps sessions in `tmux` when the server has it.
 
 ## Adding servers
 
@@ -262,7 +212,6 @@ Project layout:
 app/            Controllers, models, services (Ssh, Alerts, Docker, Database, Redis, Network, Watch, ...)
 agent/          Debian and Windows agents, apt repository tooling (see agent/AGENTS.md)
 resources/js/   Inertia pages and React components
-resources/terminal/  Web terminal bridge
 routes/         web, api, settings and console schedule
 tests/          Feature and unit tests
 lang/           Translations (sk, cs)

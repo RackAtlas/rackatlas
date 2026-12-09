@@ -64,8 +64,7 @@ function isTyping(target: EventTarget | null): boolean {
     return (
         !!element &&
         (element.isContentEditable ||
-            ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) ||
-            !!element.closest('.xterm'))
+            ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName))
     );
 }
 

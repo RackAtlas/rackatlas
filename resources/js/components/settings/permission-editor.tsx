@@ -19,10 +19,6 @@ const labels: Record<string, { title: string; hint: string }> = {
         title: 'Servers',
         hint: 'Add, change and remove servers and categories',
     },
-    terminal: {
-        title: 'Terminal',
-        hint: 'Open an SSH terminal to the servers',
-    },
     applications: {
         title: 'Applications',
         hint: 'Services running on the servers and their journal',

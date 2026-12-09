@@ -159,8 +159,8 @@ class Server extends Model
     }
 
     /**
-     * Whether a terminal can be opened. The terminal always goes over SSH, so it needs SSH login details;
-     * a server that only reports through the agent has none.
+     * Whether the app can log in over SSH (Docker, applications, files and the like need it);
+     * a server that only reports through the agent has no SSH login details.
      */
     public function hasSshAccess(): bool
     {

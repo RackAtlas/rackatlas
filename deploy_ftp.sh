@@ -16,7 +16,7 @@ export HOME="${HOME:-/root}"
 export COMPOSER_HOME="${COMPOSER_HOME:-$HOME/.composer}"
 
 APP_DIR="${APP_DIR:-/www/wwwroot/rackatlas.dev}"
-SERVICES="rackatlas-scheduler rackatlas-queue rackatlas-ssr rackatlas-terminal"
+SERVICES="rackatlas-scheduler rackatlas-queue rackatlas-ssr"
 
 cd "$APP_DIR"
 
@@ -51,7 +51,7 @@ php artisan optimize
 find "$APP_DIR" -path "$APP_DIR/public/.user.ini" -prune -o -exec chown www:www {} +
 
 # New code for the long-running processes: the queue worker and the scheduler keep the old code in
-# memory, the SSR server serves the old bundle and the terminal bridge reads .env only on start.
+# memory and the SSR server serves the old bundle.
 php artisan queue:restart
 systemctl restart $SERVICES
 

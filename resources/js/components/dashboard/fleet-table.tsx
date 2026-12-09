@@ -4,7 +4,6 @@ import {
     ArrowUp,
     ArrowUpDown,
     ScrollText,
-    SquareTerminal,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Sparkline from '@/components/dashboard/sparkline';
@@ -21,7 +20,6 @@ import type { Evaluated } from '@/lib/dashboard';
 import { serverAddress } from '@/lib/server-address';
 import { dotClass } from '@/lib/server-colors';
 import { cn, toUrl } from '@/lib/utils';
-import { terminal } from '@/routes';
 import { index as logsIndex } from '@/routes/logs';
 import { show as showServer } from '@/routes/servers';
 import type { DashboardHistory, DashboardThresholds } from '@/types';
@@ -444,20 +442,6 @@ export default function FleetTable({
                                                 <ScrollText className="size-4" />
                                             </Link>
                                         )}
-                                        {can('terminal.edit') &&
-                                            server.auth_type !== 'agent' && (
-                                                <Link
-                                                    href={terminal({
-                                                        query: {
-                                                            server: server.id,
-                                                        },
-                                                    })}
-                                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
-                                                    title={t('Terminal')}
-                                                >
-                                                    <SquareTerminal className="size-4" />
-                                                </Link>
-                                            )}
                                     </div>
                                 </td>
                             </tr>

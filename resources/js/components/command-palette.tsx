@@ -14,7 +14,6 @@ import {
     Search,
     Server,
     Settings,
-    SquareTerminal,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +33,7 @@ import {
 } from '@/lib/server-nav';
 import type { NavLevel } from '@/lib/server-nav';
 import { cn, toUrl } from '@/lib/utils';
-import { dashboard, terminal } from '@/routes';
+import { dashboard } from '@/routes';
 import { index as backupsIndex } from '@/routes/backups';
 import { index as databasesIndex } from '@/routes/databases';
 import { index as documentsIndex } from '@/routes/documents';
@@ -94,8 +93,7 @@ function isTyping(target: EventTarget | null): boolean {
     return (
         !!element &&
         (element.isContentEditable ||
-            ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) ||
-            !!element.closest('.xterm'))
+            ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName))
     );
 }
 
@@ -168,14 +166,6 @@ export function CommandPalette() {
                 href: toUrl(logsIndex()),
                 permission: 'logs.view',
                 keywords: 'errors journal',
-            },
-            {
-                id: 'terminal',
-                label: t('Terminal'),
-                icon: SquareTerminal,
-                href: toUrl(terminal()),
-                permission: 'terminal.edit',
-                keywords: 'ssh shell',
             },
             {
                 id: 'metrics',

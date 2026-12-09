@@ -37,9 +37,6 @@ use App\Http\Controllers\Servers\TestConnectionController;
 use App\Http\Controllers\ServerUserController;
 use App\Http\Controllers\Settings\LanguageController;
 use App\Http\Controllers\Settings\WidgetTokenController;
-use App\Http\Controllers\Terminal\TerminalController;
-use App\Http\Controllers\Terminal\TerminalSessionController;
-use App\Http\Controllers\Terminal\TerminalSnippetController;
 use App\Http\Controllers\UpdateController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
@@ -112,15 +109,6 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
         Route::delete('key', [RedisKeyController::class, 'destroy'])->middleware('throttle:60,1')->name('key.destroy');
     });
 
-    Route::get('terminal', TerminalController::class)->middleware('permission:terminal.edit')->name('terminal');
-    Route::post('terminal/sessions', [TerminalSessionController::class, 'store'])
-        ->middleware('throttle:30,1')
-        ->name('terminal.sessions.store');
-    Route::middleware('permission:terminal.edit')->prefix('terminal/snippets')->name('terminal.snippets.')->group(function () {
-        Route::post('/', [TerminalSnippetController::class, 'store'])->name('store');
-        Route::put('{snippet}', [TerminalSnippetController::class, 'update'])->name('update')->whereNumber('snippet');
-        Route::delete('{snippet}', [TerminalSnippetController::class, 'destroy'])->name('destroy')->whereNumber('snippet');
-    });
     Route::get('applications', [ApplicationController::class, 'index'])->middleware('permission:applications.view')->name('applications.index');
     Route::post('applications/{service}/status', [ApplicationController::class, 'status'])
         ->whereNumber('service')

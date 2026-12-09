@@ -46,18 +46,13 @@ class SecurityHeaders
      */
     private function fullPolicy(): string
     {
-        $terminal = parse_url((string) config('terminal.url'));
-        $terminalSource = isset($terminal['scheme'], $terminal['host'])
-            ? $terminal['scheme'].'://'.$terminal['host'].(isset($terminal['port']) ? ':'.$terminal['port'] : '')
-            : '';
-
         return implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             'font-src \'self\' data: https://fonts.bunny.net',
             "img-src 'self' data: blob: https:",
-            trim("connect-src 'self' ".$terminalSource),
+            "connect-src 'self'",
             'frame-src https://challenges.cloudflare.com',
             "worker-src 'self' blob:",
             "manifest-src 'self'",
