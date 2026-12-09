@@ -218,6 +218,57 @@ registerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 register.form = registerForm
 
 /**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/mcp'
+*/
+export const mcp = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: mcp.url(options),
+    method: 'post',
+})
+
+mcp.definition = {
+    methods: ["post"],
+    url: '/mcp',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/mcp'
+*/
+mcp.url = (options?: RouteQueryOptions) => {
+    return mcp.definition.url + queryParams(options)
+}
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/mcp'
+*/
+mcp.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: mcp.url(options),
+    method: 'post',
+})
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/mcp'
+*/
+const mcpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: mcp.url(options),
+    method: 'post',
+})
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/mcp'
+*/
+mcpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: mcp.url(options),
+    method: 'post',
+})
+
+mcp.form = mcpForm
+
+/**
 * @see \App\Http\Controllers\HomeController::__invoke
 * @see app/Http/Controllers/HomeController.php:19
 * @route '/'

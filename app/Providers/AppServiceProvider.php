@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AnthropicCompatibleClient;
 use App\Services\Ai\OpenAiCompatibleClient;
+use App\Support\OAuthConsentPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Passkeys\Passkey;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The MCP clients use the authorization code flow; the device flow is not offered (and has no pages).
+        Passport::$deviceCodeGrantEnabled = false;
+
         $this->app->bind(AiClient::class, fn (): AiClient => match (config('ai.provider')) {
             'anthropic' => new AnthropicCompatibleClient,
             default => new OpenAiCompatibleClient,
@@ -47,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureLockoutProtection();
         $this->configureAgentRateLimiting();
         $this->configureWebRateLimiting();
+        $this->configureMcp();
 
         Event::listen(Login::class, [LogAuthActivity::class, 'login']);
         Event::listen(Logout::class, [LogAuthActivity::class, 'logout']);
@@ -115,6 +121,21 @@ class AppServiceProvider extends ServiceProvider
 
             return $limits;
         });
+    }
+
+    /**
+     * The MCP server signs its clients in with OAuth (Passport). An access token lives a day and is renewed with
+     * the refresh token, so a connection that is not used for 90 days ends on its own. A request limit per user
+     * keeps an assistant in a loop from hammering the database and the servers (some tools use SSH).
+     */
+    protected function configureMcp(): void
+    {
+        Passport::authorizationView((new OAuthConsentPage)(...));
+        Passport::tokensExpireIn(now()->addDay());
+        Passport::refreshTokensExpireIn(now()->addDays(90));
+        Passport::personalAccessTokensExpireIn(now()->addYear());
+
+        RateLimiter::for('mcp', fn (Request $request) => Limit::perMinute(120)->by('mcp|'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 
     /**

@@ -33,6 +33,9 @@ git -c safe.directory="$APP_DIR" pull origin main
 # Clear the old caches before the migrations, so they run against the new code and config.
 php artisan optimize:clear
 php artisan migrate --force
+# The OAuth keys of the MCP server (storage/oauth-*.key) are created once and then kept: new keys would sign
+# everyone out of their AI assistants.
+[ -f storage/oauth-private.key ] || php artisan passport:keys
 php artisan storage:link --force
 
 # Frontend: client bundle + SSR bundle (bootstrap/ssr). Wayfinder routes are committed, the build

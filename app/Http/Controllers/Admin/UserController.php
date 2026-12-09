@@ -136,6 +136,7 @@ class UserController extends Controller
     {
         $user->devices()->active()->get()->each(fn (UserDevice $device) => $device->revoke());
         $user->forceFill(['remember_token' => Str::random(60)])->save();
+        $user->revokeMcpAccess();
 
         $this->audit('signed-out', $user);
         $this->flash(__('The user was signed out on all devices.'));

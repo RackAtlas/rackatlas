@@ -18,6 +18,9 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
+use Laravel\Passport\Passport;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -41,10 +44,10 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, OAuthenticatable, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     use LogsActivity;
 
@@ -114,6 +117,28 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
         return ($teamId ? $this->teams()->whereKey($teamId)->first() : null)
             ?? $this->teams()->orderBy('name')->first();
+    }
+
+    /**
+     * Take back the MCP access of the user: the OAuth access tokens and the refresh tokens that would renew them.
+     * With an id of a token or of an OAuth client only that one. Returns how many access tokens were revoked.
+     */
+    public function revokeMcpAccess(?string $tokenId = null, ?string $clientId = null): int
+    {
+        $tokenIds = Passport::token()->newQuery()
+            ->where('user_id', $this->getKey())
+            ->where('revoked', false)
+            ->when($tokenId, fn ($query, string $id) => $query->whereKey($id))
+            ->when($clientId, fn ($query, string $id) => $query->where('client_id', $id))
+            ->pluck('id');
+
+        if ($tokenIds->isEmpty()) {
+            return 0;
+        }
+
+        Passport::refreshToken()->newQuery()->whereIn('access_token_id', $tokenIds)->update(['revoked' => true]);
+
+        return Passport::token()->newQuery()->whereKey($tokenIds)->update(['revoked' => true]);
     }
 
     public function getActivitylogOptions(): LogOptions

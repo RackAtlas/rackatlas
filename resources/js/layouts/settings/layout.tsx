@@ -2,6 +2,7 @@ import { Link } from "@inertiajs/react";
 import type { LucideIcon } from "lucide-react";
 import {
     Bell,
+    Bot,
     ChevronsUpDown,
     MonitorSmartphone,
     Server,
@@ -22,6 +23,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
 import { cn, toUrl } from "@/lib/utils";
 import { index as devicesIndex } from "@/routes/devices";
+import { edit as editMcp } from "@/routes/mcp";
 import { edit as editNotifications } from "@/routes/notifications";
 import { edit } from "@/routes/profile";
 import { edit as editSecurity } from "@/routes/security";
@@ -56,6 +58,13 @@ const allGroups: { title: string; items: SettingsItem[] }[] = [
                 icon: MonitorSmartphone,
                 description:
                     "Where you are signed in and the layout of each device",
+            },
+            {
+                title: "MCP",
+                href: editMcp(),
+                icon: Bot,
+                description:
+                    "Connect Claude, Cursor and other AI assistants and manage their tokens",
             },
         ],
     },

@@ -4,6 +4,7 @@ use App\Http\Controllers\Settings\AcceptTeamInvitationController;
 use App\Http\Controllers\Settings\ApiTokenController;
 use App\Http\Controllers\Settings\DeviceController;
 use App\Http\Controllers\Settings\FcmTokenController;
+use App\Http\Controllers\Settings\McpController;
 use App\Http\Controllers\Settings\NotificationController;
 use App\Http\Controllers\Settings\NotificationDiagnosticsController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -51,6 +52,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('app/settings/devices/current/biometrics', [DeviceController::class, 'updateBiometrics'])->name('devices.biometrics.update');
     Route::patch('app/settings/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
     Route::delete('app/settings/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+
+    Route::get('app/settings/mcp', [McpController::class, 'index'])->name('mcp.edit');
+    Route::post('app/settings/mcp/tokens', [McpController::class, 'store'])
+        ->middleware(['throttle:10,1', 'not.impersonating'])
+        ->name('mcp.tokens.store');
+    Route::delete('app/settings/mcp/tokens/{token}', [McpController::class, 'destroyToken'])->name('mcp.tokens.destroy');
+    Route::delete('app/settings/mcp/connections/{client}', [McpController::class, 'destroyConnection'])->name('mcp.connections.destroy');
 
     Route::get('app/settings/notifications', [NotificationController::class, 'edit'])->name('notifications.edit');
     Route::put('app/settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');
