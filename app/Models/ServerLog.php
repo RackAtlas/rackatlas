@@ -38,6 +38,9 @@ class ServerLog extends Model
 
     public const LEVELS = ['critical', 'error'];
 
+    /** What the log page can be filtered by: a level of the real log entries, or the changed files. */
+    public const FILTERS = [...self::LEVELS, FileWatch::LOG_SOURCE];
+
     public $timestamps = false;
 
     /**
@@ -68,6 +71,20 @@ class ServerLog extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereNull('resolved_at');
+    }
+
+    /**
+     * Entries of one filter of the log page: "files" are the changed files, a level the other entries of that level.
+     *
+     * @param  Builder<ServerLog>  $query
+     */
+    public function scopeFiltered(Builder $query, ?string $filter): void
+    {
+        if ($filter === FileWatch::LOG_SOURCE) {
+            $query->where('source', FileWatch::LOG_SOURCE);
+        } elseif ($filter !== null) {
+            $query->where('level', $filter)->where('source', '!=', FileWatch::LOG_SOURCE);
+        }
     }
 
     public function resolver(): BelongsTo

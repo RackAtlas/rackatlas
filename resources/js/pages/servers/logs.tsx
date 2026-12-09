@@ -110,10 +110,14 @@ function LogDetail({
                 <span
                     className={cn(
                         'inline-block rounded-md px-2 py-0.5 text-xs font-medium tracking-wide uppercase',
-                        levelStyle[log.level],
+                        log.source === 'files'
+                            ? 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'
+                            : levelStyle[log.level],
                     )}
                 >
-                    {t(log.level === 'critical' ? 'Critical' : 'Error')}
+                    {log.source === 'files'
+                        ? t('Changed files')
+                        : t(log.level === 'critical' ? 'Critical' : 'Error')}
                 </span>
                 <h2 className="text-lg font-semibold">{log.server_name}</h2>
             </div>
@@ -425,7 +429,7 @@ export default function Logs({
                             onValueChange={(level) => filter({ level })}
                         >
                             <SelectTrigger
-                                className="w-full sm:w-36"
+                                className="w-full sm:w-44"
                                 aria-label={t('Level')}
                             >
                                 <SelectValue />
@@ -439,6 +443,9 @@ export default function Logs({
                                 </SelectItem>
                                 <SelectItem value="error">
                                     {t('Error')}
+                                </SelectItem>
+                                <SelectItem value="files">
+                                    {t('Changed files')}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -498,7 +505,9 @@ export default function Logs({
                                                     'mt-1.5 size-2.5 shrink-0 rounded-full',
                                                     log.resolved_at
                                                         ? 'bg-emerald-500'
-                                                        : DOT[log.level],
+                                                        : log.source === 'files'
+                                                          ? 'bg-sky-500'
+                                                          : DOT[log.level],
                                                 )}
                                             />
                                             <span className="min-w-0 flex-1 space-y-2">

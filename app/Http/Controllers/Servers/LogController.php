@@ -34,7 +34,7 @@ class LogController extends Controller
 
         $filters = $request->validate([
             'server' => ['nullable', 'integer'],
-            'level' => ['nullable', 'in:'.implode(',', ServerLog::LEVELS)],
+            'level' => ['nullable', 'in:'.implode(',', ServerLog::FILTERS)],
             'status' => ['nullable', 'in:open,resolved,all'],
         ]);
         $status = $filters['status'] ?? 'open';
@@ -44,7 +44,7 @@ class LogController extends Controller
         $scoped = fn () => ServerLog::query()
             ->whereIn('server_id', $servers->pluck('id'))
             ->when($filters['server'] ?? null, fn ($query, $id) => $query->where('server_id', $id))
-            ->when($filters['level'] ?? null, fn ($query, $level) => $query->where('level', $level));
+            ->filtered($filters['level'] ?? null);
 
         $logs = $scoped()
             ->with('resolver:id,name')
@@ -158,7 +158,7 @@ class LogController extends Controller
     }
 
     /**
-     * Resolve every open entry that matches the server and level filters of the page.
+     * Resolve every open entry that matches the server and level (or changed files) filters of the page.
      */
     public function resolveAll(Request $request): RedirectResponse
     {
@@ -169,14 +169,14 @@ class LogController extends Controller
 
         $filters = $request->validate([
             'server' => ['nullable', 'integer'],
-            'level' => ['nullable', 'in:'.implode(',', ServerLog::LEVELS)],
+            'level' => ['nullable', 'in:'.implode(',', ServerLog::FILTERS)],
         ]);
 
         $count = ServerLog::query()
             ->open()
             ->whereIn('server_id', $team->servers()->select('id'))
             ->when($filters['server'] ?? null, fn ($query, $id) => $query->where('server_id', $id))
-            ->when($filters['level'] ?? null, fn ($query, $level) => $query->where('level', $level))
+            ->filtered($filters['level'] ?? null)
             ->update(['resolved_at' => now(), 'resolved_by' => $request->user()->id]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':count entries marked as resolved.', ['count' => $count])]);

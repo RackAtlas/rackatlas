@@ -223,4 +223,23 @@ class FileWatchTest extends TestCase
         $this->assertStringContainsString(base64_encode("P /www/wwwroot\nX vendor\nX *.log\n"), $script);
         $this->assertStringContainsString('/.cache/rackatlas/files-'.$server->id.'.list"', $script);
     }
+
+    public function test_the_log_page_filters_the_changed_files_apart_from_the_errors(): void
+    {
+        $server = $this->agentServer();
+        $files = $server->logs()->create(['level' => 'error', 'source' => FileWatch::LOG_SOURCE, 'message' => 'Files changed', 'count' => 1, 'occurred_at' => now()]);
+        $error = $server->logs()->create(['level' => 'error', 'source' => 'kernel', 'message' => 'oops', 'count' => 1, 'occurred_at' => now()]);
+        $owner = $server->team->owner;
+
+        $this->actingAs($owner)->get(route('logs.index', ['level' => 'files']))
+            ->assertInertia(fn ($page) => $page->has('logs.data', 1)->where('logs.data.0.id', $files->id)->where('filters.level', 'files'));
+
+        $this->actingAs($owner)->get(route('logs.index', ['level' => 'error']))
+            ->assertInertia(fn ($page) => $page->has('logs.data', 1)->where('logs.data.0.id', $error->id));
+
+        $this->actingAs($owner)->post(route('logs.resolve-all'), ['level' => 'files'])->assertRedirect();
+
+        $this->assertNotNull($files->refresh()->resolved_at);
+        $this->assertNull($error->refresh()->resolved_at);
+    }
 }
