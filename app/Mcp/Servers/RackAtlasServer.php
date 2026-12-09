@@ -12,6 +12,7 @@ use App\Mcp\Tools\ListApplications;
 use App\Mcp\Tools\ListBackups;
 use App\Mcp\Tools\ListDockerContainers;
 use App\Mcp\Tools\ListDocuments;
+use App\Mcp\Tools\ListFileChanges;
 use App\Mcp\Tools\ListLogs;
 use App\Mcp\Tools\ListServers;
 use App\Mcp\Tools\ListSshKeys;
@@ -36,7 +37,8 @@ use Laravel\Mcp\Server\Attributes\Version;
     you may not see answers like one that does not exist.
 
     Everything comes from what RackAtlas has already collected; no tool connects to a server. Live state that is
-    not collected (firewall rules, cron jobs, files) is only available in the app itself.
+    not collected (firewall rules, cron jobs, the content of files) is only available in the app itself. Which files
+    were added, modified or deleted in the watched directories is collected: see list-file-changes.
     Sizes are in bytes, rates in bytes per second, times in ISO 8601 (UTC).
     TXT)]
 class RackAtlasServer extends Server
@@ -51,6 +53,7 @@ class RackAtlasServer extends Server
         GetServerMetrics::class,
         ListAlerts::class,
         ListLogs::class,
+        ListFileChanges::class,
         ListApplications::class,
         ListDockerContainers::class,
         ListBackups::class,

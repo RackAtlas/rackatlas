@@ -7,12 +7,14 @@ use App\Mcp\Servers\RackAtlasServer;
 use App\Mcp\Tools\GetDocument;
 use App\Mcp\Tools\GetServer;
 use App\Mcp\Tools\ListBackups;
+use App\Mcp\Tools\ListFileChanges;
 use App\Mcp\Tools\ListLogs;
 use App\Mcp\Tools\ListServers;
 use App\Mcp\Tools\ListSshKeys;
 use App\Mcp\Tools\ListTeams;
 use App\Models\Backup;
 use App\Models\Document;
+use App\Models\FileChange;
 use App\Models\Server;
 use App\Models\Team;
 use App\Models\User;
@@ -285,7 +287,7 @@ class McpServerTest extends TestCase
         $arguments = ['server_id' => $server->id, 'document_id' => $document->id];
 
         $tools = (new \ReflectionProperty(RackAtlasServer::class, 'tools'))->getDefaultValue();
-        $this->assertCount(14, $tools);
+        $this->assertCount(15, $tools);
 
         foreach ($tools as $toolClass) {
             /** @var Tool $tool */
@@ -323,5 +325,59 @@ class McpServerTest extends TestCase
         RackAtlasServer::actingAs($document->team->owner)->tool(GetDocument::class, ['document_id' => $document->id])
             ->assertOk()
             ->assertSee($document->title);
+    }
+
+    public function test_file_changes_show_what_changed_only_to_those_who_may_see_logs(): void
+    {
+        $team = Team::factory()->create();
+        $server = $this->server($team);
+        $server->forceFill(['file_watch_paths' => ['/var/www'], 'file_watch_count' => 42])->save();
+        $modified = FileChange::factory()->create([
+            'server_id' => $server->id, 'kind' => 'modified', 'path' => '/var/www/index.php',
+            'mode' => '777', 'previous_mode' => '644',
+        ]);
+        FileChange::factory()->create([
+            'server_id' => $server->id, 'server_log_id' => $modified->server_log_id, 'kind' => 'added', 'path' => '/var/www/shell.php',
+        ]);
+        FileChange::factory()->create(['kind' => 'deleted', 'path' => '/srv/other-team.php']);
+
+        $closed = $this->member($team, ['logs' => 'none']);
+
+        RackAtlasServer::actingAs($team->owner)->tool(ListFileChanges::class)
+            ->assertOk()
+            ->assertSee(['/var/www/index.php', '"previous_mode":"644"', '/var/www/shell.php', '"log_id":'.$modified->server_log_id])
+            ->assertDontSee('/srv/other-team.php');
+
+        RackAtlasServer::actingAs($team->owner)->tool(ListFileChanges::class, ['kind' => 'added'])
+            ->assertOk()
+            ->assertSee('/var/www/shell.php')
+            ->assertDontSee('/var/www/index.php');
+
+        RackAtlasServer::actingAs($closed)->tool(ListFileChanges::class)
+            ->assertOk()
+            ->assertDontSee('/var/www/index.php');
+
+        RackAtlasServer::actingAs($team->owner)->tool(GetServer::class, ['server_id' => $server->id])
+            ->assertOk()
+            ->assertSee(['"file_watch":', '/var/www', '"files":42']);
+    }
+
+    public function test_file_changes_follow_the_status_of_their_log_entry(): void
+    {
+        $team = Team::factory()->create();
+        $server = $this->server($team);
+        $open = FileChange::factory()->create(['server_id' => $server->id, 'path' => '/etc/open.conf']);
+        $resolved = FileChange::factory()->create(['server_id' => $server->id, 'path' => '/etc/resolved.conf']);
+        $resolved->log->update(['resolved_at' => now()]);
+
+        RackAtlasServer::actingAs($team->owner)->tool(ListFileChanges::class, ['status' => 'open'])
+            ->assertOk()
+            ->assertSee('/etc/open.conf')
+            ->assertDontSee('/etc/resolved.conf');
+
+        RackAtlasServer::actingAs($team->owner)->tool(ListFileChanges::class, ['log_id' => $resolved->server_log_id])
+            ->assertOk()
+            ->assertSee('/etc/resolved.conf')
+            ->assertDontSee('/etc/open.conf');
     }
 }

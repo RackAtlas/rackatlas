@@ -9,7 +9,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Errors and warnings collected from the logs of the servers, with the explanation of the AI model when there is one. Open (unresolved) entries by default, the newest first.')]
+#[Description('Errors and warnings collected from the logs of the servers, with the explanation of the AI model when there is one. Open (unresolved) entries by default, the newest first. Entries with source "files" are changes of watched files; list-file-changes with their log_id lists the files.')]
 class ListLogs extends RackAtlasTool
 {
     public function handle(Request $request): Response

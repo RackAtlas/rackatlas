@@ -10,7 +10,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Everything known about one server: how it is connected, the system facts the agent reports (OS, kernel, CPU, pending updates), the latest sample with disks and top processes, network links and listening ports, and the open alerts.')]
+#[Description('Everything known about one server: how it is connected, the system facts the agent reports (OS, kernel, CPU, pending updates), the latest sample with disks and top processes, network links and listening ports, the watched directories of files, and the open alerts.')]
 class GetServer extends RackAtlasTool
 {
     public function handle(Request $request): Response
@@ -46,6 +46,13 @@ class GetServer extends RackAtlasTool
             'in_maintenance' => $server->in_maintenance,
             'watch_enabled' => $server->watch_enabled,
             'report_interval_seconds' => $server->report_interval,
+            'file_watch' => $server->watchesFiles() ? [
+                'paths' => $server->file_watch_paths,
+                'excludes' => $server->file_watch_excludes,
+                'missing_paths' => $server->file_watch_missing ?? [],
+                'files' => $server->file_watch_count,
+                'scanned_at' => $server->file_watch_scanned_at?->toIso8601String(),
+            ] : null,
             'failed_units' => $server->failed_units,
             'ignored_alerts' => $server->ignored_alerts,
             'system_info' => $server->system_info,
