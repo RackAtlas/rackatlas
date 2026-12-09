@@ -57,7 +57,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('app/settings/mcp/tokens', [McpController::class, 'store'])
         ->middleware(['throttle:10,1', 'not.impersonating'])
         ->name('mcp.tokens.store');
+    Route::get('app/settings/mcp/tokens/{token}/activity', [McpController::class, 'tokenActivity'])->name('mcp.tokens.activity');
     Route::delete('app/settings/mcp/tokens/{token}', [McpController::class, 'destroyToken'])->name('mcp.tokens.destroy');
+    Route::get('app/settings/mcp/connections/{client}/activity', [McpController::class, 'connectionActivity'])->name('mcp.connections.activity');
     Route::delete('app/settings/mcp/connections/{client}', [McpController::class, 'destroyConnection'])->name('mcp.connections.destroy');
 
     Route::get('app/settings/notifications', [NotificationController::class, 'edit'])->name('notifications.edit');

@@ -2460,5 +2460,17 @@
     "The application was disconnected.": "Aplikácia bola odpojená.",
     "Unknown application": "Neznáma aplikácia",
     "Connect to your servers: it reads only what the app has already collected, never over SSH.": "Pripájať sa na vaše servery: číta len to, čo už aplikácia zozbierala, nikdy cez SSH.",
-    "Read only. The assistant sees exactly what you see in the app: your teams, and in each only the parts you have a permission for. It cannot change anything and never connects to your servers.": "Len na čítanie. Asistent vidí presne to, čo vidíte vy v aplikácii: vaše tímy a v každom len časti, na ktoré máte oprávnenie. Nemôže nič zmeniť a nikdy sa nepripája na vaše servery."
+    "Read only. The assistant sees exactly what you see in the app: your teams, and in each only the parts you have a permission for. It cannot change anything and never connects to your servers.": "Len na čítanie. Asistent vidí presne to, čo vidíte vy v aplikácii: vaše tímy a v každom len časti, na ktoré máte oprávnenie. Nemôže nič zmeniť a nikdy sa nepripája na vaše servery.",
+    "Activity": "Aktivita",
+    ":count calls": "Volaní: :count",
+    "Activity of :name": "Aktivita: :name",
+    "What it called over MCP in the last :days days.": "Čo volal cez MCP za posledných :days dní.",
+    "The activity could not be loaded.": "Aktivitu sa nepodarilo načítať.",
+    "No calls yet.": "Zatiaľ žiadne volania.",
+    "Calls": "Volania",
+    "Tools used": "Použité nástroje",
+    "By tool": "Podľa nástroja",
+    "Last call": "Posledné volanie",
+    "Latest calls": "Posledné volania",
+    "Failures": "Chyby"
 }

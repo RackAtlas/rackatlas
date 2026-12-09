@@ -1,5 +1,7 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import {
+    Activity,
     Bot,
     Check,
     Copy,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import McpController from '@/actions/App/Http/Controllers/Settings/McpController';
 import InputError from '@/components/input-error';
+import { McpActivityDialog } from '@/components/settings/mcp-activity-dialog';
 import { SettingsSection } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +29,7 @@ type Connection = {
     connected_at: string | null;
     last_active_at: string | null;
     expires_at: string | null;
+    calls: number;
 };
 
 type Token = {
@@ -33,6 +37,7 @@ type Token = {
     name: string;
     created_at: string | null;
     expires_at: string | null;
+    calls: number;
 };
 
 type NewToken = { name: string; token: string };
@@ -93,6 +98,11 @@ export default function Mcp({ serverUrl, connections, tokens }: Props) {
     const { t, locale } = useTranslation();
     const { flash } = usePage<{ flash?: { mcp_token?: NewToken } }>();
     const created = (flash as { mcp_token?: NewToken } | undefined)?.mcp_token;
+
+    const [activity, setActivity] = useState<{
+        name: string;
+        url: string;
+    } | null>(null);
 
     const formatDate = (value: string | null) =>
         value ? new Date(value).toLocaleDateString(locale) : '—';
@@ -232,8 +242,29 @@ export default function Mcp({ serverUrl, connections, tokens }: Props) {
                                                 connection.last_active_at,
                                             ),
                                         })}
+                                        {' · '}
+                                        {t(':count calls', {
+                                            count: connection.calls,
+                                        })}
                                     </p>
                                 </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setActivity({
+                                            name: connection.name,
+                                            url: McpController.connectionActivity.url(
+                                                connection.client_id,
+                                            ),
+                                        })
+                                    }
+                                >
+                                    <Activity className="size-4" />
+                                    <span className="max-sm:sr-only">
+                                        {t('Activity')}
+                                    </span>
+                                </Button>
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -286,8 +317,29 @@ export default function Mcp({ serverUrl, connections, tokens }: Props) {
                                         {t('expires :date', {
                                             date: formatDate(token.expires_at),
                                         })}
+                                        {' · '}
+                                        {t(':count calls', {
+                                            count: token.calls,
+                                        })}
                                     </p>
                                 </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setActivity({
+                                            name: token.name,
+                                            url: McpController.tokenActivity.url(
+                                                token.id,
+                                            ),
+                                        })
+                                    }
+                                >
+                                    <Activity className="size-4" />
+                                    <span className="max-sm:sr-only">
+                                        {t('Activity')}
+                                    </span>
+                                </Button>
                                 <Button
                                     variant="ghost"
                                     size="icon"
@@ -332,6 +384,11 @@ export default function Mcp({ serverUrl, connections, tokens }: Props) {
                     )}
                 </Form>
             </SettingsSection>
+            <McpActivityDialog
+                name={activity?.name ?? ''}
+                url={activity?.url ?? null}
+                onClose={() => setActivity(null)}
+            />
         </>
     );
 }

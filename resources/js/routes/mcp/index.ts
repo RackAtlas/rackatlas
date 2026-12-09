@@ -3,7 +3,7 @@ import tokens from './tokens'
 import connections from './connections'
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 export const edit = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 edit.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ edit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +47,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +57,7 @@ const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\McpController::edit
-* @see app/Http/Controllers/Settings/McpController.php:23
+* @see app/Http/Controllers/Settings/McpController.php:30
 * @route '/app/settings/mcp'
 */
 editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
