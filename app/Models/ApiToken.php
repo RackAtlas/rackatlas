@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TeamPermission;
 use Carbon\CarbonInterface;
 use Database\Factories\ApiTokenFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -48,6 +49,9 @@ class ApiToken extends Model
         self::SCOPE_BACKUPS,
         self::SCOPE_ALERTS,
     ];
+
+    /** The keys the Android app gets for its home-screen widgets carry this name (and the phone after it). */
+    public const WIDGET_NAME = 'Android widget';
 
     /** Updating `last_used_at` on every request would write to the database a lot, so it is refreshed at most this often. */
     public const LAST_USED_REFRESH_MINUTES = 5;
@@ -106,6 +110,26 @@ class ApiToken extends Model
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /**
+     * A widget key belongs to one person, not to the team: it works only while that person may still see the
+     * servers of the team. Leaving the team, a lower permission or a deleted account ends it.
+     */
+    public function isWidgetKey(): bool
+    {
+        return str_starts_with($this->name, self::WIDGET_NAME);
+    }
+
+    public function isRevokedForCreator(): bool
+    {
+        if (! $this->isWidgetKey()) {
+            return false;
+        }
+
+        $creator = $this->creator;
+
+        return $creator === null || ! $this->team->permits($creator, TeamPermission::Servers->value.'.view');
     }
 
     public function touchLastUsed(): void

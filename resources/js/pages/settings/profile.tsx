@@ -1,4 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
@@ -27,6 +28,8 @@ export default function Profile({
 }) {
     const { auth } = usePage<PageProps>().props;
     const { t } = useTranslation();
+    const [email, setEmail] = useState(auth.user.email);
+    const changesEmail = email !== auth.user.email;
 
     return (
         <>
@@ -75,6 +78,9 @@ export default function Profile({
                                         type="email"
                                         className="mt-1 block w-full"
                                         defaultValue={auth.user.email}
+                                        onChange={(event) =>
+                                            setEmail(event.target.value)
+                                        }
                                         name="email"
                                         required
                                         autoComplete="username"
@@ -86,6 +92,35 @@ export default function Profile({
                                         message={errors.email}
                                     />
                                 </div>
+
+                                {changesEmail && (
+                                    <div className="grid gap-2 md:col-start-2">
+                                        <Label htmlFor="current_password">
+                                            {t('Current password')}
+                                        </Label>
+
+                                        <Input
+                                            id="current_password"
+                                            type="password"
+                                            className="mt-1 block w-full"
+                                            name="current_password"
+                                            required
+                                            autoComplete="current-password"
+                                            placeholder={t('Current password')}
+                                        />
+
+                                        <p className="text-sm text-muted-foreground">
+                                            {t(
+                                                'A new email address needs your current password.',
+                                            )}
+                                        </p>
+
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.current_password}
+                                        />
+                                    </div>
+                                )}
                             </div>
 
                             {mustVerifyEmail &&

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 const RedirectController1a0845b0a2ea4f012634b4e116f94f8e = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8e.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 RedirectController1a0845b0a2ea4f012634b4e116f94f8e.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8e.url = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 RedirectController1a0845b0a2ea4f012634b4e116f94f8e.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8e.get = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 RedirectController1a0845b0a2ea4f012634b4e116f94f8e.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8e.head = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 const RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm.get = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/servers'
 */
 RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm.head = (options?: RouteQu
 RedirectController1a0845b0a2ea4f012634b4e116f94f8e.form = RedirectController1a0845b0a2ea4f012634b4e116f94f8eForm
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 const RedirectController93c099bba3220290ae1ba15735dc10ba = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.url = (options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.url = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.get = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -125,7 +125,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.head = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -135,7 +135,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.post = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -145,7 +145,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.put = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -155,7 +155,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.patch = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -165,7 +165,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.delete = (options?: RouteQuer
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -175,7 +175,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.options = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10ba.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
@@ -185,7 +185,7 @@ RedirectController93c099bba3220290ae1ba15735dc10ba.query = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 const RedirectController93c099bba3220290ae1ba15735dc10baForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -195,7 +195,7 @@ const RedirectController93c099bba3220290ae1ba15735dc10baForm = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -205,7 +205,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.get = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -220,7 +220,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.head = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -230,7 +230,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.post = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -245,7 +245,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.put = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -260,7 +260,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.patch = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -275,7 +275,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.delete = (options?: Route
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -290,7 +290,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.options = (options?: Rout
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/admin'
 */
 RedirectController93c099bba3220290ae1ba15735dc10baForm.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -306,7 +306,7 @@ RedirectController93c099bba3220290ae1ba15735dc10baForm.query = (options?: RouteQ
 RedirectController93c099bba3220290ae1ba15735dc10ba.form = RedirectController93c099bba3220290ae1ba15735dc10baForm
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 const RedirectController13cb65bbaba708edb4663c26919ecb7b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -321,7 +321,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.url = (options?: RouteQueryOptions) => {
@@ -330,7 +330,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.url = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -340,7 +340,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.get = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -350,7 +350,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.head = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -360,7 +360,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.post = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -370,7 +370,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.put = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -380,7 +380,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.patch = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -390,7 +390,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.delete = (options?: RouteQuer
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -400,7 +400,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.options = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7b.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
@@ -410,7 +410,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7b.query = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 const RedirectController13cb65bbaba708edb4663c26919ecb7bForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -420,7 +420,7 @@ const RedirectController13cb65bbaba708edb4663c26919ecb7bForm = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -430,7 +430,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.get = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -445,7 +445,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.head = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -455,7 +455,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.post = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -470,7 +470,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.put = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -485,7 +485,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.patch = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -500,7 +500,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.delete = (options?: Route
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -515,7 +515,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.options = (options?: Rout
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController13cb65bbaba708edb4663c26919ecb7bForm.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -531,7 +531,7 @@ RedirectController13cb65bbaba708edb4663c26919ecb7bForm.query = (options?: RouteQ
 RedirectController13cb65bbaba708edb4663c26919ecb7b.form = RedirectController13cb65bbaba708edb4663c26919ecb7bForm
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 const RedirectController331d1b327d2677914555bf8a378e4c84 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -546,7 +546,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.url = (options?: RouteQueryOptions) => {
@@ -555,7 +555,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.url = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -565,7 +565,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.get = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -575,7 +575,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.head = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -585,7 +585,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.post = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -595,7 +595,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.put = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -605,7 +605,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.patch = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -615,7 +615,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.delete = (options?: RouteQuer
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -625,7 +625,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.options = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
@@ -635,7 +635,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84.query = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 const RedirectController331d1b327d2677914555bf8a378e4c84Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -645,7 +645,7 @@ const RedirectController331d1b327d2677914555bf8a378e4c84Form = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -655,7 +655,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.get = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -670,7 +670,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.head = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -680,7 +680,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.post = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -695,7 +695,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.put = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -710,7 +710,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.patch = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -725,7 +725,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.delete = (options?: Route
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -740,7 +740,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.options = (options?: Rout
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 RedirectController331d1b327d2677914555bf8a378e4c84Form.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -756,7 +756,7 @@ RedirectController331d1b327d2677914555bf8a378e4c84Form.query = (options?: RouteQ
 RedirectController331d1b327d2677914555bf8a378e4c84.form = RedirectController331d1b327d2677914555bf8a378e4c84Form
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 const RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -771,7 +771,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.url = (options?: RouteQueryOptions) => {
@@ -780,7 +780,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.url = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -790,7 +790,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.get = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -800,7 +800,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.head = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -810,7 +810,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.post = (options?: RouteQueryO
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -820,7 +820,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.put = (options?: RouteQueryOp
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -830,7 +830,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.patch = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -840,7 +840,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.delete = (options?: RouteQuer
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -850,7 +850,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.options = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
@@ -860,7 +860,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16.query = (options?: RouteQuery
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 const RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -870,7 +870,7 @@ const RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -880,7 +880,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.get = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -895,7 +895,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.head = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -905,7 +905,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.post = (options?: RouteQu
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -920,7 +920,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.put = (options?: RouteQue
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -935,7 +935,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.patch = (options?: RouteQ
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -950,7 +950,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.delete = (options?: Route
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -965,7 +965,7 @@ RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.options = (options?: Rout
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/appearance'
 */
 RedirectController704700ed612f6c7ff2a9e4f7a1d2fd16Form.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

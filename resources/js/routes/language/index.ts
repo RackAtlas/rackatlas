@@ -67,7 +67,7 @@ update.form = updateForm
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 export const edit = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -82,7 +82,7 @@ edit.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.url = (options?: RouteQueryOptions) => {
@@ -91,7 +91,7 @@ edit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -101,7 +101,7 @@ edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -111,7 +111,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -121,7 +121,7 @@ edit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -131,7 +131,7 @@ edit.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -141,7 +141,7 @@ edit.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -151,7 +151,7 @@ edit.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -161,7 +161,7 @@ edit.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 edit.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
@@ -171,7 +171,7 @@ edit.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -191,7 +191,7 @@ editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -206,7 +206,7 @@ editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -216,7 +216,7 @@ editForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -231,7 +231,7 @@ editForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -246,7 +246,7 @@ editForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -261,7 +261,7 @@ editForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -276,7 +276,7 @@ editForm.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings/language'
 */
 editForm.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

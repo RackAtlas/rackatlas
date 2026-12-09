@@ -245,4 +245,44 @@ class MobileSupportTest extends TestCase
             ...$flags, 'quiet_hours_enabled' => true, 'quiet_from' => '25:00', 'quiet_until' => '06:30',
         ])->assertSessionHasErrors('quiet_from');
     }
+
+    public function test_a_widget_key_stops_working_when_its_owner_leaves_the_team_or_loses_access(): void
+    {
+        $team = Team::factory()->create();
+        $leaving = User::factory()->create();
+        $downgraded = User::factory()->create();
+        $deleted = User::factory()->create();
+
+        foreach ([$leaving, $downgraded, $deleted] as $member) {
+            $team->members()->attach($member->id, ['role' => TeamRole::Member->value]);
+        }
+
+        [, $leavingKey] = ApiToken::issue($team, $leaving, ApiToken::WIDGET_NAME, [ApiToken::SCOPE_SERVERS]);
+        [, $downgradedKey] = ApiToken::issue($team, $downgraded, ApiToken::WIDGET_NAME.' · abcd1234', [ApiToken::SCOPE_SERVERS]);
+        [, $deletedKey] = ApiToken::issue($team, $deleted, ApiToken::WIDGET_NAME, [ApiToken::SCOPE_SERVERS]);
+
+        foreach ([$leavingKey, $downgradedKey, $deletedKey] as $plain) {
+            $this->withToken($plain)->getJson('/api/v1/widget')->assertOk();
+        }
+
+        $team->members()->detach($leaving->id);
+        $team->members()->updateExistingPivot($downgraded->id, ['permissions' => json_encode(['servers' => 'none'])]);
+        $deleted->delete();
+
+        foreach ([$leavingKey, $downgradedKey, $deletedKey] as $plain) {
+            $this->withToken($plain)->getJson('/api/v1/widget')->assertUnauthorized();
+        }
+    }
+
+    public function test_a_team_key_keeps_working_after_its_creator_leaves(): void
+    {
+        $team = Team::factory()->create();
+        $admin = User::factory()->create();
+        $team->members()->attach($admin->id, ['role' => TeamRole::Admin->value]);
+        [, $plain] = ApiToken::issue($team, $admin, 'Grafana', [ApiToken::SCOPE_SERVERS]);
+
+        $team->members()->detach($admin->id);
+
+        $this->withToken($plain)->getJson('/api/v1/widget')->assertOk();
+    }
 }

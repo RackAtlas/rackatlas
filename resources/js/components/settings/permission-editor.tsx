@@ -59,11 +59,11 @@ const labels: Record<string, { title: string; hint: string }> = {
     },
     files: {
         title: 'Files',
-        hint: 'Browse and read the files of the servers; Edit changes, uploads and deletes them',
+        hint: 'Browse and read every file of the servers with sudo rights, including keys and passwords; Edit changes, uploads and deletes them',
     },
     cron: {
         title: 'Cron and timers',
-        hint: 'Scheduled jobs and systemd timers; Edit adds, changes and runs them',
+        hint: 'Scheduled jobs and systemd timers, crontabs can hold passwords; Edit adds, changes and runs them',
     },
     updates: {
         title: 'Updates',

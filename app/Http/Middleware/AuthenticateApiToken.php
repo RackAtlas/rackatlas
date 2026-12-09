@@ -32,7 +32,7 @@ class AuthenticateApiToken
         $plain = $request->bearerToken();
         $token = $plain ? ApiToken::findByPlainToken($plain) : null;
 
-        if ($token === null || $token->isExpired()) {
+        if ($token === null || $token->isExpired() || $token->isRevokedForCreator()) {
             RateLimiter::hit($failures, 60);
 
             return response()->json(['message' => 'Unauthorized.'], 401);

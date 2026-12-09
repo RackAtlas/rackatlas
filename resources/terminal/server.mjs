@@ -9,7 +9,7 @@
  * Frames to the browser: binary shell output, and {"t":"status"|"error",...} control messages.
  *
  *  - Persistent shells: when the ticket carries a session key and tmux exists on the server, the shell is
- *    `tmux new-session -A -s ra-<key>`, so a reconnect finds the same shell. {"t":"end"} ends it for good.
+ *    `tmux new-session -A -s ra-<user>-<key>`, so a reconnect finds the same shell. {"t":"end"} ends it for good.
  *    {"t":"cap","rid":1} answers with the whole scrollback as {"t":"cap","rid":1,"text":".."}.
  *  - Files over SFTP, all JSON with a request id `rid`: {"t":"ls","rid","path"} -> {"t":"ls","rid","path","entries"};
  *    {"t":"get","rid","path"} -> {"t":"file","rid","name","size","data"(base64)} ... {"t":"file","rid","last":true};
@@ -458,7 +458,9 @@ wss.on('connection', (ws, request) => {
             };
 
             if (persistent) {
-                tmuxName = `ra-${login.session}`;
+                // The app user is part of the name: another member who logs in with the same server account and
+                // learns the key cannot attach to this shell under their own name.
+                tmuxName = `ra-${Number.parseInt(login.user_id, 10)}-${login.session}`;
                 // No alternate screen, so the output stays in the scrollback of the browser (search, export, mouse wheel).
                 const create = `tmux -u start-server \\; set -g history-limit 50000 \\; set -ga terminal-overrides ',*:smcup@:rmcup@' \\; new-session -d -s ${tmuxName} \\; set status off`;
 

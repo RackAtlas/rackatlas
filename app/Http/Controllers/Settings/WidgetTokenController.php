@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 
 class WidgetTokenController extends Controller
 {
-    public const NAME = 'Android widget';
+    public const NAME = ApiToken::WIDGET_NAME;
 
     /**
      * Give the Android app a read-only key for the widgets on the home screen, one for every team the user may
