@@ -143,6 +143,7 @@ class FileWatch
                 'modified' => $scan['modified'],
                 'deleted' => $scan['deleted'],
                 'path' => $scan['changes'][0]['path'] ?? null,
+                'changes' => array_map(fn (array $change) => ['kind' => $change['kind'], 'path' => $change['path']], $scan['changes']),
             ]);
         }
 

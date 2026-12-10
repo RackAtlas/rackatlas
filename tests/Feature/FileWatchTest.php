@@ -107,6 +107,53 @@ class FileWatchTest extends TestCase
         });
     }
 
+    public function test_the_mail_lists_every_changed_path(): void
+    {
+        Notification::fake();
+        $server = $this->agentServer();
+
+        $this->send($server, $this->report($this->changes()))->assertOk();
+
+        Notification::assertSentTo($server->team->owner, ServerAlertNotification::class, function (ServerAlertNotification $notification) use ($server) {
+            $mail = (string) $notification->toMail($server->team->owner)->render();
+
+            return str_contains($mail, 'Added files (1)')
+                && str_contains($mail, '<code>/www/wwwroot/shop/shell.php</code>')
+                && str_contains($mail, 'Modified files (1)')
+                && str_contains($mail, '<code>/www/wwwroot/shop/index.php</code>')
+                && str_contains($mail, 'Deleted files (1)')
+                && str_contains($mail, '<code>/www/wwwroot/shop/old file.txt</code>')
+                && ! str_contains($mail, 'more changes are not listed');
+        });
+    }
+
+    public function test_the_mail_escapes_paths_and_counts_the_changes_it_could_not_list(): void
+    {
+        $notification = new ServerAlertNotification('web', AlertType::Files, 'files', [
+            'added' => 250, 'modified' => 0, 'deleted' => 0, 'path' => '/www/<b>x</b>.php',
+            'changes' => [['kind' => 'added', 'path' => '/www/<b>x</b>.php'], ['kind' => 'added', 'path' => '/www/a`<i>b</i>`.php']],
+        ]);
+
+        $mail = (string) $notification->toMail(User::factory()->create())->render();
+
+        $this->assertStringContainsString('<code>/www/&lt;b&gt;x&lt;/b&gt;.php</code>', $mail);
+        $this->assertStringContainsString('<code>/www/a\'&lt;i&gt;b&lt;/i&gt;\'.php</code>', $mail);
+        $this->assertStringNotContainsString('<b>x</b>', $mail);
+        $this->assertStringContainsString('248 more changes are not listed.', $mail);
+    }
+
+    public function test_every_scan_with_changes_sends_its_own_notification(): void
+    {
+        Notification::fake();
+        $server = $this->agentServer();
+
+        $this->send($server, $this->report($this->changes()))->assertOk();
+        $this->send($server, $this->report("scan 1521 1 0 0 0 0\nA\t/www/wwwroot/shop/second.php\t10\t1765280000\t644\twww\twww\t".str_repeat('c', 64)."\t\t\t\t\n"))->assertOk();
+
+        Notification::assertSentToTimes($server->team->owner, ServerAlertNotification::class, 2);
+        Notification::assertSentTo($server->team->owner, ServerAlertNotification::class, fn (ServerAlertNotification $notification) => ($notification->context['changes'] ?? []) === [['kind' => 'added', 'path' => '/www/wwwroot/shop/second.php']]);
+    }
+
     public function test_changes_during_maintenance_are_logged_without_a_notification(): void
     {
         Notification::fake();

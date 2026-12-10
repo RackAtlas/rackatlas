@@ -2409,5 +2409,9 @@
     "Deleted file": "Zmazaný súbor",
     "The changed files could not be loaded.": "Zmenené súbory sa nepodarilo načítať.",
     "The list of files is not available any more.": "Zoznam súborov už nie je k dispozícii.",
-    "Files added, modified or deleted in the watched directories of a server. At most one message every 15 minutes per server.": "Nové, zmenené alebo zmazané súbory v sledovaných zložkách servera. Najviac jedna správa za 15 minút na server."
+    "Files added, modified or deleted in the watched directories of a server, with the path of every changed file.": "Nové, zmenené alebo zmazané súbory v sledovaných zložkách servera, s cestou ku každému zmenenému súboru.",
+    "Added files": "Pridané súbory",
+    "Modified files": "Zmenené súbory",
+    "Deleted files": "Zmazané súbory",
+    ":count more changes are not listed.": "Ďalšie zmeny, ktoré nie sú vypísané: :count."
 }

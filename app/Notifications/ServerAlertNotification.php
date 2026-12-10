@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\HtmlString;
 
 /**
  * Something is wrong on a server (or it is fine again). The text is built when the
@@ -132,7 +133,44 @@ class ServerAlertNotification extends Notification implements ShouldQueue
             $message->line(__(':count critical entries in the last minutes.', ['count' => $this->context['count']]));
         }
 
+        if ($this->type === AlertType::Files && ! $this->resolved) {
+            $this->addChangedFiles($message);
+        }
+
         return $message->line(__('You can change which notifications you get in Settings → Notifications.'));
+    }
+
+    /**
+     * Every changed path the scan reported, grouped by kind. A path is put in a code span, which the Markdown
+     * renderer escapes, so a file name can never add markup to the mail.
+     */
+    private function addChangedFiles(MailMessage $message): void
+    {
+        $changes = collect($this->context['changes'] ?? [])->filter(fn ($change) => is_array($change) && is_string($change['path'] ?? null));
+
+        $groups = [
+            'added' => __('Added files'),
+            'modified' => __('Modified files'),
+            'deleted' => __('Deleted files'),
+        ];
+
+        foreach ($groups as $kind => $label) {
+            $paths = $changes->where('kind', $kind)->pluck('path');
+
+            if ($paths->isEmpty()) {
+                continue;
+            }
+
+            $list = $paths->map(fn (string $path) => '- `'.str_replace('`', "'", preg_replace('/[\x00-\x1F\x7F]/', '', $path)).'`')->implode("\n");
+
+            $message->line(new HtmlString('**'.e($label).' ('.$paths->count().')**'."\n\n".$list));
+        }
+
+        $unlisted = (int) ($this->context['added'] ?? 0) + (int) ($this->context['modified'] ?? 0) + (int) ($this->context['deleted'] ?? 0) - $changes->count();
+
+        if ($unlisted > 0) {
+            $message->line(__(':count more changes are not listed.', ['count' => $unlisted]));
+        }
     }
 
     /**

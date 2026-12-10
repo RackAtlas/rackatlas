@@ -295,7 +295,7 @@ export default function Notifications({
                             id="notify_files"
                             title={t("Changed files")}
                             description={t(
-                                "Files added, modified or deleted in the watched directories of a server. At most one message every 15 minutes per server.",
+                                "Files added, modified or deleted in the watched directories of a server, with the path of every changed file.",
                             )}
                             checked={form.data.notify_files}
                             onChange={set("notify_files")}
