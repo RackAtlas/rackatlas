@@ -699,7 +699,7 @@
     "Every 30 seconds": "Každých 30 sekund",
     "Every minute": "Každou minutu",
     "Everything looks fine": "Vše vypadá v pořádku",
-    "From these values (in %) a server is shown as a warning or as critical.": "Od těchto hodnot (v %) se server zobrazí jako varování nebo jako kritický.",
+    "From these values (in %) a server is shown as a warning or as critical. You get a notification when a value stays above your critical limit.": "Od těchto hodnot (v %) se server zobrazí jako varování nebo jako kritický. Upozornění dostanete, když hodnota zůstane nad vaším kritickým limitem.",
     "Fullest disks": "Nejplnější disky",
     "Group servers by category": "Seskupit servery podle kategorie",
     "Healthy": "V pořádku",

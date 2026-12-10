@@ -5,12 +5,16 @@ namespace App\Services\Alerts;
 use App\Enums\AlertType;
 use App\Enums\ServerStatus;
 use App\Jobs\ExplainAlert;
+use App\Models\DashboardPreference;
 use App\Models\NotificationPreference;
 use App\Models\Server;
+use App\Models\ServerAlert;
+use App\Models\User;
 use App\Notifications\ServerAlertNotification;
 use App\Services\Ai\AiClient;
 use App\Services\Watch\BaselineDetector;
 use App\Support\DashboardSettings;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -39,6 +43,13 @@ class AlertEvaluator
 
     /** A reading older than this is no longer proof that a database or Redis problem is gone. */
     private const FRESH_MINUTES = 5;
+
+    /**
+     * CPU, memory and disk values of the server being judged, newest first, per alert key.
+     *
+     * @var array<string, Collection<int, float>>
+     */
+    private array $resourceValues = [];
 
     public function __construct(
         private readonly BaselineDetector $baseline,
@@ -115,13 +126,19 @@ class AlertEvaluator
     private function sync(Server $server): void
     {
         $open = $server->alerts()->whereNull('resolved_at')->get()->keyBy('key');
+        $limits = $this->criticalLimits($server);
 
         // An offline server has no fresh data, so only the "offline" alert is judged.
         $offline = $server->status === ServerStatus::Offline;
-        $detected = $offline ? $this->detectOffline($server) : $this->detectProblems($server, $open->keys()->all());
+        $detected = $offline ? $this->detectOffline($server) : $this->detectProblems($server, $open->keys()->all(), $limits);
 
         foreach ($detected as $key => [$type, $context]) {
             if ($open->has($key)) {
+                // An alert opened before limits were personal already told the whole team (null).
+                if ($this->isResource($key) && $open->get($key)->notified_user_ids !== null) {
+                    $this->notifyNewlyExceeded($server, $open->get($key), $limits);
+                }
+
                 continue;
             }
 
@@ -129,15 +146,22 @@ class AlertEvaluator
                 'type' => $type,
                 'key' => $key,
                 'context' => $context,
+                'notified_user_ids' => $this->isResource($key) ? [] : null,
                 'opened_at' => now(),
             ]);
+
+            if ($this->isResource($key)) {
+                $this->notifyNewlyExceeded($server, $alert, $limits);
+            }
 
             // A watched server gets a short explanation from the AI model, which arrives later on its own queue.
             if ($server->watch_enabled && $type !== AlertType::Offline && $this->ai->enabled()) {
                 ExplainAlert::dispatch($alert->id)->afterCommit();
             }
 
-            $this->notify($server, $type, $key, $context, false);
+            if (! $this->isResource($key)) {
+                $this->notify($server, $type, $key, $context, false);
+            }
         }
 
         foreach ($open as $key => $alert) {
@@ -149,7 +173,7 @@ class AlertEvaluator
 
             // A source that was switched off meanwhile is closed without a message.
             if (! $server->ignoresAlert($this->source($key))) {
-                $this->notify($server, $alert->type, $key, $alert->context ?? [], true);
+                $this->notify($server, $alert->type, $key, $alert->context ?? [], true, $alert->notified_user_ids);
             }
         }
     }
@@ -169,13 +193,18 @@ class AlertEvaluator
     }
 
     /**
+     * CPU, memory and disks are judged by the lowest critical limit in the team, so the alert is open for as long
+     * as it matters to anybody; who is told is decided per person by notifyNewlyExceeded().
+     *
      * @param  array<int, string>  $openKeys
+     * @param  array<int, array{cpu: int, ram: int, disk: int}>  $limits
      * @return array<string, array{0: AlertType, 1: array<string, mixed>}>
      */
-    private function detectProblems(Server $server, array $openKeys): array
+    private function detectProblems(Server $server, array $openKeys, array $limits): array
     {
         $found = [];
-        $limits = DashboardSettings::defaults()['thresholds'];
+        $this->resourceValues = [];
+        $lowest = $this->lowestLimits($limits);
 
         $metrics = $server->metrics()->latest('collected_at')->limit(self::SAMPLES)->get();
         $latest = $metrics->first();
@@ -191,7 +220,8 @@ class AlertEvaluator
                     continue;
                 }
 
-                $limit = $limits[$key]['critical'];
+                $this->resourceValues[$key] = $values;
+                $limit = $lowest[$key];
                 $now = $values->first();
                 $isOpen = in_array($key, $openKeys, true);
 
@@ -204,11 +234,12 @@ class AlertEvaluator
                 }
             }
 
-            $diskLimit = $limits['disk']['critical'];
+            $diskLimit = $lowest['disk'];
 
             foreach ($server->ignoresAlert('disk') ? [] : $latest->disks as $disk) {
                 $key = 'disk:'.$disk->mount;
                 $percent = $disk->usedPercent();
+                $this->resourceValues[$key] = collect([(float) $percent]);
                 $over = in_array($key, $openKeys, true) ? $percent >= $diskLimit - self::HYSTERESIS : $percent >= $diskLimit;
 
                 if ($over) {
@@ -343,16 +374,103 @@ class AlertEvaluator
     }
 
     /**
-     * @param  array<string, mixed>  $context
+     * The critical limits of CPU, memory and disk of every member of the team, from their dashboard. A member with
+     * a dashboard on several devices is judged by the one saved last; one without a dashboard by the defaults.
+     *
+     * @return array<int, array{cpu: int, ram: int, disk: int}>
      */
-    private function notify(Server $server, AlertType $type, string $key, array $context, bool $resolved): void
+    private function criticalLimits(Server $server): array
     {
-        $notification = new ServerAlertNotification($server->name, $type, $key, $context, $resolved);
+        $members = $server->team->members()->get()->reject(fn (User $user) => $user->is_demo);
 
+        $saved = DashboardPreference::query()
+            ->where('team_id', $server->team_id)
+            ->whereIn('user_id', $members->modelKeys())
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('user_id')
+            ->keyBy('user_id');
+
+        return $members->mapWithKeys(function (User $user) use ($saved) {
+            $thresholds = DashboardSettings::resolve($saved->get($user->id)?->settings)['thresholds'];
+
+            return [$user->id => [
+                'cpu' => $thresholds['cpu']['critical'],
+                'ram' => $thresholds['ram']['critical'],
+                'disk' => $thresholds['disk']['critical'],
+            ]];
+        })->all();
+    }
+
+    /**
+     * @param  array<int, array{cpu: int, ram: int, disk: int}>  $limits
+     * @return array{cpu: int, ram: int, disk: int}
+     */
+    private function lowestLimits(array $limits): array
+    {
+        $defaults = DashboardSettings::defaults()['thresholds'];
+
+        return [
+            'cpu' => $limits === [] ? $defaults['cpu']['critical'] : min(array_column($limits, 'cpu')),
+            'ram' => $limits === [] ? $defaults['ram']['critical'] : min(array_column($limits, 'ram')),
+            'disk' => $limits === [] ? $defaults['disk']['critical'] : min(array_column($limits, 'disk')),
+        ];
+    }
+
+    private function isResource(string $key): bool
+    {
+        return $key === 'cpu' || $key === 'ram' || str_starts_with($key, 'disk:');
+    }
+
+    /**
+     * Tell every member whose own critical limit the value has now crossed and who was not told yet. CPU and
+     * memory must be over the limit in the last few samples, a disk in the newest one.
+     *
+     * @param  array<int, array{cpu: int, ram: int, disk: int}>  $limits
+     */
+    private function notifyNewlyExceeded(Server $server, ServerAlert $alert, array $limits): void
+    {
+        $metric = str_starts_with($alert->key, 'disk:') ? 'disk' : $alert->key;
+        $values = $this->resourceValues[$alert->key] ?? collect();
+        $samples = $metric === 'disk' ? 1 : self::SAMPLES;
+        $notified = $alert->notified_user_ids ?? [];
+
+        $exceeded = collect($limits)
+            ->reject(fn (array $limit, int $userId) => in_array($userId, $notified, true))
+            ->filter(fn (array $limit) => $values->count() >= $samples && $values->take($samples)->every(fn (float $value) => $value >= $limit[$metric]))
+            ->map(fn (array $limit) => $limit[$metric]);
+
+        if ($exceeded->isEmpty()) {
+            return;
+        }
+
+        $alert->update(['notified_user_ids' => [...$notified, ...$exceeded->keys()->all()]]);
+
+        $this->notify($server, $alert->type, $alert->key, $alert->context ?? [], false, $exceeded->keys()->all(), $exceeded->all());
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     * @param  list<int>|null  $userIds  only these members; null means the whole team
+     * @param  array<int, int>  $userLimits  the critical limit of a member, shown in their message
+     */
+    private function notify(Server $server, AlertType $type, string $key, array $context, bool $resolved, ?array $userIds = null, array $userLimits = []): void
+    {
         $server->team->members()->with('notificationPreference')->get()
-            ->reject(fn ($user) => $user->is_demo)
-            ->filter(fn ($user) => NotificationPreference::for($user)->wants($type, $resolved) && $notification->via($user) !== [])
-            ->each(fn ($user) => $user->notify($notification));
+            ->reject(fn (User $user) => $user->is_demo)
+            ->when($userIds !== null, fn (Collection $users) => $users->filter(fn (User $user) => in_array($user->id, $userIds, true)))
+            ->each(function (User $user) use ($server, $type, $key, $context, $resolved, $userLimits) {
+                $notification = new ServerAlertNotification(
+                    $server->name, $type, $key,
+                    isset($userLimits[$user->id]) ? [...$context, 'limit' => $userLimits[$user->id]] : $context,
+                    $resolved,
+                );
+
+                if (NotificationPreference::for($user)->wants($type, $resolved) && $notification->via($user) !== []) {
+                    $user->notify($notification);
+                }
+            });
 
         Log::info('Server alert '.($resolved ? 'resolved' : 'opened'), ['server' => $server->id, 'key' => $key]);
     }

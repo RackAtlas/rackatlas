@@ -428,7 +428,7 @@ function Form({
                     </h3>
                     <p className="text-xs text-muted-foreground">
                         {t(
-                            'From these values (in %) a server is shown as a warning or as critical.',
+                            'From these values (in %) a server is shown as a warning or as critical. You get a notification when a value stays above your critical limit.',
                         )}
                     </p>
                     <div className="grid grid-cols-[1fr_5rem_5rem] items-center gap-x-3 gap-y-2 text-sm">

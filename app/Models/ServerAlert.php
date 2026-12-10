@@ -16,10 +16,11 @@ use Illuminate\Support\Carbon;
  * @property AlertType $type
  * @property string $key
  * @property array<string, mixed>|null $context
+ * @property list<int>|null $notified_user_ids Who was told about a CPU, memory or disk alert, each by their own limit. Null: the whole team.
  * @property Carbon $opened_at
  * @property Carbon|null $resolved_at
  */
-#[Fillable(['server_id', 'type', 'key', 'context', 'opened_at', 'resolved_at'])]
+#[Fillable(['server_id', 'type', 'key', 'context', 'notified_user_ids', 'opened_at', 'resolved_at'])]
 class ServerAlert extends Model
 {
     public $timestamps = false;
@@ -29,6 +30,7 @@ class ServerAlert extends Model
         return [
             'type' => AlertType::class,
             'context' => 'array',
+            'notified_user_ids' => 'array',
             'opened_at' => 'datetime',
             'resolved_at' => 'datetime',
         ];
