@@ -395,7 +395,7 @@ export default function Backups({ team, canManage, servers, backups }: Props) {
                                     <>
                                         <CopyField
                                             label={t('Webhook URL')}
-                                            value={backup.webhook_url}
+                                            value={backup.webhook_url ?? ''}
                                         />
                                         <CopyField
                                             value={`curl -fsS "${backup.webhook_url}?status=success"`}

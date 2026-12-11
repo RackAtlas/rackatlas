@@ -76,6 +76,8 @@ class ServerAgentController extends Controller
      */
     private function manualCommand(string $base, string $token): string
     {
+        abort_unless(preg_match('#^https?://[A-Za-z0-9.:\[\]_-]+$#', $base) === 1, 400);
+
         return <<<SH
         sudo mkdir -p /etc/apt/keyrings
         sudo curl -fsSL {$base}/apt/rackatlas.gpg -o /etc/apt/keyrings/rackatlas.gpg

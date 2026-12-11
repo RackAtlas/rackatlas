@@ -18,7 +18,15 @@
         <title>@yield('title') · RackAtlas</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
+            // "Try again" reloads the page; with scripts off (or another origin) the link still navigates to the same URL.
+            document.addEventListener('DOMContentLoaded', function () {
+                var links = document.querySelectorAll('[data-reload]');
+                for (var i = 0; i < links.length; i++) {
+                    links[i].addEventListener('click', function (e) { e.preventDefault(); location.reload(); });
+                }
+            });
+
             (function () {
                 try {
                     var choice = localStorage.getItem('appearance');

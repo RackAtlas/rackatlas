@@ -17,5 +17,5 @@
 @section('message', __('A new version is being installed. It only takes a moment and this page reloads on its own.'))
 @section('refresh', '15')
 @section('actions')
-    <a class="btn primary" href="javascript:location.reload()">{{ __('Try again') }}</a>
+    <a class="btn primary" href="{{ url()->current() }}" data-reload>{{ __('Try again') }}</a>
 @endsection

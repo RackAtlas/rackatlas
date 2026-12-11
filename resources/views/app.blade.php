@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1{{ $native ? ', maximum-scale=1, viewport-fit=cover' : '' }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function() {
                 const read = (key, fallback) => {
                     try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }

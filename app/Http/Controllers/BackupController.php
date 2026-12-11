@@ -14,14 +14,15 @@ class BackupController extends Controller
     public function index(Request $request): Response
     {
         $team = $request->user()->currentTeam();
+        $canManage = $team !== null && $request->user()->can('permit', [$team, 'backups.edit']);
 
         return Inertia::render('backups/index', [
             'team' => $team?->only('id', 'name'),
-            'canManage' => $team !== null && $request->user()->can('permit', [$team, 'backups.edit']),
+            'canManage' => $canManage,
             'servers' => $team ? $team->servers()->orderBy('name')->get(['id', 'name']) : [],
             'backups' => $team
                 ? $team->backups()->with('server:id,name')->orderBy('name')->get()
-                    ->map(fn (Backup $backup) => $this->present($backup))
+                    ->map(fn (Backup $backup) => $this->present($backup, $canManage))
                 : [],
         ]);
     }
@@ -76,7 +77,7 @@ class BackupController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function present(Backup $backup): array
+    private function present(Backup $backup, bool $includeWebhookUrl): array
     {
         return [
             'id' => $backup->id,
@@ -86,7 +87,7 @@ class BackupController extends Controller
             'server_id' => $backup->server_id,
             'server_name' => $backup->server?->name,
             'expected_interval_hours' => $backup->expected_interval_hours,
-            'webhook_url' => route('webhooks.backups', $backup->token),
+            'webhook_url' => $includeWebhookUrl ? route('webhooks.backups', $backup->token) : null,
             'last_run_at' => $backup->last_run_at?->toIso8601String(),
             'last_status' => $backup->last_status,
             'last_message' => $backup->last_message,

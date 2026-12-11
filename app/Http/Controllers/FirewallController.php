@@ -50,7 +50,7 @@ class FirewallController extends Controller
             'port' => ['nullable', 'string', 'max:60', 'regex:/^\d{1,5}(?::\d{1,5})?(?:,\d{1,5}(?::\d{1,5})?)*$/', $this->validPorts(...)],
             'protocol' => ['required', Rule::in(['any', 'tcp', 'udp'])],
             'from' => ['nullable', 'string', 'max:43', 'regex:'.self::IP_OR_NETWORK, $this->validNetwork(...)],
-            'interface' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_.:-]{1,15}$/'],
+            'interface' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_.:][A-Za-z0-9_.:-]{0,14}$/'],
             'comment' => ['nullable', 'string', 'max:60', 'regex:/^[\pL\pN _.,:\/()#@+-]*$/u'],
             'first' => ['boolean'],
             'safety' => ['required', 'integer', Rule::in(FirewallSsh::SAFETY_SECONDS)],
@@ -195,7 +195,7 @@ class FirewallController extends Controller
 
         $data = $request->validate([
             'action' => ['required', Rule::in(['ban', 'unban', 'ignore'])],
-            'jail' => [Rule::requiredIf(fn () => $request->input('action') !== 'unban'), 'nullable', 'string', 'regex:/^[A-Za-z0-9_.-]{1,64}$/'],
+            'jail' => [Rule::requiredIf(fn () => $request->input('action') !== 'unban'), 'nullable', 'string', 'regex:/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}$/'],
             'ip' => ['required', 'ip'],
         ]);
 

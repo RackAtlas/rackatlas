@@ -17,8 +17,9 @@ class BackupWebhookController extends Controller
     {
         $backup = Backup::query()->where('token', $token)->firstOrFail();
 
+        // A bare GET (link previews, mail scanners, crawlers) must never count as a finished backup.
         $data = $request->validate([
-            'status' => ['nullable', 'string', 'in:'.implode(',', Backup::STATUSES)],
+            'status' => [$request->isMethod('GET') ? 'required' : 'nullable', 'string', 'in:'.implode(',', Backup::STATUSES)],
             'message' => ['nullable', 'string'],
             'size' => ['nullable', 'integer', 'min:0'],
         ]);

@@ -39,6 +39,20 @@ class BackupTest extends TestCase
                 ->where('backups.0.webhook_url', route('webhooks.backups', $backup->token)));
     }
 
+    public function test_index_hides_the_webhook_url_from_members_without_the_edit_permission(): void
+    {
+        $team = Team::factory()->create();
+        $backup = Backup::factory()->for($team)->create();
+        $member = User::factory()->create();
+        $team->members()->attach($member->id, ['role' => TeamRole::Member->value, 'permissions' => json_encode(['backups' => 'view'])]);
+
+        $this->actingAs($member)
+            ->get(route('backups.index'))
+            ->assertInertia(fn ($page) => $page
+                ->component('backups/index')
+                ->where('backups.0.webhook_url', null));
+    }
+
     public function test_backup_can_be_edited_and_deleted(): void
     {
         $backup = Backup::factory()->create();
@@ -99,6 +113,15 @@ class BackupTest extends TestCase
         $this->assertSame('success', $backup->last_status);
         $this->assertSame(2048, $backup->last_size_bytes);
         $this->assertSame('done', $backup->last_message);
+    }
+
+    public function test_bare_get_does_not_count_as_a_run(): void
+    {
+        $backup = Backup::factory()->create();
+
+        $this->getJson(route('webhooks.backups', $backup->token))->assertStatus(422);
+
+        $this->assertNull($backup->fresh()->last_run_at);
     }
 
     public function test_webhook_works_with_get_and_records_failures(): void

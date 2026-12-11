@@ -69,6 +69,24 @@ class AdminImpersonationTest extends TestCase
         $this->assertModelExists($user);
     }
 
+    public function test_persistent_access_of_the_user_cannot_be_minted_or_revoked_while_impersonating(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('admin.users.impersonate', $user));
+
+        $native = ['User-Agent' => 'RackAtlasApp/2.0 (test)'];
+
+        $this->withHeaders($native)->post(route('widget-token.store'))->assertForbidden();
+        $this->post(route('push-subscriptions.store'))->assertForbidden();
+        $this->post(route('fcm-tokens.store'))->assertForbidden();
+        $this->post(route('devices.destroy-others'))->assertForbidden();
+        $this->delete(route('devices.destroy', 1))->assertForbidden();
+        $this->delete(route('mcp.tokens.destroy', 'not-a-token'))->assertForbidden();
+        $this->delete(route('mcp.connections.destroy', 1))->assertForbidden();
+    }
+
     public function test_notification_types_of_the_user_can_be_changed_without_touching_their_language(): void
     {
         $admin = User::factory()->admin()->create();

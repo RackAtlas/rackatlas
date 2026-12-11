@@ -80,7 +80,7 @@ export type Backup = {
     server_id: number | null;
     server_name: string | null;
     expected_interval_hours: number | null;
-    webhook_url: string;
+    webhook_url: string | null;
     last_run_at: string | null;
     last_status: "success" | "failed" | null;
     last_message: string | null;

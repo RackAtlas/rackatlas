@@ -47,20 +47,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('app/settings/devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::post('app/settings/devices/sign-out-others', [DeviceController::class, 'destroyOthers'])
-        ->middleware('throttle:10,1')
+        ->middleware(['throttle:10,1', 'not.impersonating'])
         ->name('devices.destroy-others');
     Route::put('app/settings/devices/current/biometrics', [DeviceController::class, 'updateBiometrics'])->name('devices.biometrics.update');
     Route::patch('app/settings/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
-    Route::delete('app/settings/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+    Route::delete('app/settings/devices/{device}', [DeviceController::class, 'destroy'])->middleware('not.impersonating')->name('devices.destroy');
 
     Route::get('app/settings/mcp', [McpController::class, 'index'])->name('mcp.edit');
     Route::post('app/settings/mcp/tokens', [McpController::class, 'store'])
         ->middleware(['throttle:10,1', 'not.impersonating'])
         ->name('mcp.tokens.store');
     Route::get('app/settings/mcp/tokens/{token}/activity', [McpController::class, 'tokenActivity'])->name('mcp.tokens.activity');
-    Route::delete('app/settings/mcp/tokens/{token}', [McpController::class, 'destroyToken'])->name('mcp.tokens.destroy');
+    Route::delete('app/settings/mcp/tokens/{token}', [McpController::class, 'destroyToken'])->middleware('not.impersonating')->name('mcp.tokens.destroy');
     Route::get('app/settings/mcp/connections/{client}/activity', [McpController::class, 'connectionActivity'])->name('mcp.connections.activity');
-    Route::delete('app/settings/mcp/connections/{client}', [McpController::class, 'destroyConnection'])->name('mcp.connections.destroy');
+    Route::delete('app/settings/mcp/connections/{client}', [McpController::class, 'destroyConnection'])->middleware('not.impersonating')->name('mcp.connections.destroy');
 
     Route::get('app/settings/notifications', [NotificationController::class, 'edit'])->name('notifications.edit');
     Route::put('app/settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');
@@ -77,10 +77,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(['can:access-admin', 'throttle:10,1'])
         ->name('notification-diagnostics.push');
     Route::post('app/settings/notifications/push', [PushSubscriptionController::class, 'store'])
-        ->middleware('throttle:20,1')
+        ->middleware(['throttle:20,1', 'not.impersonating'])
         ->name('push-subscriptions.store');
     Route::post('app/settings/notifications/fcm', [FcmTokenController::class, 'store'])
-        ->middleware('throttle:20,1')
+        ->middleware(['throttle:20,1', 'not.impersonating'])
         ->name('fcm-tokens.store');
     Route::delete('app/settings/notifications/push/{subscription}', [PushSubscriptionController::class, 'destroy'])
         ->name('push-subscriptions.destroy');

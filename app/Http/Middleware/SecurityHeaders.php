@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -14,6 +15,9 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // The inline scripts of the page carry this nonce; any other inline script is refused by the browser.
+        $nonce = Vite::useCspNonce();
+
         $response = $next($request);
 
         $headers = [
@@ -27,7 +31,7 @@ class SecurityHeaders
 
         // The Vite dev server (hot file) serves scripts and styles from another origin.
         if (! file_exists(public_path('hot'))) {
-            $headers['Content-Security-Policy'] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
+            $headers['Content-Security-Policy'] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com";
             $headers['Content-Security-Policy-Report-Only'] = $this->fullPolicy();
         }
 
@@ -48,7 +52,7 @@ class SecurityHeaders
     {
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+            "script-src 'self' 'nonce-".Vite::cspNonce()."' https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             'font-src \'self\' data: https://fonts.bunny.net',
             "img-src 'self' data: blob: https:",
