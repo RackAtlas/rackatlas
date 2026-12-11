@@ -42,7 +42,7 @@ export default function RecentLogs({
                     {t('No serious log entries in this period.')}
                 </p>
             ) : (
-                <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+                <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
                     {logs.map((log) => (
                         <li
                             key={log.id}

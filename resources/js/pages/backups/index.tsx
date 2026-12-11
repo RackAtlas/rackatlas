@@ -267,7 +267,7 @@ export default function Backups({ team, canManage, servers, backups }: Props) {
                             <li
                                 key={backup.id}
                                 className={cn(
-                                    'space-y-3 rounded-xl border bg-card p-4',
+                                    'space-y-3 rounded-xl border bg-card shadow-xs p-4',
                                     !backup.is_active && 'opacity-60',
                                 )}
                             >

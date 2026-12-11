@@ -1,5 +1,5 @@
-import { Link } from "@inertiajs/react";
-import type { LucideIcon } from "lucide-react";
+import { Link } from '@inertiajs/react';
+import type { LucideIcon } from 'lucide-react';
 import {
     Bell,
     Bot,
@@ -9,27 +9,27 @@ import {
     ShieldCheck,
     User,
     Users,
-} from "lucide-react";
-import type { PropsWithChildren } from "react";
-import { useState } from "react";
+} from 'lucide-react';
+import type { PropsWithChildren } from 'react';
+import { useState } from 'react';
 import {
     Sheet,
     SheetContent,
     SheetDescription,
     SheetTitle,
-} from "@/components/ui/sheet";
-import { useCurrentUrl } from "@/hooks/use-current-url";
-import { usePermissions } from "@/hooks/use-permissions";
-import { useTranslation } from "@/hooks/use-translation";
-import { cn, toUrl } from "@/lib/utils";
-import { index as devicesIndex } from "@/routes/devices";
-import { edit as editMcp } from "@/routes/mcp";
-import { edit as editNotifications } from "@/routes/notifications";
-import { edit } from "@/routes/profile";
-import { edit as editSecurity } from "@/routes/security";
-import { index as serversIndex } from "@/routes/servers";
-import { index as teamsIndex } from "@/routes/teams";
-import type { NavItem } from "@/types";
+} from '@/components/ui/sheet';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useTranslation } from '@/hooks/use-translation';
+import { cn, toUrl } from '@/lib/utils';
+import { index as devicesIndex } from '@/routes/devices';
+import { edit as editMcp } from '@/routes/mcp';
+import { edit as editNotifications } from '@/routes/notifications';
+import { edit } from '@/routes/profile';
+import { edit as editSecurity } from '@/routes/security';
+import { index as serversIndex } from '@/routes/servers';
+import { index as teamsIndex } from '@/routes/teams';
+import type { NavItem } from '@/types';
 
 type SettingsItem = NavItem & {
     icon: LucideIcon;
@@ -38,59 +38,59 @@ type SettingsItem = NavItem & {
 
 const allGroups: { title: string; items: SettingsItem[] }[] = [
     {
-        title: "Account",
+        title: 'Account',
         items: [
             {
-                title: "Profile",
+                title: 'Profile',
                 href: edit(),
                 icon: User,
-                description: "Your name, email, appearance and language",
+                description: 'Your name, email, appearance and language',
             },
             {
-                title: "Security",
+                title: 'Security',
                 href: editSecurity(),
                 icon: ShieldCheck,
-                description: "Password, two-factor authentication and passkeys",
+                description: 'Password, two-factor authentication and passkeys',
             },
             {
-                title: "Devices",
+                title: 'Devices',
                 href: devicesIndex(),
                 icon: MonitorSmartphone,
                 description:
-                    "Where you are signed in and the layout of each device",
+                    'Where you are signed in and the layout of each device',
             },
             {
-                title: "MCP",
+                title: 'MCP',
                 href: editMcp(),
                 icon: Bot,
                 description:
-                    "Connect Claude, Cursor and other AI assistants and manage their tokens",
+                    'Connect Claude, Cursor and other AI assistants and manage their tokens',
             },
         ],
     },
     {
-        title: "Workspace",
+        title: 'Workspace',
         items: [
             {
-                title: "Teams",
+                title: 'Teams',
                 href: teamsIndex(),
                 icon: Users,
-                description: "Your teams, their members and invitations",
+                description: 'Your teams, their members and invitations',
             },
             {
-                title: "Servers",
+                title: 'Servers',
                 href: serversIndex(),
                 icon: Server,
-                permission: "servers.view",
+                permission: 'servers.view',
                 description:
-                    "The servers of your team and how they are connected",
+                    'The servers of your team and how they are connected',
             },
             {
-                title: "Notifications",
+                title: 'Notifications',
                 href: editNotifications(),
                 icon: Bell,
                 description:
-                    "Get a message when something is wrong on your servers.",
+                    'Get a message when something is wrong on your servers.',
             },
         ],
     },
@@ -116,14 +116,14 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     return (
         <div className="mx-auto w-full max-w-[100rem] p-4 md:p-6">
-            <div className="mb-4 space-y-1 lg:mb-8">
-                <h1 className="text-2xl font-semibold">{t("Settings")}</h1>
+            <div className="mb-4 space-y-1 lg:mb-6">
+                <h1 className="text-2xl font-semibold">{t('Settings')}</h1>
                 <p className="text-sm text-muted-foreground">
-                    {t("Manage your profile and account settings")}
+                    {t('Manage your profile and account settings')}
                 </p>
             </div>
 
-            <div className="grid gap-4 lg:gap-6">
+            <div className="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-10">
                 {/* Phones: the open section as a button that lists all the sections in a sheet. */}
                 <div className="lg:hidden">
                     <button
@@ -131,7 +131,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         onClick={() => setPicking(true)}
                         aria-haspopup="dialog"
                         data-test="settings-section-picker"
-                        className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left active:bg-muted"
+                        className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-xs active:bg-muted"
                     >
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                             <current.icon className="size-5" />
@@ -154,13 +154,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         >
                             <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted" />
                             <SheetTitle className="px-5 pt-3 pb-1 text-base">
-                                {t("Settings")}
+                                {t('Settings')}
                             </SheetTitle>
                             <SheetDescription className="sr-only">
-                                {t("Manage your profile and account settings")}
+                                {t('Manage your profile and account settings')}
                             </SheetDescription>
                             <nav
-                                aria-label={t("Settings")}
+                                aria-label={t('Settings')}
                                 className="space-y-4 p-4"
                             >
                                 {groups.map((group) => (
@@ -168,7 +168,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                         key={group.title}
                                         className="space-y-1"
                                     >
-                                        <p className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <p className="px-2 text-xs font-medium text-muted-foreground">
                                             {t(group.title)}
                                         </p>
                                         {group.items.map((item) => {
@@ -183,12 +183,12 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                                     }
                                                     aria-current={
                                                         active
-                                                            ? "page"
+                                                            ? 'page'
                                                             : undefined
                                                     }
                                                     className={cn(
-                                                        "flex items-center gap-3 rounded-xl p-2.5 active:bg-muted",
-                                                        active && "bg-muted",
+                                                        'flex items-center gap-3 rounded-xl p-2.5 active:bg-muted',
+                                                        active && 'bg-muted',
                                                     )}
                                                 >
                                                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -214,39 +214,48 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     </Sheet>
                 </div>
 
-                {/* Computers: tabs under the heading. */}
+                {/* Computers: the sections in a column that stays in view, grouped by what they are about. */}
                 <nav
-                    aria-label={t("Settings")}
-                    className="hidden gap-1 border-b lg:flex"
+                    aria-label={t('Settings')}
+                    className="sticky top-20 hidden space-y-5 lg:block"
                 >
-                    {items.map((item) => {
-                        const active = item === current;
+                    {groups.map((group) => (
+                        <div key={group.title} className="space-y-0.5">
+                            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
+                                {t(group.title)}
+                            </p>
+                            {group.items.map((item) => {
+                                const active = item === current;
 
-                        return (
-                            <Link
-                                key={toUrl(item.href)}
-                                href={item.href}
-                                aria-current={active ? "page" : undefined}
-                                className={cn(
-                                    "-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm transition-colors",
-                                    active
-                                        ? "border-primary font-medium text-foreground"
-                                        : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-                                )}
-                            >
-                                <item.icon
-                                    className={cn(
-                                        "size-4",
-                                        active && "text-primary",
-                                    )}
-                                />
-                                {t(item.title)}
-                            </Link>
-                        );
-                    })}
+                                return (
+                                    <Link
+                                        key={toUrl(item.href)}
+                                        href={item.href}
+                                        aria-current={
+                                            active ? 'page' : undefined
+                                        }
+                                        className={cn(
+                                            'flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+                                            active
+                                                ? 'bg-card text-foreground shadow-xs ring-1 ring-border'
+                                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                        )}
+                                    >
+                                        <item.icon
+                                            className={cn(
+                                                'size-4',
+                                                active && 'text-primary',
+                                            )}
+                                        />
+                                        {t(item.title)}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ))}
                 </nav>
 
-                <div className="min-w-0 space-y-4 lg:space-y-0 lg:divide-y">
+                <div className="max-w-5xl min-w-0 space-y-4 lg:space-y-6">
                     {children}
                 </div>
             </div>

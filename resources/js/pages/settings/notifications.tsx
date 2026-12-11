@@ -384,7 +384,7 @@ export default function Notifications({
                 )}
 
                 {devices.length > 0 && (
-                    <ul className="divide-y rounded-xl border bg-card">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {devices.map((device) => (
                             <li
                                 key={device.id}

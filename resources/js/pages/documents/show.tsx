@@ -81,7 +81,7 @@ export default function DocumentShow({ document, template, canManage }: Props) {
                     )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card shadow-xs p-3 text-sm">
                     <StatusBadge status={document.status} />
                     {document.server_id && (
                         <Link
@@ -137,7 +137,7 @@ export default function DocumentShow({ document, template, canManage }: Props) {
                     )}
 
                 {answers.length > 0 && (
-                    <dl className="divide-y rounded-xl border bg-card">
+                    <dl className="divide-y rounded-xl border bg-card shadow-xs">
                         {answers.map((field) => (
                             <div
                                 key={field.key}
@@ -157,7 +157,7 @@ export default function DocumentShow({ document, template, canManage }: Props) {
                 {document.sections.map((section, index) => (
                     <section
                         key={index}
-                        className="space-y-2 rounded-xl border bg-card p-4"
+                        className="space-y-2 rounded-xl border bg-card shadow-xs p-4"
                     >
                         <h2 className="font-medium">{section.title}</h2>
                         {section.body.trim() === '' ? (

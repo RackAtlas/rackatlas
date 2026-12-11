@@ -189,7 +189,7 @@ export function ReplicationOverview({
                 {topologies.map((topology, index) => (
                     <div
                         key={topology.source.id ?? topology.source.name}
-                        className="space-y-4 rounded-xl border bg-card/50 p-4"
+                        className="space-y-4 rounded-xl border bg-card shadow-xs/50 p-4"
                     >
                         <div className="flex items-center justify-between gap-2">
                             <p className="flex items-center gap-2 text-sm font-medium">

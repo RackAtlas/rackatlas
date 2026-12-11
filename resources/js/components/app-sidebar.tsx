@@ -53,10 +53,10 @@ import { create as createServer } from '@/routes/servers';
 declare const __APP_VERSION__: string;
 
 const labelClass =
-    'mb-0.5 h-6 px-2.5 text-[11px] font-semibold tracking-wider text-sidebar-foreground/45 uppercase';
+    'mb-0.5 h-6 px-2.5 text-xs font-medium text-sidebar-foreground/50';
 
 const itemClass =
-    'h-8 gap-2.5 rounded-lg px-2.5 font-medium text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground data-[active=true]:bg-primary/10 data-[active=true]:text-primary dark:data-[active=true]:bg-primary/15 [&>svg]:size-4';
+    'h-8 gap-2.5 rounded-lg px-2.5 font-medium text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground data-[active=true]:bg-card data-[active=true]:text-foreground data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-sidebar-border dark:data-[active=true]:bg-sidebar-accent [&[data-active=true]>svg]:text-primary [&>svg]:size-4 [&>svg]:text-sidebar-foreground/50';
 
 function isTyping(target: EventTarget | null): boolean {
     const element = target as HTMLElement | null;
@@ -150,7 +150,7 @@ function ScopeSwitcher({
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="h-12 gap-2.5 rounded-xl border border-sidebar-border bg-background/70 px-2 shadow-xs group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none hover:bg-background data-[state=open]:bg-background"
+                            className="h-12 gap-2.5 rounded-xl border border-sidebar-border bg-card px-2 shadow-xs group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none hover:bg-card data-[state=open]:bg-card"
                             tooltip={{
                                 children: server?.name ?? t('Whole team'),
                             }}
@@ -173,7 +173,7 @@ function ScopeSwitcher({
                                 )}
                                 <span
                                     className={cn(
-                                        'absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-background',
+                                        'absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-card',
                                         navLevelDot[server?.level ?? worst],
                                     )}
                                     aria-hidden

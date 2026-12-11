@@ -230,7 +230,7 @@ export default function UpdatesPage({ team, servers, canManage, selected }: Prop
                                 ) : (
                                     <>
                                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                                            <div className="rounded-xl border bg-card p-4">
+                                            <div className="rounded-xl border bg-card shadow-xs p-4">
                                                 <p className="text-xs text-muted-foreground">{t('System')}</p>
                                                 <p className="mt-1 font-semibold">{data.os ?? '—'}</p>
                                                 <p className="text-xs text-muted-foreground">
@@ -240,7 +240,7 @@ export default function UpdatesPage({ team, servers, canManage, selected }: Prop
                                                     })}
                                                 </p>
                                             </div>
-                                            <div className="rounded-xl border bg-card p-4">
+                                            <div className="rounded-xl border bg-card shadow-xs p-4">
                                                 <p className="text-xs text-muted-foreground">{t('Available updates')}</p>
                                                 <p className="mt-1 text-2xl font-semibold tabular-nums">{data.packages.length}</p>
                                                 <p className="text-xs text-muted-foreground">
@@ -345,7 +345,7 @@ export default function UpdatesPage({ team, servers, canManage, selected }: Prop
                                             <JobPanel job={job} generatedAt={data.fetched_at} locale={locale} logRef={logRef} onClose={() => setJob(null)} />
                                         )}
 
-                                        <section className="overflow-hidden rounded-xl border bg-card">
+                                        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                                                 <h2 className="font-semibold">{t('Packages')}</h2>
                                                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -465,7 +465,7 @@ export default function UpdatesPage({ team, servers, canManage, selected }: Prop
                                         </section>
 
                                         {data.held.length > 0 && (
-                                            <section className="rounded-xl border bg-card p-4">
+                                            <section className="rounded-xl border bg-card shadow-xs p-4">
                                                 <h2 className="mb-2 flex items-center gap-2 font-semibold">
                                                     <Lock className="size-4 text-muted-foreground" />
                                                     {t('Held packages')}

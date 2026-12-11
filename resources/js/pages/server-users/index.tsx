@@ -291,7 +291,7 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
                                 </div>
 
                                 {tab === 'users' && (
-                                    <section className="overflow-hidden rounded-xl border bg-card">
+                                    <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                         <div className="overflow-x-auto">
                                             <table className="w-full text-sm">
                                                 <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
@@ -365,7 +365,7 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
                                 )}
 
                                 {tab === 'groups' && (
-                                    <section className="overflow-hidden rounded-xl border bg-card">
+                                    <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                         <ul className="divide-y">
                                             {groups.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted-foreground">{t('No group matches.')}</li>}
                                             {groups.map((g) => {
@@ -403,7 +403,7 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
 
                                 {tab === 'logins' && (
                                     <div className="space-y-4">
-                                        <section className="overflow-hidden rounded-xl border bg-card">
+                                        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                             <h2 className="border-b px-4 py-3 font-semibold">{t('Logged in now')}</h2>
                                             {data.sessions.length === 0 ? (
                                                 <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t('Nobody is logged in.')}</p>
@@ -441,7 +441,7 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
                                             )}
                                         </section>
 
-                                        <section className="overflow-hidden rounded-xl border bg-card">
+                                        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                             <div className="flex items-center gap-2 border-b px-4 py-3">
                                                 <ShieldAlert className="size-4 text-red-600" />
                                                 <h2 className="font-semibold">{t('Failed logins in the last 7 days')}</h2>
@@ -484,7 +484,7 @@ export default function ServerUsersPage({ team, servers, canManage, selected, te
                                             )}
                                         </section>
 
-                                        <section className="overflow-hidden rounded-xl border bg-card">
+                                        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                             <h2 className="border-b px-4 py-3 font-semibold">{t('Recent logins')}</h2>
                                             {data.logins.length === 0 ? (
                                                 <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t('No logins are recorded.')}</p>
@@ -588,7 +588,7 @@ function SshSettings({
     ];
 
     return (
-        <section className="space-y-4 rounded-xl border bg-card p-4">
+        <section className="space-y-4 rounded-xl border bg-card shadow-xs p-4">
             {Object.keys(settings).length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('The sshd settings could not be read (sshd -T needs root).')}</p>
             ) : (

@@ -89,7 +89,7 @@ export default function OAuthAuthorize({
                 </p>
             </div>
 
-            <div className="space-y-4 rounded-xl border bg-card p-5 text-sm">
+            <div className="space-y-4 rounded-xl border bg-card shadow-xs p-5 text-sm">
                 <div className="space-y-2.5">
                     <p className="font-medium">{t('It will be able to')}</p>
                     <ul className="space-y-2">

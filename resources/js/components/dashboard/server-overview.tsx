@@ -244,7 +244,7 @@ export default function ServerOverview({
     );
 
     const rows = (list: Evaluated[], twoColumns: boolean) => (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <ul
                 className={cn(
                     '-mb-px grid',
@@ -300,7 +300,7 @@ export default function ServerOverview({
             </div>
 
             {showFilters && (
-                <div className="space-y-2 rounded-xl border bg-card p-3">
+                <div className="space-y-2 rounded-xl border bg-card shadow-xs p-3">
                     <div className="flex flex-wrap items-center gap-2">
                         <div className="relative min-w-48 flex-1 sm:max-w-sm">
                             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />

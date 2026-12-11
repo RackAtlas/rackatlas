@@ -91,7 +91,7 @@ export default function SshKeys({ team, canManage, sshKeys }: Props) {
                         {sshKeys.map((key) => (
                             <li
                                 key={key.id}
-                                className="space-y-3 rounded-xl border bg-card p-4"
+                                className="space-y-3 rounded-xl border bg-card shadow-xs p-4"
                             >
                                 <div className="flex items-center gap-3">
                                     <KeyRound className="size-4 shrink-0 text-muted-foreground" />

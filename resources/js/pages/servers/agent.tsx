@@ -64,7 +64,7 @@ function RedisAgentSetup() {
     ].join(' && ');
 
     return (
-        <div className="space-y-3 rounded-xl border bg-card p-4 text-sm">
+        <div className="space-y-3 rounded-xl border bg-card shadow-xs p-4 text-sm">
             <p className="font-medium">
                 {t('Monitor Redis through the agent')}
             </p>
@@ -196,7 +196,7 @@ export default function AgentInstall({
                 <div
                     role="status"
                     className={cn(
-                        'flex items-start gap-3 rounded-xl border bg-card p-4',
+                        'flex items-start gap-3 rounded-xl border bg-card shadow-xs p-4',
                         connected
                             ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
                             : 'bg-muted/30',
@@ -233,7 +233,7 @@ export default function AgentInstall({
                 </div>
 
                 {platform === 'windows' && windows_command && (
-                    <div className="space-y-4 rounded-xl border bg-card p-5">
+                    <div className="space-y-4 rounded-xl border bg-card shadow-xs p-5">
                         <ol className="list-decimal space-y-3 pl-5 text-sm">
                             <li>
                                 {t(
@@ -259,7 +259,7 @@ export default function AgentInstall({
                 )}
 
                 {platform === 'windows' && !windows_command && (
-                    <div className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+                    <div className="rounded-xl border bg-card shadow-xs p-5 text-sm text-muted-foreground">
                         {t(
                             'Create a new token below to get the install command for Windows.',
                         )}
@@ -267,7 +267,7 @@ export default function AgentInstall({
                 )}
 
                 {platform === 'linux' && install_command ? (
-                    <div className="space-y-4 rounded-xl border bg-card p-5">
+                    <div className="space-y-4 rounded-xl border bg-card shadow-xs p-5">
                         <ol className="list-decimal space-y-3 pl-5 text-sm">
                             <li>
                                 {t(
@@ -294,7 +294,7 @@ export default function AgentInstall({
                         </div>
                     </div>
                 ) : platform === 'linux' || !windows_command ? (
-                    <div className="space-y-3 rounded-xl border bg-card p-5 text-sm">
+                    <div className="space-y-3 rounded-xl border bg-card shadow-xs p-5 text-sm">
                         <p className="text-muted-foreground">
                             {t(
                                 'For safety the token is shown only once, right after it was created. To install the agent on another server or to replace a lost token, create a new one. The old token stops working.',
@@ -326,7 +326,7 @@ export default function AgentInstall({
                 ) : null}
 
                 {platform === 'linux' && manual_command && (
-                    <details className="rounded-xl border bg-card p-4 text-sm">
+                    <details className="rounded-xl border bg-card shadow-xs p-4 text-sm">
                         <summary className="cursor-pointer font-medium">
                             {t('Install step by step with apt')}
                         </summary>
@@ -342,7 +342,7 @@ export default function AgentInstall({
                 )}
 
                 {platform === 'linux' && (
-                    <div className="space-y-2 rounded-xl border bg-card p-4 text-sm">
+                    <div className="space-y-2 rounded-xl border bg-card shadow-xs p-4 text-sm">
                         <p className="font-medium">
                             {t('Update the agent later')}
                         </p>
@@ -358,7 +358,7 @@ export default function AgentInstall({
                 {platform === 'linux' && <RedisAgentSetup />}
 
                 {platform === 'linux' && (
-                    <details className="rounded-xl border bg-card p-4 text-sm">
+                    <details className="rounded-xl border bg-card shadow-xs p-4 text-sm">
                         <summary className="cursor-pointer font-medium">
                             {t('What does the installer do?')}
                         </summary>

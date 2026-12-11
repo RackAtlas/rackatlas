@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, ChevronLeft, ChevronsUpDown, Search, Shield } from 'lucide-react';
+import {
+    ArrowLeft,
+    ChevronLeft,
+    ChevronsUpDown,
+    Search,
+    Shield,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { openCommandPalette } from '@/components/command-palette';
@@ -61,7 +67,7 @@ function SearchButton() {
         <button
             type="button"
             onClick={openCommandPalette}
-            className="flex h-9 items-center gap-2 rounded-lg border bg-muted/40 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:w-64 lg:w-80"
+            className="flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:border-foreground/25 hover:text-foreground md:w-64 lg:w-80"
             aria-label={t('Search')}
             data-test="header-search"
         >
@@ -69,7 +75,7 @@ function SearchButton() {
             <span className="hidden flex-1 text-left md:inline">
                 {t('Search…')}
             </span>
-            <kbd className="hidden rounded border bg-background px-1.5 font-mono text-[10px] md:inline">
+            <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] md:inline">
                 {isMac ? '⌘K' : 'Ctrl K'}
             </kbd>
         </button>
@@ -131,7 +137,9 @@ function MobileServerBar() {
 
 function AdminLink() {
     const { t } = useTranslation();
-    const { props, url } = usePage<{ auth: { user: { is_admin?: boolean } } }>();
+    const { props, url } = usePage<{
+        auth: { user: { is_admin?: boolean } };
+    }>();
 
     if (!props.auth.user.is_admin) {
         return null;
@@ -143,7 +151,8 @@ function AdminLink() {
             data-test="admin-link"
             className={cn(
                 'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-                url.startsWith('/app/admin') && 'bg-accent text-accent-foreground',
+                url.startsWith('/app/admin') &&
+                    'bg-accent text-accent-foreground',
             )}
         >
             <Shield className="size-4" />
@@ -160,7 +169,7 @@ export function AppSidebarHeader({
     return (
         <>
             <NativeTopBar breadcrumbs={breadcrumbs} />
-            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-sidebar-border/50 bg-background/85 px-4 backdrop-blur-xl transition-[width,height] ease-linear native:hidden md:px-5">
+            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-xl transition-[width,height] ease-linear md:rounded-t-2xl md:px-6 native:hidden">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                     <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
                     <Breadcrumbs breadcrumbs={breadcrumbs} />

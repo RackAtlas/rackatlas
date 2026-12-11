@@ -74,7 +74,7 @@ function ServerRow({
     }[server.status];
 
     return (
-        <li className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:gap-4 sm:p-4">
+        <li className="flex items-center gap-3 rounded-xl border bg-card shadow-xs p-3 sm:gap-4 sm:p-4">
             <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
                 <Icon className="size-5 text-muted-foreground" />
                 <span

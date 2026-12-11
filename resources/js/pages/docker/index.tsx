@@ -403,7 +403,7 @@ export default function DockerPage({
                                 {visible.map((s) => (
                                     <section
                                         key={s.id}
-                                        className="overflow-hidden rounded-xl border bg-card"
+                                        className="overflow-hidden rounded-xl border bg-card shadow-xs"
                                     >
                                         <button
                                             type="button"

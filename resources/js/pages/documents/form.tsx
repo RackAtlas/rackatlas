@@ -92,7 +92,7 @@ function SectionEditor({
     );
 
     return (
-        <div className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="space-y-3 rounded-xl border bg-card shadow-xs p-4">
             <div className="flex items-center gap-2">
                 <Input
                     value={section.title}
@@ -236,7 +236,7 @@ function TemplatePicker({
                                             : {}),
                                     },
                                 })}
-                                className="flex h-full gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40"
+                                className="flex h-full gap-3 rounded-xl border bg-card shadow-xs p-4 transition-colors hover:bg-muted/40"
                             >
                                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
                                     <Icon className="size-5" />
@@ -352,7 +352,7 @@ function DocumentForm({
             </div>
 
             <form onSubmit={submit} className="space-y-6">
-                <div className="grid gap-4 rounded-xl border bg-card p-4 md:grid-cols-2">
+                <div className="grid gap-4 rounded-xl border bg-card shadow-xs p-4 md:grid-cols-2">
                     <div className="space-y-1.5 md:col-span-2">
                         <Label htmlFor="doc-title">{t('Title')}</Label>
                         <Input
@@ -439,7 +439,7 @@ function DocumentForm({
                 </div>
 
                 {template.fields.length > 0 && (
-                    <div className="grid gap-4 rounded-xl border bg-card p-4 md:grid-cols-2">
+                    <div className="grid gap-4 rounded-xl border bg-card shadow-xs p-4 md:grid-cols-2">
                         {template.fields.map((field) => {
                             const value = form.data.fields[field.key] ?? '';
                             const setValue = (next: string) =>

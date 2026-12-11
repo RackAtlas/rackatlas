@@ -104,7 +104,7 @@ export default function Databases({
                             {databases.map((database) => (
                                 <li
                                     key={database.id}
-                                    className="space-y-4 rounded-xl border bg-card p-4"
+                                    className="space-y-4 rounded-xl border bg-card shadow-xs p-4"
                                 >
                                     <div className="flex items-center gap-3">
                                         <span

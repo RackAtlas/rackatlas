@@ -491,7 +491,7 @@ export default function FilesPage({ team, servers, canManage, selected, initialP
 
                         <PrivilegeNotice privilege={listing?.privilege} username={server?.username} />
 
-                        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2">
+                        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card shadow-xs px-3 py-2">
                             <Button variant="ghost" size="sm" onClick={() => void open(null)} aria-label={t('Home directory')}>
                                 <Home className="size-4" />
                             </Button>
@@ -626,7 +626,7 @@ export default function FilesPage({ team, servers, canManage, selected, initialP
 
                         <section
                             className={cn(
-                                'relative overflow-hidden rounded-xl border bg-card',
+                                'relative overflow-hidden rounded-xl border bg-card shadow-xs',
                                 dragging && 'ring-2 ring-primary ring-offset-2',
                             )}
                         >

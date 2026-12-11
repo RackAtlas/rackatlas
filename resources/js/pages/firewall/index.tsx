@@ -538,7 +538,7 @@ function StatusCards({
 
     return (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <div className="rounded-xl border bg-card p-4">
+            <div className="rounded-xl border bg-card shadow-xs p-4">
                 <p className="text-xs text-muted-foreground">{t('Status')}</p>
                 <p className={cn('mt-1 flex items-center gap-2 text-lg font-semibold', data.active ? 'text-emerald-600' : 'text-amber-600')}>
                     {data.active ? <Lock className="size-4" /> : <Unlock className="size-4" />}
@@ -554,7 +554,7 @@ function StatusCards({
             </div>
 
             {(['incoming', 'outgoing', 'routed'] as const).map((direction) => (
-                <div key={direction} className="rounded-xl border bg-card p-4">
+                <div key={direction} className="rounded-xl border bg-card shadow-xs p-4">
                     <p className="text-xs text-muted-foreground">
                         {
                             {
@@ -599,7 +599,7 @@ function StatusCards({
                 </div>
             ))}
 
-            <div className="rounded-xl border bg-card p-4">
+            <div className="rounded-xl border bg-card shadow-xs p-4">
                 <p className="text-xs text-muted-foreground">{t('Logging')}</p>
                 {canManage ? (
                     <Select value={data.logging ?? undefined} onValueChange={onLogging} disabled={busy}>
@@ -652,7 +652,7 @@ function RulesSection({
     };
 
     return (
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <h2 className="font-semibold">{t('Rules')}</h2>
                 <span className="text-xs text-muted-foreground">{rules.length}</span>
@@ -769,7 +769,7 @@ function PortsSection({
     };
 
     return (
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <h2 className="font-semibold">{t('Listening ports')}</h2>
                 {exposed > 0 && (
@@ -863,7 +863,7 @@ function Fail2banSection({
     const query = filter.trim();
 
     return (
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <h2 className="font-semibold">Fail2ban</h2>
                 <span
@@ -1016,7 +1016,7 @@ function OtherBackend({ backend, raw }: { backend: Overview['backend']; raw: str
     const { t } = useTranslation();
 
     return (
-        <section className="space-y-3 rounded-xl border bg-card p-4">
+        <section className="space-y-3 rounded-xl border bg-card shadow-xs p-4">
             <div className="flex items-start gap-2 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
                 <p>

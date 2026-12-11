@@ -1,6 +1,10 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
-import { CheckCircle2, Network as NetworkIcon, TriangleAlert } from 'lucide-react';
-import { ChartCard, Tile } from '@/components/metrics/cards';
+import {
+    CheckCircle2,
+    Network as NetworkIcon,
+    TriangleAlert,
+} from 'lucide-react';
+import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
 import FleetOverview from '@/components/network/fleet-overview';
 import LineChart from '@/components/metrics/line-chart';
 import type { ChartSeries } from '@/components/metrics/line-chart';
@@ -132,7 +136,9 @@ export default function Network({
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             {!insideServer && (
                 <Select
-                    value={fleet ? 'all' : server ? String(server.id) : undefined}
+                    value={
+                        fleet ? 'all' : server ? String(server.id) : undefined
+                    }
                     onValueChange={(value) =>
                         go({ server: value === 'all' ? 'all' : Number(value) })
                     }
@@ -241,7 +247,7 @@ export default function Network({
                 <Head title={t('Network')} />
                 <div className="mx-auto w-full max-w-[100rem] min-w-0 space-y-6 p-4 md:p-6">
                     {header}
-                    <div className="mx-auto max-w-lg space-y-4 rounded-xl border bg-card p-6 text-center">
+                    <div className="mx-auto max-w-lg space-y-4 rounded-xl border bg-card p-6 text-center shadow-xs">
                         <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-muted">
                             <NetworkIcon className="size-7 text-muted-foreground" />
                         </div>
@@ -291,14 +297,17 @@ export default function Network({
     const pointBy = new Map(report.points.map((point) => [point.t, point]));
     const fromPoints = (
         pick: (point: NetworkReport['points'][number]) => number | null,
-    ) => allTimes.map((time) => {
-        const point = pointBy.get(time);
+    ) =>
+        allTimes.map((time) => {
+            const point = pointBy.get(time);
 
-        return point ? pick(point) : null;
-    });
+            return point ? pick(point) : null;
+        });
 
     const fromInterfaces = (
-        pick: (row: NetworkReport['interfaces'][string][number]) => number | null,
+        pick: (
+            row: NetworkReport['interfaces'][string][number],
+        ) => number | null,
     ) => {
         const byTime = new Map<number, number | null>();
 
@@ -333,8 +342,12 @@ export default function Network({
     );
 
     const current = report.current;
-    const currentRx = current ? sum(current.interfaces.map((i) => i.rx_bps)) : null;
-    const currentTx = current ? sum(current.interfaces.map((i) => i.tx_bps)) : null;
+    const currentRx = current
+        ? sum(current.interfaces.map((i) => i.rx_bps))
+        : null;
+    const currentTx = current
+        ? sum(current.interfaces.map((i) => i.tx_bps))
+        : null;
 
     // Share of the fastest known link the busiest direction uses.
     const linkSpeed = report.links.reduce(
@@ -343,7 +356,9 @@ export default function Network({
     );
     const busiest = Math.max(currentRx ?? 0, currentTx ?? 0);
     const linkUse =
-        linkSpeed > 0 && current ? (busiest * 8) / (linkSpeed * 1e6) * 100 : null;
+        linkSpeed > 0 && current
+            ? ((busiest * 8) / (linkSpeed * 1e6)) * 100
+            : null;
 
     const totals = Object.values(report.totals);
     const lostTotal = totals.reduce(
@@ -372,8 +387,7 @@ export default function Network({
                           ':service should not listen on all addresses. Check the firewall.',
                           { service: sensitive },
                       ),
-                      className:
-                          'bg-red-500/10 text-red-700 dark:text-red-300',
+                      className: 'bg-red-500/10 text-red-700 dark:text-red-300',
                   }
                 : {
                       label: t('Open to everyone'),
@@ -419,7 +433,10 @@ export default function Network({
                     <ul className="space-y-2">
                         {report.findings.map((finding) => (
                             <li
-                                key={finding.key + String(finding.context.interface ?? '')}
+                                key={
+                                    finding.key +
+                                    String(finding.context.interface ?? '')
+                                }
                                 className={cn(
                                     'flex items-start gap-2 rounded-xl border p-3 text-sm',
                                     finding.level === 'critical'
@@ -441,7 +458,7 @@ export default function Network({
                     </ul>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6">
+                <TileStrip className="lg:grid-cols-3 xl:grid-cols-6">
                     <Tile
                         title={t('Incoming now')}
                         value={currentRx === null ? '–' : rate(currentRx)}
@@ -449,7 +466,11 @@ export default function Network({
                             current
                                 ? t(':count packets/s', {
                                       count: count(
-                                          sum(current.interfaces.map((i) => i.rx_pps)) ?? 0,
+                                          sum(
+                                              current.interfaces.map(
+                                                  (i) => i.rx_pps,
+                                              ),
+                                          ) ?? 0,
                                       ),
                                   })
                                 : undefined
@@ -510,7 +531,10 @@ export default function Network({
                         detail={
                             packetsTotal > 0
                                 ? t(':percent of :range traffic', {
-                                      percent: pct((lostTotal / packetsTotal) * 100, 3),
+                                      percent: pct(
+                                          (lostTotal / packetsTotal) * 100,
+                                          3,
+                                      ),
                                       range,
                                   })
                                 : t('in :range', { range })
@@ -518,7 +542,8 @@ export default function Network({
                         level={
                             lostTotal === 0
                                 ? 'ok'
-                                : packetsTotal > 0 && lostTotal / packetsTotal >= 0.01
+                                : packetsTotal > 0 &&
+                                    lostTotal / packetsTotal >= 0.01
                                   ? 'critical'
                                   : 'warning'
                         }
@@ -544,7 +569,7 @@ export default function Network({
                                   : undefined
                         }
                     />
-                </div>
+                </TileStrip>
 
                 <div className="grid gap-4 xl:grid-cols-2">
                     <ChartCard
@@ -579,7 +604,9 @@ export default function Network({
 
                     <ChartCard
                         title={t('TCP retransmits')}
-                        summary={t('Share of segments sent again. Above 1 % the connection is lossy.')}
+                        summary={t(
+                            'Share of segments sent again. Above 1 % the connection is lossy.',
+                        )}
                         legend={[
                             { label: t('Average'), color: COLOR.violet },
                             { label: t('Worst minute'), color: COLOR.rose },
@@ -591,8 +618,16 @@ export default function Network({
                             min={0}
                             formatValue={(value) => pct(value, 2)}
                             thresholds={[
-                                { value: 1, color: COLOR.amber, label: t('Warning') },
-                                { value: 3, color: COLOR.red, label: t('Critical') },
+                                {
+                                    value: 1,
+                                    color: COLOR.amber,
+                                    label: t('Warning'),
+                                },
+                                {
+                                    value: 3,
+                                    color: COLOR.red,
+                                    label: t('Critical'),
+                                },
                             ]}
                             series={series(
                                 {
@@ -607,7 +642,9 @@ export default function Network({
                                     label: t('Worst minute'),
                                     color: COLOR.rose,
                                     dashed: true,
-                                    values: fromPoints((p) => p.retrans_pct_max),
+                                    values: fromPoints(
+                                        (p) => p.retrans_pct_max,
+                                    ),
                                 },
                             )}
                         />
@@ -632,7 +669,9 @@ export default function Network({
                                     label: t('Established'),
                                     color: COLOR.blue,
                                     area: true,
-                                    values: fromPoints((p) => p.established_avg),
+                                    values: fromPoints(
+                                        (p) => p.established_avg,
+                                    ),
                                 },
                                 {
                                     key: 'time_wait',
@@ -652,7 +691,9 @@ export default function Network({
 
                     <ChartCard
                         title={t('Failed connections')}
-                        summary={t('Connection attempts that failed and connections reset by the other side')}
+                        summary={t(
+                            'Connection attempts that failed and connections reset by the other side',
+                        )}
                         legend={[
                             { label: t('Failed attempts'), color: COLOR.amber },
                             { label: t('Resets'), color: COLOR.rose },
@@ -683,8 +724,12 @@ export default function Network({
 
                     <ChartCard
                         title={t('Lost packets')}
-                        summary={t('Errors and dropped packets per second on the network cards')}
-                        legend={[{ label: t('Errors and drops'), color: COLOR.rose }]}
+                        summary={t(
+                            'Errors and dropped packets per second on the network cards',
+                        )}
+                        legend={[
+                            { label: t('Errors and drops'), color: COLOR.rose },
+                        ]}
                     >
                         <LineChart
                             {...chartBase}
@@ -704,7 +749,9 @@ export default function Network({
                     {hasConntrack ? (
                         <ChartCard
                             title={t('Firewall connection table')}
-                            summary={t('Share of the connection tracking table in use')}
+                            summary={t(
+                                'Share of the connection tracking table in use',
+                            )}
                             legend={[{ label: t('Used'), color: COLOR.violet }]}
                         >
                             <LineChart
@@ -714,8 +761,16 @@ export default function Network({
                                 max={100}
                                 formatValue={(value) => pct(value, 0)}
                                 thresholds={[
-                                    { value: 80, color: COLOR.amber, label: t('Warning') },
-                                    { value: 95, color: COLOR.red, label: t('Critical') },
+                                    {
+                                        value: 80,
+                                        color: COLOR.amber,
+                                        label: t('Warning'),
+                                    },
+                                    {
+                                        value: 95,
+                                        color: COLOR.red,
+                                        label: t('Critical'),
+                                    },
                                 ]}
                                 series={series({
                                     key: 'conntrack',
@@ -745,13 +800,17 @@ export default function Network({
                                         label: t('Incoming'),
                                         color: COLOR.blue,
                                         area: true,
-                                        values: fromInterfaces((row) => row.rx_pps),
+                                        values: fromInterfaces(
+                                            (row) => row.rx_pps,
+                                        ),
                                     },
                                     {
                                         key: 'tx_pps',
                                         label: t('Outgoing'),
                                         color: COLOR.emerald,
-                                        values: fromInterfaces((row) => row.tx_pps),
+                                        values: fromInterfaces(
+                                            (row) => row.tx_pps,
+                                        ),
                                     },
                                 )}
                             />
@@ -759,7 +818,7 @@ export default function Network({
                     )}
                 </div>
 
-                <section className="min-w-0 space-y-3 rounded-xl border bg-card p-3 sm:p-4">
+                <section className="min-w-0 space-y-3 rounded-xl border bg-card p-3 shadow-xs sm:p-4">
                     <h2 className="text-sm font-medium">
                         {t('Network interfaces')}
                     </h2>
@@ -767,12 +826,24 @@ export default function Network({
                         <table className="w-full min-w-[40rem] text-sm">
                             <thead>
                                 <tr className="border-b text-left text-xs text-muted-foreground">
-                                    <th className="py-2 pr-3 font-normal">{t('Interface')}</th>
-                                    <th className="py-2 pr-3 font-normal">{t('Link')}</th>
-                                    <th className="py-2 pr-3 text-right font-normal">{t('Received')}</th>
-                                    <th className="py-2 pr-3 text-right font-normal">{t('Sent')}</th>
-                                    <th className="py-2 pr-3 text-right font-normal">{t('Peak in / out')}</th>
-                                    <th className="py-2 text-right font-normal">{t('Errors / drops')}</th>
+                                    <th className="py-2 pr-3 font-normal">
+                                        {t('Interface')}
+                                    </th>
+                                    <th className="py-2 pr-3 font-normal">
+                                        {t('Link')}
+                                    </th>
+                                    <th className="py-2 pr-3 text-right font-normal">
+                                        {t('Received')}
+                                    </th>
+                                    <th className="py-2 pr-3 text-right font-normal">
+                                        {t('Sent')}
+                                    </th>
+                                    <th className="py-2 pr-3 text-right font-normal">
+                                        {t('Peak in / out')}
+                                    </th>
+                                    <th className="py-2 text-right font-normal">
+                                        {t('Errors / drops')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -780,12 +851,19 @@ export default function Network({
                                     ? interfaceNames
                                     : report.links.map((link) => link.name)
                                 ).map((name) => {
-                                    const link = report.links.find((item) => item.name === name);
+                                    const link = report.links.find(
+                                        (item) => item.name === name,
+                                    );
                                     const total = report.totals[name];
 
                                     return (
-                                        <tr key={name} className="border-b last:border-0">
-                                            <td className="py-2 pr-3 font-mono">{name}</td>
+                                        <tr
+                                            key={name}
+                                            className="border-b last:border-0"
+                                        >
+                                            <td className="py-2 pr-3 font-mono">
+                                                {name}
+                                            </td>
                                             <td className="py-2 pr-3">
                                                 <span
                                                     className={cn(
@@ -800,10 +878,18 @@ export default function Network({
                                                     : '–'}
                                             </td>
                                             <td className="py-2 pr-3 text-right tabular-nums">
-                                                {total ? formatBytes(total.rx_bytes) : '–'}
+                                                {total
+                                                    ? formatBytes(
+                                                          total.rx_bytes,
+                                                      )
+                                                    : '–'}
                                             </td>
                                             <td className="py-2 pr-3 text-right tabular-nums">
-                                                {total ? formatBytes(total.tx_bytes) : '–'}
+                                                {total
+                                                    ? formatBytes(
+                                                          total.tx_bytes,
+                                                      )
+                                                    : '–'}
                                             </td>
                                             <td className="py-2 pr-3 text-right whitespace-nowrap tabular-nums">
                                                 {total
@@ -813,7 +899,10 @@ export default function Network({
                                             <td
                                                 className={cn(
                                                     'py-2 text-right tabular-nums',
-                                                    total && total.errors + total.drops > 0
+                                                    total &&
+                                                        total.errors +
+                                                            total.drops >
+                                                            0
                                                         ? 'text-amber-600 dark:text-amber-400'
                                                         : '',
                                                 )}
@@ -835,11 +924,15 @@ export default function Network({
                     </p>
                 </section>
 
-                <section className="min-w-0 space-y-3 rounded-xl border bg-card p-3 sm:p-4">
-                    <h2 className="text-sm font-medium">{t('Listening ports')}</h2>
+                <section className="min-w-0 space-y-3 rounded-xl border bg-card p-3 shadow-xs sm:p-4">
+                    <h2 className="text-sm font-medium">
+                        {t('Listening ports')}
+                    </h2>
                     {report.listen.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            {t('The agent has not reported any listening port yet.')}
+                            {t(
+                                'The agent has not reported any listening port yet.',
+                            )}
                         </p>
                     ) : (
                         <ul className="divide-y">

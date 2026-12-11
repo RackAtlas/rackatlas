@@ -242,7 +242,7 @@ export default function FleetTable({
     );
 
     return (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
             <table className="w-full min-w-[56rem] text-sm">
                 <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                     <tr>

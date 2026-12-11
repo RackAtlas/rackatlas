@@ -369,7 +369,7 @@ export default function CronPage({ team, servers, canManage, selected }: Props) 
                                             const jobs = file.jobs.filter(matches);
 
                                             return jobs.length === 0 ? null : (
-                                                <section key={file.path} className="overflow-hidden rounded-xl border bg-card">
+                                                <section key={file.path} className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                                     <div className="flex items-center gap-2 border-b px-4 py-3">
                                                         <h2 className="font-mono text-sm font-semibold">{file.path}</h2>
                                                         <Link
@@ -396,7 +396,7 @@ export default function CronPage({ team, servers, canManage, selected }: Props) 
                                         })}
 
                                         {data.periodic.length > 0 && (
-                                            <section className="overflow-hidden rounded-xl border bg-card">
+                                            <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                                                 <div className="border-b px-4 py-3">
                                                     <h2 className="font-semibold">{t('Scripts in cron.hourly, daily, weekly and monthly')}</h2>
                                                 </div>
@@ -519,7 +519,7 @@ function CrontabSection({
     const variables = Object.entries(crontab.variables);
 
     return (
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <button type="button" className="flex items-center gap-2" onClick={() => setOpen(!open)} aria-expanded={open}>
                     <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', !open && '-rotate-90')} />
@@ -629,7 +629,7 @@ function TimersSection({
     );
 
     return (
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <Timer className="size-4 text-muted-foreground" />
                 <h2 className="font-semibold">{t('Systemd timers')}</h2>

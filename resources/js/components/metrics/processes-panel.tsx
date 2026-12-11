@@ -174,7 +174,7 @@ export default function ProcessesPanel({
             : null;
 
     return (
-        <section className="min-w-0 space-y-4 rounded-xl border bg-card p-3 sm:p-4">
+        <section className="min-w-0 space-y-4 rounded-xl border bg-card shadow-xs p-3 sm:p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div>
                     <h2 className="text-sm font-medium">

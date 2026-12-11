@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
 import Sparkline from '@/components/dashboard/sparkline';
+import { Tile, TileStrip } from '@/components/metrics/cards';
 import LineChart from '@/components/metrics/line-chart';
 import type { ChartSeries } from '@/components/metrics/line-chart';
 import { useTranslation } from '@/hooks/use-translation';
@@ -68,37 +68,6 @@ function average(values: (number | null)[]): number | null {
     return present.length
         ? present.reduce((sum, value) => sum + value, 0) / present.length
         : null;
-}
-
-function Tile({
-    title,
-    value,
-    detail,
-    level = 'ok',
-}: {
-    title: string;
-    value: ReactNode;
-    detail?: ReactNode;
-    level?: Level;
-}) {
-    return (
-        <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
-            <p className="truncate text-xs text-muted-foreground">{title}</p>
-            <p
-                className={cn(
-                    'mt-1 text-xl font-semibold tracking-tight sm:text-2xl',
-                    levelText[level],
-                )}
-            >
-                {value}
-            </p>
-            {detail && (
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                    {detail}
-                </p>
-            )}
-        </div>
-    );
 }
 
 function Value({ value, level }: { value: number | null; level: Level }) {
@@ -293,7 +262,7 @@ export default function FleetView({
 
     return (
         <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
+            <TileStrip className="lg:grid-cols-5">
                 <Tile
                     title={t('Servers online')}
                     value={`${online} / ${rows.length}`}
@@ -313,6 +282,7 @@ export default function FleetView({
                 <Tile
                     title={t('Average CPU')}
                     value={avgCpu === null ? '–' : `${Math.round(avgCpu)}%`}
+                    percent={avgCpu}
                     level={
                         avgCpu === null
                             ? 'ok'
@@ -322,6 +292,7 @@ export default function FleetView({
                 <Tile
                     title={t('Average memory')}
                     value={avgRam === null ? '–' : `${Math.round(avgRam)}%`}
+                    percent={avgRam}
                     level={
                         avgRam === null
                             ? 'ok'
@@ -333,9 +304,9 @@ export default function FleetView({
                     value={`↓ ${formatBytes(rx)}/s`}
                     detail={`↑ ${formatBytes(tx)}/s`}
                 />
-            </div>
+            </TileStrip>
 
-            <section className="overflow-hidden rounded-xl border bg-card">
+            <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[56rem] text-sm">
                         <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
@@ -550,7 +521,7 @@ export default function FleetView({
                     {(['cpu', 'ram'] as const).map((key) => (
                         <section
                             key={key}
-                            className="min-w-0 space-y-3 rounded-xl border bg-card p-3 sm:p-4"
+                            className="min-w-0 space-y-3 rounded-xl border bg-card p-4 shadow-xs"
                         >
                             <h2 className="text-sm font-medium">
                                 {key === 'cpu' ? t('CPU') : t('Memory')}

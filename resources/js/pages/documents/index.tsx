@@ -114,7 +114,7 @@ export default function DocumentsIndex({
 
                 <section
                     aria-label={t('Documentation coverage')}
-                    className="space-y-3 rounded-xl border bg-card p-4"
+                    className="space-y-3 rounded-xl border bg-card shadow-xs p-4"
                 >
                     <div className="flex items-center gap-2">
                         {missing.length === 0 && servers.length > 0 ? (
@@ -273,7 +273,7 @@ export default function DocumentsIndex({
                                             <Link
                                                 href={show(doc.id)}
                                                 prefetch
-                                                className="flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40"
+                                                className="flex h-full flex-col gap-3 rounded-xl border bg-card shadow-xs p-4 transition-colors hover:bg-muted/40"
                                             >
                                                 <div className="flex items-start gap-2">
                                                     <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

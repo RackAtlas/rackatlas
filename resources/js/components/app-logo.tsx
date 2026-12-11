@@ -7,7 +7,7 @@ export default function AppLogo() {
 
     return (
         <>
-            <div className="flex aspect-square size-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-sidebar-primary text-sidebar-primary-foreground shadow-sm">
+            <div className="flex aspect-square size-8 items-center justify-center rounded-[0.625rem] bg-sidebar-primary text-sidebar-primary-foreground">
                 <AppLogoIcon
                     className="size-5 fill-current text-sidebar-primary-foreground"
                     style={
@@ -18,7 +18,7 @@ export default function AppLogo() {
                 />
             </div>
             <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="truncate text-base leading-tight font-semibold tracking-tight">
+                <span className="truncate text-[15px] leading-tight font-semibold">
                     {name}
                 </span>
             </div>

@@ -37,7 +37,7 @@ export default function ProblemsList({ problems }: { problems: Problem[] }) {
                 {t('Problems')}{' '}
                 <span className="text-muted-foreground">{sorted.length}</span>
             </h2>
-            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
                 {visible.map((problem, index) => {
                     const critical = problem.severity === 'critical';
                     const Icon = critical ? OctagonAlert : AlertTriangle;

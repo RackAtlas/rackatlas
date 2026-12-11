@@ -1,7 +1,7 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { Activity } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ChartCard, Tile } from '@/components/metrics/cards';
+import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
 import FleetView from '@/components/metrics/fleet-view';
 import LineChart from '@/components/metrics/line-chart';
 import ProcessesPanel from '@/components/metrics/processes-panel';
@@ -389,7 +389,11 @@ export default function Metrics({
                     {controls}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+                <TileStrip
+                    className={
+                        report.traffic ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+                    }
+                >
                     <Tile
                         title={t('Status')}
                         value={
@@ -425,6 +429,7 @@ export default function Metrics({
                         title={t('CPU')}
                         value={cpu === null ? '–' : pct(cpu)}
                         detail={t(':count cores', { count: cores })}
+                        percent={cpu}
                         level={
                             cpu === null
                                 ? 'ok'
@@ -434,6 +439,7 @@ export default function Metrics({
                     <Tile
                         title={t('Memory')}
                         value={ram === null ? '–' : pct(ram)}
+                        percent={ram}
                         detail={
                             current
                                 ? `${formatBytes(current.memory_used)} / ${formatBytes(current.memory_total)}`
@@ -449,6 +455,7 @@ export default function Metrics({
                         title={t('Fullest disk')}
                         value={worstDiskPct === null ? '–' : pct(worstDiskPct)}
                         detail={worstDisk?.mount}
+                        percent={worstDiskPct}
                         level={
                             worstDiskPct === null
                                 ? 'ok'
@@ -477,6 +484,7 @@ export default function Metrics({
                     <Tile
                         title={t('Swap')}
                         value={swap === null ? t('None') : pct(swap)}
+                        percent={swap}
                         detail={
                             current && current.swap_total > 0
                                 ? `${formatBytes(current.swap_used)} / ${formatBytes(current.swap_total)}`
@@ -513,6 +521,7 @@ export default function Metrics({
                                 : `${report.availability}%`
                         }
                         detail={t('Share of expected reports received')}
+                        percent={report.availability}
                         level={
                             report.availability !== null &&
                             report.availability < 95
@@ -522,22 +531,21 @@ export default function Metrics({
                                 : 'ok'
                         }
                     />
-                </div>
-
-                {report.traffic && (
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    {report.traffic && (
                         <Tile
                             title={t('Received in this period')}
                             value={`↓ ${formatBytes(report.traffic.rx)}`}
                             detail={t('Total incoming traffic')}
                         />
+                    )}
+                    {report.traffic && (
                         <Tile
                             title={t('Sent in this period')}
                             value={`↑ ${formatBytes(report.traffic.tx)}`}
                             detail={t('Total outgoing traffic')}
                         />
-                    </div>
-                )}
+                    )}
+                </TileStrip>
 
                 {noData ? (
                     <div className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
@@ -829,7 +837,7 @@ export default function Metrics({
                     />
                 )}
 
-                <section className="space-y-3 rounded-xl border bg-card p-4">
+                <section className="space-y-3 rounded-xl border bg-card p-4 shadow-xs">
                     <h2 className="text-sm font-medium">
                         {t('Incidents and restarts')}
                     </h2>

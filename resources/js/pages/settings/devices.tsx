@@ -110,7 +110,7 @@ function DeviceCard({
     return (
         <li
             className={cn(
-                'flex flex-col gap-4 rounded-xl border bg-card p-4',
+                'flex flex-col gap-4 rounded-xl border bg-card shadow-xs p-4',
                 device.is_current && 'border-primary/40 bg-primary/[0.03]',
             )}
         >

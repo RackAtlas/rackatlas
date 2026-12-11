@@ -390,7 +390,7 @@ export default function ServerWizard({
                     ))}
                 </ol>
 
-                <div className="space-y-6 rounded-xl border bg-card p-5 sm:p-6">
+                <div className="space-y-6 rounded-xl border bg-card shadow-xs p-5 sm:p-6">
                     {step === 0 && (
                         <>
                             {!editing && (

@@ -50,8 +50,12 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Inter', {
+                bunny('IBM Plex Sans', {
                     weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'latin-ext'],
+                }),
+                bunny('IBM Plex Mono', {
+                    weights: [400, 500],
                     subsets: ['latin', 'latin-ext'],
                 }),
             ],

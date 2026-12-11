@@ -26,7 +26,7 @@ export default function RecentErrors({
                     {t('No errors in this period.')}
                 </p>
             ) : (
-                <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+                <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
                     {errors.map((error) => (
                         <li
                             key={error.id}

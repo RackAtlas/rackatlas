@@ -18,7 +18,7 @@ function TopCard({
     const { t } = useTranslation();
 
     return (
-        <div className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="space-y-3 rounded-xl border bg-card shadow-xs p-4">
             <h3 className="text-sm font-medium">{title}</h3>
             {rows.length === 0 ? (
                 <p className="text-sm text-muted-foreground">

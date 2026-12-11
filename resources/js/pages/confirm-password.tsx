@@ -38,7 +38,7 @@ export default function ConfirmPassword() {
                     </p>
                 </div>
 
-                <div className="space-y-5 rounded-xl border bg-card p-5">
+                <div className="space-y-5 rounded-xl border bg-card shadow-xs p-5">
                     <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-2.5">
                         <UserInfo user={auth.user} showEmail />
                     </div>

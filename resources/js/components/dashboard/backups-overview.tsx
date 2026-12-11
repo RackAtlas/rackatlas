@@ -114,7 +114,7 @@ export default function BackupsOverview({
     return (
         <section
             aria-label={t('Backups')}
-            className="space-y-3 rounded-xl border bg-card p-4"
+            className="space-y-3 rounded-xl border bg-card shadow-xs p-4"
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2">

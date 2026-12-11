@@ -52,7 +52,7 @@ const typeIcon = {
 };
 
 const labelClass =
-    'mb-0.5 h-6 px-2.5 text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase';
+    'mb-0.5 h-6 px-2.5 text-xs font-medium text-sidebar-foreground/50';
 
 function readIds(key: string): number[] {
     try {
@@ -107,7 +107,7 @@ function ServerItem({
                 asChild
                 isActive={active}
                 tooltip={{ children: server.name }}
-                className="h-7 gap-2.5 rounded-lg px-2.5 text-sidebar-foreground/80 hover:text-sidebar-foreground data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary dark:data-[active=true]:bg-primary/15"
+                className="h-7 gap-2.5 rounded-lg px-2.5 text-sidebar-foreground/80 hover:text-sidebar-foreground data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-sidebar-border dark:data-[active=true]:bg-sidebar-accent"
             >
                 <Link href={href} prefetch data-test="sidebar-server-link">
                     <span className="relative flex size-4 shrink-0 items-center justify-center">
@@ -359,10 +359,7 @@ export function NavServers() {
     return (
         <>
             {matches === null && attention.length > 0 && (
-                <Section
-                    title={t('Needs attention')}
-                    count={attention.length}
-                >
+                <Section title={t('Needs attention')} count={attention.length}>
                     {attention.map((server) => item(server))}
                 </Section>
             )}

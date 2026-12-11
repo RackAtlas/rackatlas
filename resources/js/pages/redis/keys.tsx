@@ -686,7 +686,7 @@ export default function RedisKeys({
                                             {item.name}
                                         </span>
                                         {item.cluster && (
-                                            <span className="rounded bg-muted px-1.5 text-[10px] uppercase">
+                                            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                                                 cluster
                                             </span>
                                         )}
@@ -882,7 +882,7 @@ export default function RedisKeys({
                 </div>
 
                 {/* Panes */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card lg:flex-row">
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-xs lg:flex-row">
                     <section
                         className={cn(
                             "flex min-h-[28rem] min-w-0 flex-col border-b lg:min-h-0 lg:w-[var(--list-width)] lg:shrink-0 lg:border-r lg:border-b-0",
