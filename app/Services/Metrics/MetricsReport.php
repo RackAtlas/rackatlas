@@ -5,7 +5,7 @@ namespace App\Services\Metrics;
 use App\Models\Server;
 use App\Models\ServerAlert;
 use App\Models\ServerMetric;
-use App\Models\ServerMetricDisk;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -38,11 +38,11 @@ class MetricsReport
      */
     public function build(): array
     {
-        [$length, $bucket] = self::RANGES[$this->range];
-        $since = now()->subSeconds($length);
+        $bucket = self::RANGES[$this->range][1];
+        $since = self::since($this->range);
 
-        $points = $this->points($since->toDateTimeString(), $bucket);
-        $disks = $this->disks($since->toDateTimeString(), $bucket);
+        $points = $this->points($since, $bucket);
+        $disks = $this->disks($since, $bucket);
 
         return [
             'range' => $this->range,
@@ -80,30 +80,50 @@ class MetricsReport
     }
 
     /**
+     * Start of the range. Long ranges are read in whole hours, see {@see HourlyRollup}.
+     */
+    public static function since(string $range): CarbonInterface
+    {
+        [$length, $bucket] = self::RANGES[$range];
+        $since = now()->subSeconds($length);
+
+        return $bucket >= 3600 ? $since->startOfHour() : $since;
+    }
+
+    /**
+     * SQL for the average of a column summed up with its count.
+     */
+    public static function average(string $name, ?string $count = null): string
+    {
+        $count ??= "{$name}_count";
+
+        return "SUM({$name}_sum) * 1.0 / NULLIF(SUM({$count}), 0)";
+    }
+
+    /**
      * @return array<int, array<string, int|float|null>>
      */
-    private function points(string $since, int $bucket): array
+    private function points(CarbonInterface $since, int $bucket): array
     {
-        $epoch = self::epoch('collected_at');
-        $ram = 'memory_used * 100.0 / NULLIF(memory_total, 0)';
+        $query = DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::METRICS, [$this->server->id], $since, $bucket), 'h')
+            ->selectRaw("bucket - (bucket % {$bucket}) AS slot")
+            ->selectRaw('SUM(samples_count) AS samples, MAX(cpu_max) AS cpu_max, MAX(ram_max) AS ram_max')
+            ->selectRaw(self::average('cpu').' AS cpu_avg, '.self::average('ram').' AS ram_avg, '.self::average('swap').' AS swap')
+            ->selectRaw(self::average('net_rx').' AS net_rx_avg, MAX(net_rx_max) AS net_rx_max, SUM(net_rx_sum) AS net_rx_sum')
+            ->selectRaw(self::average('net_tx').' AS net_tx_avg, MAX(net_tx_max) AS net_tx_max, SUM(net_tx_sum) AS net_tx_sum');
 
-        return DB::table('server_metrics')
-            ->where('server_id', $this->server->id)
-            ->where('collected_at', '>=', $since)
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket")
-            ->selectRaw('COUNT(*) AS samples')
-            ->selectRaw('AVG(cpu_percent) AS cpu_avg, MAX(cpu_percent) AS cpu_max')
-            ->selectRaw("AVG({$ram}) AS ram_avg, MAX({$ram}) AS ram_max")
-            ->selectRaw('AVG(CASE WHEN swap_total > 0 THEN swap_used * 100.0 / swap_total END) AS swap')
-            ->selectRaw('AVG(net_rx_bps) AS net_rx_avg, MAX(net_rx_bps) AS net_rx_max, AVG(net_tx_bps) AS net_tx_avg, MAX(net_tx_bps) AS net_tx_max')
-            ->selectRaw('SUM(net_rx_bps) AS net_rx_sum, SUM(net_tx_bps) AS net_tx_sum')
-            ->selectRaw('AVG(load_1) AS load_1, AVG(load_5) AS load_5, AVG(load_15) AS load_15, MAX(cpu_cores) AS cores')
-            ->selectRaw("MIN({$epoch} - uptime_seconds) AS boot_min, MAX({$epoch} - uptime_seconds) AS boot_max")
-            ->groupByRaw('bucket')
-            ->orderBy('bucket')
+        foreach (['load_1', 'load_5', 'load_15'] as $load) {
+            $query->selectRaw(self::average($load, 'samples_count')." AS {$load}");
+        }
+
+        return $query
+            ->selectRaw('MAX(cores_max) AS cores, MIN(boot_min) AS boot_min, MAX(boot_max) AS boot_max')
+            ->groupByRaw('slot')
+            ->orderBy('slot')
             ->get()
             ->map(fn ($row) => [
-                't' => (int) $row->bucket + self::offset((int) $row->bucket),
+                't' => (int) $row->slot + self::offset((int) $row->slot),
                 'samples' => (int) $row->samples,
                 'cpu_avg' => $this->round($row->cpu_avg),
                 'cpu_max' => $this->round($row->cpu_max),
@@ -120,8 +140,8 @@ class MetricsReport
                 'load_5' => $this->round($row->load_5, 2),
                 'load_15' => $this->round($row->load_15, 2),
                 'cores' => (int) $row->cores,
-                'boot_min' => (int) $row->boot_min + self::offset((int) $row->bucket),
-                'boot_max' => (int) $row->boot_max + self::offset((int) $row->bucket),
+                'boot_min' => (int) $row->boot_min + self::offset((int) $row->slot),
+                'boot_max' => (int) $row->boot_max + self::offset((int) $row->slot),
             ])
             ->all();
     }
@@ -131,22 +151,18 @@ class MetricsReport
      *
      * @return array<string, array<int, array{t: int, pct: float|null, used: int, total: int}>>
      */
-    private function disks(string $since, int $bucket): array
+    private function disks(CarbonInterface $since, int $bucket): array
     {
-        $epoch = self::epoch('m.collected_at');
-
-        return ServerMetricDisk::onlyMonitored(DB::table('server_metric_disks as d'), 'd.mount', 'd.device', 'd.total_bytes')
-            ->join('server_metrics as m', 'm.id', '=', 'd.server_metric_id')
-            ->where('m.server_id', $this->server->id)
-            ->where('m.collected_at', '>=', $since)
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket, d.mount AS mount")
-            ->selectRaw('AVG(d.used_bytes * 100.0 / NULLIF(d.total_bytes, 0)) AS pct, MAX(d.used_bytes) AS used, MAX(d.total_bytes) AS total')
-            ->groupByRaw('bucket, d.mount')
-            ->orderBy('bucket')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::DISKS, [$this->server->id], $since, $bucket), 'h')
+            ->selectRaw("bucket - (bucket % {$bucket}) AS slot, mount")
+            ->selectRaw(self::average('pct').' AS pct, MAX(used_max) AS used, MAX(total_max) AS total')
+            ->groupByRaw('slot, mount')
+            ->orderBy('slot')
             ->get()
             ->groupBy('mount')
             ->map(fn ($rows) => $rows->map(fn ($row) => [
-                't' => (int) $row->bucket + self::offset((int) $row->bucket),
+                't' => (int) $row->slot + self::offset((int) $row->slot),
                 'pct' => $this->round($row->pct),
                 'used' => (int) $row->used,
                 'total' => (int) $row->total,

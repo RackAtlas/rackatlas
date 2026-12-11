@@ -4,7 +4,9 @@ namespace App\Services\Network;
 
 use App\Models\Server;
 use App\Models\ServerNetworkSample;
+use App\Services\Metrics\HourlyRollup;
 use App\Services\Metrics\MetricsReport;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -27,12 +29,12 @@ class NetworkFleetReport
      */
     public function build(): array
     {
-        [$length, $bucket] = MetricsReport::RANGES[$this->range];
-        $since = now()->subSeconds($length)->toDateTimeString();
+        $bucket = MetricsReport::RANGES[$this->range][1];
+        $since = MetricsReport::since($this->range);
 
         $tcp = $this->tcpHistory($since, $bucket);
         $traffic = $this->trafficHistory($since, $bucket);
-        $totals = $this->totals($since);
+        $totals = $this->totals($since, $bucket);
         $latest = $this->latest();
 
         return [
@@ -107,8 +109,8 @@ class NetworkFleetReport
             'exposed' => NetworkFindings::exposed($listen),
             'points' => array_map(fn (int $time) => [
                 't' => $time,
-                'traffic' => $trafficByTime[$time]['traffic'] ?? null,
-                'lost' => $trafficByTime[$time]['lost'] ?? null,
+                'traffic' => isset($trafficByTime[$time], $tcpByTime[$time]) ? (int) round($trafficByTime[$time]['traffic'] / $tcpByTime[$time]['samples']) : null,
+                'lost' => isset($trafficByTime[$time], $tcpByTime[$time]) ? round($trafficByTime[$time]['lost'] / $tcpByTime[$time]['samples'], 3) : null,
                 'retrans_pct' => $tcpByTime[$time]['retrans_pct'] ?? null,
                 'established' => $tcpByTime[$time]['established'] ?? null,
             ], array_values(array_unique([...array_keys($trafficByTime), ...array_keys($tcpByTime)]))),
@@ -120,25 +122,21 @@ class NetworkFleetReport
      *
      * @return array<int, array<int, array<string, mixed>>>
      */
-    private function tcpHistory(string $since, int $bucket): array
+    private function tcpHistory(CarbonInterface $since, int $bucket): array
     {
-        $epoch = MetricsReport::epoch('collected_at');
-
-        return DB::table('server_network_samples')
-            ->whereIn('server_id', $this->servers->modelKeys())
-            ->where('collected_at', '>=', $since)
-            ->selectRaw('server_id')
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket")
-            ->selectRaw('AVG(tcp_established) AS established')
-            ->selectRaw('SUM(tcp_retrans_segs) AS retrans_sum, SUM(tcp_out_segs) AS out_sum')
-            ->selectRaw('MAX(tcp_syn_recv) AS syn_recv_max')
-            ->selectRaw('MAX(conntrack_count * 100.0 / NULLIF(conntrack_max, 0)) AS conntrack_pct')
-            ->groupByRaw('server_id, bucket')
-            ->orderBy('bucket')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::NETWORK, $this->servers->modelKeys(), $since, $bucket), 'h')
+            ->selectRaw("server_id, bucket - (bucket % {$bucket}) AS slot")
+            ->selectRaw('SUM(samples_count) AS samples, '.MetricsReport::average('established').' AS established')
+            ->selectRaw('SUM(retrans_sum) AS retrans_sum, SUM(out_sum) AS out_sum')
+            ->selectRaw('MAX(syn_recv_max) AS syn_recv_max, MAX(conntrack_pct_max) AS conntrack_pct')
+            ->groupByRaw('server_id, slot')
+            ->orderBy('slot')
             ->get()
             ->groupBy('server_id')
             ->map(fn ($rows) => $rows->map(fn ($row) => [
-                't' => (int) $row->bucket + MetricsReport::offset((int) $row->bucket),
+                't' => (int) $row->slot + MetricsReport::offset((int) $row->slot),
+                'samples' => (int) $row->samples,
                 'established' => $row->established === null ? null : (int) round((float) $row->established),
                 'retrans_sum' => (float) $row->retrans_sum,
                 'out_sum' => (float) $row->out_sum,
@@ -150,30 +148,25 @@ class NetworkFleetReport
     }
 
     /**
-     * Traffic of all interfaces of a server together per bucket.
+     * Traffic and lost packets of all interfaces of a server together per bucket. Sums, to be divided
+     * by the number of samples of the bucket.
      *
-     * @return array<int, array<int, array<string, mixed>>>
+     * @return array<int, array<int, array{t: int, traffic: float, lost: float}>>
      */
-    private function trafficHistory(string $since, int $bucket): array
+    private function trafficHistory(CarbonInterface $since, int $bucket): array
     {
-        $epoch = MetricsReport::epoch('s.collected_at');
-
-        return DB::table('server_network_interfaces as i')
-            ->join('server_network_samples as s', 's.id', '=', 'i.server_network_sample_id')
-            ->whereIn('s.server_id', $this->servers->modelKeys())
-            ->where('s.collected_at', '>=', $since)
-            ->selectRaw('s.server_id AS server_id')
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket")
-            ->selectRaw('SUM(i.rx_bps + i.tx_bps) * 1.0 / COUNT(DISTINCT s.id) AS traffic')
-            ->selectRaw('SUM(i.errors + i.drops) * 1.0 / COUNT(DISTINCT s.id) AS lost')
-            ->groupByRaw('s.server_id, bucket')
-            ->orderBy('bucket')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::INTERFACES, $this->servers->modelKeys(), $since, $bucket), 'h')
+            ->selectRaw("server_id, bucket - (bucket % {$bucket}) AS slot")
+            ->selectRaw('SUM(rx_sum + tx_sum) AS traffic, SUM(errors_sum + drops_sum) AS lost')
+            ->groupByRaw('server_id, slot')
+            ->orderBy('slot')
             ->get()
             ->groupBy('server_id')
             ->map(fn ($rows) => $rows->map(fn ($row) => [
-                't' => (int) $row->bucket + MetricsReport::offset((int) $row->bucket),
-                'traffic' => (int) round((float) $row->traffic),
-                'lost' => round((float) $row->lost, 3),
+                't' => (int) $row->slot + MetricsReport::offset((int) $row->slot),
+                'traffic' => (float) $row->traffic,
+                'lost' => (float) $row->lost,
             ])->values()->all())
             ->all();
     }
@@ -183,15 +176,13 @@ class NetworkFleetReport
      *
      * @return array<int, array<string, array<string, int>>>
      */
-    private function totals(string $since): array
+    private function totals(CarbonInterface $since, int $bucket): array
     {
-        return DB::table('server_network_interfaces as i')
-            ->join('server_network_samples as s', 's.id', '=', 'i.server_network_sample_id')
-            ->whereIn('s.server_id', $this->servers->modelKeys())
-            ->where('s.collected_at', '>=', $since)
-            ->groupBy('s.server_id', 'i.name')
-            ->selectRaw('s.server_id AS server_id, i.name AS name, MAX(i.rx_bps) AS rx_peak, MAX(i.tx_bps) AS tx_peak')
-            ->selectRaw('SUM(i.rx_pps + i.tx_pps) AS pps_sum, SUM(i.errors) AS errors_sum, SUM(i.drops) AS drops_sum')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::INTERFACES, $this->servers->modelKeys(), $since, $bucket), 'h')
+            ->groupBy('server_id', 'name')
+            ->selectRaw('server_id, name, MAX(rx_max) AS rx_peak, MAX(tx_max) AS tx_peak')
+            ->selectRaw('SUM(rx_pps_sum + tx_pps_sum) AS pps_sum, SUM(errors_sum) AS errors_sum, SUM(drops_sum) AS drops_sum')
             ->get()
             ->groupBy('server_id')
             ->map(fn ($rows) => $rows->mapWithKeys(fn ($row) => [$row->name => [

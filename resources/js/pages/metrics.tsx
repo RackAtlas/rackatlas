@@ -2,6 +2,7 @@ import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { Activity } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
+import ChartSkeleton from '@/components/metrics/chart-skeleton';
 import FleetView from '@/components/metrics/fleet-view';
 import LineChart from '@/components/metrics/line-chart';
 import ProcessesPanel from '@/components/metrics/processes-panel';
@@ -132,18 +133,20 @@ export default function Metrics({
         );
     }
 
+    // The reports arrive after the page, so they cannot tell which view this is.
+    const isFleet = !server && servers.length > 0;
+
     const go = (next: { server?: number | 'all'; range?: MetricsRange }) =>
         router.get(
             index(),
             {
-                server: next.server ?? (fleet ? 'all' : server?.id),
+                server: next.server ?? (isFleet ? 'all' : server?.id),
                 range: next.range ?? range,
             },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['server', 'range', 'current', 'report', 'fleet'],
             },
         );
 
@@ -151,7 +154,7 @@ export default function Metrics({
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             {!insideServer && (
                 <Select
-                    value={fleet ? 'all' : String(server?.id)}
+                    value={isFleet ? 'all' : String(server?.id)}
                     onValueChange={(value) =>
                         go({ server: value === 'all' ? 'all' : Number(value) })
                     }
@@ -198,7 +201,7 @@ export default function Metrics({
         </div>
     );
 
-    if (fleet && thresholds) {
+    if (isFleet && thresholds) {
         return (
             <>
                 <Head title={t('Metrics')} />
@@ -219,11 +222,37 @@ export default function Metrics({
                         {controls}
                     </div>
 
-                    <FleetView
-                        fleet={fleet}
-                        thresholds={thresholds}
-                        onOpen={(id) => go({ server: id })}
-                    />
+                    {fleet ? (
+                        <FleetView
+                            fleet={fleet}
+                            thresholds={thresholds}
+                            onOpen={(id) => go({ server: id })}
+                        />
+                    ) : (
+                        <ChartSkeleton />
+                    )}
+                </div>
+            </>
+        );
+    }
+
+    if (server && !report && thresholds) {
+        return (
+            <>
+                <Head title={t('Metrics')} />
+                <div className="mx-auto w-full max-w-[100rem] min-w-0 space-y-6 p-4 md:p-6">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <h1 className="text-2xl font-semibold">
+                                {t('Metrics')}
+                            </h1>
+                            <p className="text-sm text-muted-foreground">
+                                {server.name}
+                            </p>
+                        </div>
+                        {controls}
+                    </div>
+                    <ChartSkeleton />
                 </div>
             </>
         );

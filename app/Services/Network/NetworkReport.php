@@ -4,7 +4,9 @@ namespace App\Services\Network;
 
 use App\Models\Server;
 use App\Models\ServerNetworkSample;
+use App\Services\Metrics\HourlyRollup;
 use App\Services\Metrics\MetricsReport;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,12 +25,12 @@ class NetworkReport
      */
     public function build(): array
     {
-        [$length, $bucket] = MetricsReport::RANGES[$this->range];
-        $since = now()->subSeconds($length)->toDateTimeString();
+        $bucket = MetricsReport::RANGES[$this->range][1];
+        $since = MetricsReport::since($this->range);
 
         $points = $this->points($since, $bucket);
         $interfaces = $this->interfaceSeries($since, $bucket);
-        $totals = $this->totals($since);
+        $totals = $this->totals($since, $bucket);
         $current = $this->current();
 
         return [
@@ -51,28 +53,27 @@ class NetworkReport
      *
      * @return array<int, array<string, int|float|null>>
      */
-    private function points(string $since, int $bucket): array
+    private function points(CarbonInterface $since, int $bucket): array
     {
-        $epoch = MetricsReport::epoch('collected_at');
+        $query = DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::NETWORK, [$this->server->id], $since, $bucket), 'h')
+            ->selectRaw("bucket - (bucket % {$bucket}) AS slot")
+            ->selectRaw('SUM(samples_count) AS samples, SUM(retrans_sum) AS retrans_sum, SUM(out_sum) AS out_sum');
 
-        return DB::table('server_network_samples')
-            ->where('server_id', $this->server->id)
-            ->where('collected_at', '>=', $since)
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket")
-            ->selectRaw('COUNT(*) AS samples')
-            ->selectRaw('AVG(tcp_established) AS established_avg, MAX(tcp_established) AS established_max')
-            ->selectRaw('AVG(tcp_time_wait) AS time_wait_avg, MAX(tcp_time_wait) AS time_wait_max')
-            ->selectRaw('MAX(tcp_close_wait) AS close_wait_max, MAX(tcp_syn_recv) AS syn_recv_max')
-            ->selectRaw('SUM(tcp_retrans_segs) AS retrans_sum, SUM(tcp_out_segs) AS out_sum')
-            ->selectRaw('MAX(tcp_retrans_segs * 100.0 / NULLIF(tcp_out_segs, 0)) AS retrans_pct_max')
-            ->selectRaw('AVG(tcp_attempt_fails) AS attempt_fails, AVG(tcp_estab_resets) AS estab_resets')
-            ->selectRaw('AVG(tcp_active_opens) AS active_opens, AVG(tcp_passive_opens) AS passive_opens')
-            ->selectRaw('MAX(conntrack_count * 100.0 / NULLIF(conntrack_max, 0)) AS conntrack_pct')
-            ->groupByRaw('bucket')
-            ->orderBy('bucket')
+        foreach (['established', 'time_wait', 'attempt_fails', 'estab_resets', 'active_opens', 'passive_opens'] as $name) {
+            $query->selectRaw(MetricsReport::average($name)." AS {$name}_avg");
+        }
+
+        foreach (['established', 'time_wait', 'close_wait', 'syn_recv', 'retrans_pct', 'conntrack_pct'] as $name) {
+            $query->selectRaw("MAX({$name}_max) AS {$name}_max");
+        }
+
+        return $query
+            ->groupByRaw('slot')
+            ->orderBy('slot')
             ->get()
             ->map(fn ($row) => [
-                't' => (int) $row->bucket + MetricsReport::offset((int) $row->bucket),
+                't' => (int) $row->slot + MetricsReport::offset((int) $row->slot),
                 'samples' => (int) $row->samples,
                 'established_avg' => $this->round($row->established_avg, 0),
                 'established_max' => $this->round($row->established_max, 0),
@@ -82,11 +83,11 @@ class NetworkReport
                 'syn_recv_max' => $this->round($row->syn_recv_max, 0),
                 'retrans_pct' => $row->out_sum > 0 ? round((float) $row->retrans_sum * 100 / (float) $row->out_sum, 2) : null,
                 'retrans_pct_max' => $this->round($row->retrans_pct_max, 2),
-                'attempt_fails' => $this->round($row->attempt_fails, 2),
-                'estab_resets' => $this->round($row->estab_resets, 2),
-                'active_opens' => $this->round($row->active_opens, 2),
-                'passive_opens' => $this->round($row->passive_opens, 2),
-                'conntrack_pct' => $this->round($row->conntrack_pct),
+                'attempt_fails' => $this->round($row->attempt_fails_avg, 2),
+                'estab_resets' => $this->round($row->estab_resets_avg, 2),
+                'active_opens' => $this->round($row->active_opens_avg, 2),
+                'passive_opens' => $this->round($row->passive_opens_avg, 2),
+                'conntrack_pct' => $this->round($row->conntrack_pct_max),
             ])
             ->all();
     }
@@ -96,32 +97,32 @@ class NetworkReport
      *
      * @return array<string, array<int, array<string, int|float|null>>>
      */
-    private function interfaceSeries(string $since, int $bucket): array
+    private function interfaceSeries(CarbonInterface $since, int $bucket): array
     {
-        $epoch = MetricsReport::epoch('s.collected_at');
+        $query = DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::INTERFACES, [$this->server->id], $since, $bucket), 'h')
+            ->selectRaw("bucket - (bucket % {$bucket}) AS slot, name")
+            ->selectRaw('MAX(rx_max) AS rx_max, MAX(tx_max) AS tx_max');
 
-        return DB::table('server_network_interfaces as i')
-            ->join('server_network_samples as s', 's.id', '=', 'i.server_network_sample_id')
-            ->where('s.server_id', $this->server->id)
-            ->where('s.collected_at', '>=', $since)
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket, i.name AS name")
-            ->selectRaw('AVG(i.rx_bps) AS rx_avg, MAX(i.rx_bps) AS rx_max, AVG(i.tx_bps) AS tx_avg, MAX(i.tx_bps) AS tx_max')
-            ->selectRaw('AVG(i.rx_pps) AS rx_pps, AVG(i.tx_pps) AS tx_pps')
-            ->selectRaw('AVG(i.errors) AS errors, AVG(i.drops) AS drops')
-            ->groupByRaw('bucket, i.name')
-            ->orderBy('bucket')
+        foreach (['rx', 'tx', 'rx_pps', 'tx_pps', 'errors', 'drops'] as $column) {
+            $query->selectRaw(MetricsReport::average($column, 'samples_count')." AS {$column}_avg");
+        }
+
+        return $query
+            ->groupByRaw('slot, name')
+            ->orderBy('slot')
             ->get()
             ->groupBy('name')
             ->map(fn ($rows) => $rows->map(fn ($row) => [
-                't' => (int) $row->bucket + MetricsReport::offset((int) $row->bucket),
+                't' => (int) $row->slot + MetricsReport::offset((int) $row->slot),
                 'rx_avg' => $this->round($row->rx_avg, 0),
                 'rx_max' => $this->round($row->rx_max, 0),
                 'tx_avg' => $this->round($row->tx_avg, 0),
                 'tx_max' => $this->round($row->tx_max, 0),
-                'rx_pps' => $this->round($row->rx_pps, 0),
-                'tx_pps' => $this->round($row->tx_pps, 0),
-                'errors' => $this->round($row->errors, 3),
-                'drops' => $this->round($row->drops, 3),
+                'rx_pps' => $this->round($row->rx_pps_avg, 0),
+                'tx_pps' => $this->round($row->tx_pps_avg, 0),
+                'errors' => $this->round($row->errors_avg, 3),
+                'drops' => $this->round($row->drops_avg, 3),
             ])->values()->all())
             ->all();
     }
@@ -132,15 +133,13 @@ class NetworkReport
      *
      * @return array<string, array{rx_bytes: int, tx_bytes: int, rx_peak: int, tx_peak: int, packets: int, errors: int, drops: int}>
      */
-    private function totals(string $since): array
+    private function totals(CarbonInterface $since, int $bucket): array
     {
-        return DB::table('server_network_interfaces as i')
-            ->join('server_network_samples as s', 's.id', '=', 'i.server_network_sample_id')
-            ->where('s.server_id', $this->server->id)
-            ->where('s.collected_at', '>=', $since)
-            ->groupBy('i.name')
-            ->selectRaw('i.name AS name, SUM(i.rx_bps) AS rx_sum, SUM(i.tx_bps) AS tx_sum, MAX(i.rx_bps) AS rx_peak, MAX(i.tx_bps) AS tx_peak')
-            ->selectRaw('SUM(i.rx_pps + i.tx_pps) AS pps_sum, SUM(i.errors) AS errors_sum, SUM(i.drops) AS drops_sum')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::INTERFACES, [$this->server->id], $since, $bucket), 'h')
+            ->groupBy('name')
+            ->selectRaw('name, SUM(rx_sum) AS rx_sum, SUM(tx_sum) AS tx_sum, MAX(rx_max) AS rx_peak, MAX(tx_max) AS tx_peak')
+            ->selectRaw('SUM(rx_pps_sum + tx_pps_sum) AS pps_sum, SUM(errors_sum) AS errors_sum, SUM(drops_sum) AS drops_sum')
             ->get()
             ->mapWithKeys(fn ($row) => [$row->name => [
                 'rx_bytes' => (int) $row->rx_sum * self::SAMPLE_SECONDS,
@@ -235,12 +234,11 @@ class NetworkReport
      */
     private function weightedRetransmits(): ?float
     {
-        [$length] = MetricsReport::RANGES[$this->range];
+        $source = HourlyRollup::source(HourlyRollup::NETWORK, [$this->server->id], MetricsReport::since($this->range), MetricsReport::RANGES[$this->range][1]);
 
-        $row = DB::table('server_network_samples')
-            ->where('server_id', $this->server->id)
-            ->where('collected_at', '>=', now()->subSeconds($length)->toDateTimeString())
-            ->selectRaw('SUM(tcp_retrans_segs) AS retrans, SUM(tcp_out_segs) AS sent')
+        $row = DB::query()
+            ->fromSub($source, 'h')
+            ->selectRaw('SUM(retrans_sum) AS retrans, SUM(out_sum) AS sent')
             ->first();
 
         // Few segments tell nothing: one lost segment out of ten is not a sick network.

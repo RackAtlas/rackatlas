@@ -41,10 +41,10 @@ class MetricsController extends Controller
                 'range' => $range,
                 'ranges' => array_keys(MetricsReport::RANGES),
                 'thresholds' => DashboardSettings::defaults()['thresholds'],
-                'fleet' => (new FleetReport(
+                'fleet' => Inertia::defer(fn () => (new FleetReport(
                     $team->machines()->with('latestMetric.disks')->orderBy('name')->get(),
                     $range,
-                ))->build(),
+                ))->build()),
             ]);
         }
 
@@ -67,7 +67,7 @@ class MetricsController extends Controller
             'thresholds' => DashboardSettings::defaults()['thresholds'],
             'fleet' => null,
             'current' => $server ? MetricsReport::current($server) : null,
-            'report' => $server ? (new MetricsReport($server, $range))->build() : null,
+            'report' => $server ? Inertia::defer(fn () => (new MetricsReport($server, $range))->build()) : null,
         ]);
     }
 }

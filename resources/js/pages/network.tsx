@@ -5,6 +5,7 @@ import {
     TriangleAlert,
 } from 'lucide-react';
 import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
+import ChartSkeleton from '@/components/metrics/chart-skeleton';
 import FleetOverview from '@/components/network/fleet-overview';
 import LineChart from '@/components/metrics/line-chart';
 import type { ChartSeries } from '@/components/metrics/line-chart';
@@ -117,18 +118,20 @@ export default function Network({
         );
     }
 
+    // The reports arrive after the page, so they cannot tell which view this is.
+    const isFleet = !server && servers.length > 0;
+
     const go = (next: { server?: number | 'all'; range?: MetricsRange }) =>
         router.get(
             index(),
             {
-                server: next.server ?? (fleet ? 'all' : server?.id),
+                server: next.server ?? (isFleet ? 'all' : server?.id),
                 range: next.range ?? range,
             },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['server', 'range', 'report', 'fleet'],
             },
         );
 
@@ -137,7 +140,7 @@ export default function Network({
             {!insideServer && (
                 <Select
                     value={
-                        fleet ? 'all' : server ? String(server.id) : undefined
+                        isFleet ? 'all' : server ? String(server.id) : undefined
                     }
                     onValueChange={(value) =>
                         go({ server: value === 'all' ? 'all' : Number(value) })
@@ -190,7 +193,7 @@ export default function Network({
             <div>
                 <h1 className="text-2xl font-semibold">{t('Network')}</h1>
                 <p className="text-sm text-muted-foreground">
-                    {fleet
+                    {isFleet
                         ? t(
                               'Traffic and health of all servers of the team :team side by side',
                               { team: team.name },
@@ -201,9 +204,21 @@ export default function Network({
                           )}
                 </p>
             </div>
-            {(server || fleet) && controls}
+            {(server || isFleet) && controls}
         </div>
     );
+
+    if ((isFleet && !fleet) || (server && !report)) {
+        return (
+            <>
+                <Head title={t('Network')} />
+                <div className="mx-auto w-full max-w-[100rem] min-w-0 space-y-6 p-4 md:p-6">
+                    {header}
+                    <ChartSkeleton />
+                </div>
+            </>
+        );
+    }
 
     if (fleet) {
         return (

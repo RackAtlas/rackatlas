@@ -4,7 +4,9 @@ namespace App\Services\Metrics;
 
 use App\Models\Server;
 use App\Models\ServerAlert;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,11 +25,17 @@ class FleetReport
      */
     public function build(): array
     {
-        [$length, $bucket] = MetricsReport::RANGES[$this->range];
-        $since = now()->subSeconds($length);
+        $bucket = MetricsReport::RANGES[$this->range][1];
+        $since = MetricsReport::since($this->range);
 
-        $history = $this->history($since->toDateTimeString(), $bucket);
+        $history = $this->history($since, $bucket);
         $openAlerts = $this->openAlerts();
+        // One query for the whole fleet, answered from the index.
+        $firstSamples = DB::table('server_metrics')
+            ->whereIn('server_id', $this->servers->modelKeys())
+            ->groupBy('server_id')
+            ->selectRaw('server_id, MIN(collected_at) AS first_at')
+            ->pluck('first_at', 'server_id');
 
         return [
             'range' => $this->range,
@@ -38,6 +46,7 @@ class FleetReport
                 $history[$server->id] ?? [],
                 $openAlerts[$server->id] ?? 0,
                 $since->timestamp,
+                $firstSamples[$server->id] ?? null,
             ))->values()->all(),
         ];
     }
@@ -46,12 +55,11 @@ class FleetReport
      * @param  array<int, array{t: int, cpu: float|null, ram: float|null, cpu_max: float|null, samples: int, rx: float|null, tx: float|null}>  $points
      * @return array<string, mixed>
      */
-    private function row(Server $server, array $points, int $openAlerts, int $since): array
+    private function row(Server $server, array $points, int $openAlerts, int $since, ?string $first): array
     {
         $metric = $server->latestMetric;
         $received = array_sum(array_column($points, 'samples'));
-        $first = $server->metrics()->min('collected_at');
-        $from = $first === null ? null : max($since, strtotime((string) $first));
+        $from = $first === null ? null : max($since, Carbon::parse($first)->timestamp);
 
         return [
             'id' => $server->id,
@@ -83,25 +91,20 @@ class FleetReport
     /**
      * @return array<int, array<int, array{t: int, cpu: float|null, ram: float|null, cpu_max: float|null, samples: int, rx: float|null, tx: float|null}>>
      */
-    private function history(string $since, int $bucket): array
+    private function history(CarbonInterface $since, int $bucket): array
     {
-        $epoch = MetricsReport::epoch('collected_at');
-        $ram = 'memory_used * 100.0 / NULLIF(memory_total, 0)';
-
-        return DB::table('server_metrics')
-            ->whereIn('server_id', $this->servers->modelKeys())
-            ->where('collected_at', '>=', $since)
-            ->selectRaw('server_id')
-            ->selectRaw("({$epoch}) - (({$epoch}) % {$bucket}) AS bucket")
-            ->selectRaw('COUNT(*) AS samples, AVG(cpu_percent) AS cpu, MAX(cpu_percent) AS cpu_max')
-            ->selectRaw("AVG({$ram}) AS ram")
-            ->selectRaw('AVG(net_rx_bps) AS rx, AVG(net_tx_bps) AS tx')
-            ->groupByRaw('server_id, bucket')
-            ->orderBy('bucket')
+        return DB::query()
+            ->fromSub(HourlyRollup::source(HourlyRollup::METRICS, $this->servers->modelKeys(), $since, $bucket), 'h')
+            ->selectRaw("server_id, bucket - (bucket % {$bucket}) AS slot")
+            ->selectRaw('SUM(samples_count) AS samples, MAX(cpu_max) AS cpu_max')
+            ->selectRaw(MetricsReport::average('cpu').' AS cpu, '.MetricsReport::average('ram').' AS ram')
+            ->selectRaw(MetricsReport::average('net_rx').' AS rx, '.MetricsReport::average('net_tx').' AS tx')
+            ->groupByRaw('server_id, slot')
+            ->orderBy('slot')
             ->get()
             ->groupBy('server_id')
             ->map(fn ($rows) => $rows->map(fn ($row) => [
-                't' => (int) $row->bucket + MetricsReport::offset((int) $row->bucket),
+                't' => (int) $row->slot + MetricsReport::offset((int) $row->slot),
                 'samples' => (int) $row->samples,
                 'cpu' => $row->cpu === null ? null : round((float) $row->cpu, 1),
                 'cpu_max' => $row->cpu_max === null ? null : round((float) $row->cpu_max, 1),

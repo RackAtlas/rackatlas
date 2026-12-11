@@ -52,10 +52,12 @@ class FleetMetricsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('metrics')
                 ->where('server', null)
-                ->has('fleet.servers', 2)
-                ->where('fleet.servers.0.name', 'alpha')
-                ->where('fleet.servers.1.current.cpu_percent', 90)
-                ->has('fleet.servers.0.points', 1));
+                ->missing('fleet')
+                ->loadDeferredProps(fn (Assert $reload) => $reload
+                    ->has('fleet.servers', 2)
+                    ->where('fleet.servers.0.name', 'alpha')
+                    ->where('fleet.servers.1.current.cpu_percent', 90)
+                    ->has('fleet.servers.0.points', 1)));
     }
 
     public function test_one_server_can_still_be_opened(): void
@@ -79,7 +81,8 @@ class FleetMetricsTest extends TestCase
 
         $this->actingAs($team->owner)
             ->get(route('metrics.index'))
-            ->assertInertia(fn (Assert $page) => $page->has('fleet.servers', 1));
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps(fn (Assert $reload) => $reload->has('fleet.servers', 1)));
     }
 
     public function test_invalid_server_parameter_is_rejected(): void

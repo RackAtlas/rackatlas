@@ -6,7 +6,9 @@ use App\Models\DatabaseMetric;
 use App\Models\Server;
 use App\Models\ServerError;
 use App\Services\Database\ReplicationTopology;
+use App\Services\Metrics\MetricsReport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,14 +63,6 @@ class DatabaseController extends Controller
 
         $range = array_key_exists((string) $request->query('range'), self::RANGES) ? (string) $request->query('range') : '24h';
 
-        $history = $server->databaseMetrics()
-            ->where('collected_at', '>=', now()->subSeconds(self::RANGES[$range]))
-            ->orderBy('collected_at')
-            ->get();
-
-        $step = max(1, (int) ceil($history->count() / self::MAX_POINTS));
-        $points = $history->values()->filter(fn ($metric, int $i) => $i % $step === 0)->values();
-
         return Inertia::render('databases/show', [
             'database' => [
                 'id' => $server->id,
@@ -86,19 +80,7 @@ class DatabaseController extends Controller
             'range' => $range,
             'ranges' => array_keys(self::RANGES),
             'range_seconds' => self::RANGES[$range],
-            'history' => $points->map(fn (DatabaseMetric $metric, int $i) => [
-                'at' => $metric->collected_at->toIso8601String(),
-                'queries_per_second' => $metric->queries_per_second !== null ? (float) $metric->queries_per_second : null,
-                'threads_connected' => $metric->threads_connected,
-                'threads_running' => $metric->threads_running,
-                'bytes_received_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'bytes_received_total'),
-                'bytes_sent_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'bytes_sent_total'),
-                'selects_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_select_total'),
-                'inserts_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_insert_total'),
-                'updates_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_update_total'),
-                'deletes_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_delete_total'),
-                'replica_lag_seconds' => $metric->replica_lag_seconds,
-            ]),
+            'history' => Inertia::defer(fn () => $this->history($server, self::RANGES[$range])),
             'errors' => $server->errors()->where('occurred_at', '>=', now()->subDays(7))->latest('occurred_at')->limit(10)->get()
                 ->map(fn (ServerError $error) => [
                     'id' => $error->id,
@@ -107,6 +89,41 @@ class DatabaseController extends Controller
                     'occurred_at' => $error->occurred_at->toIso8601String(),
                 ]),
             'generated_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * The chart of a range: one reading of every slice of it, chosen by the database, so a month of
+     * readings is never loaded at once.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function history(Server $server, int $length): Collection
+    {
+        $since = now()->subSeconds($length);
+        $slice = (int) ceil($length / self::MAX_POINTS);
+        $epoch = MetricsReport::epoch('collected_at');
+
+        $first = $server->databaseMetrics()
+            ->where('collected_at', '>=', $since)
+            ->toBase()
+            ->selectRaw('MIN(id)')
+            ->groupByRaw("({$epoch}) - (({$epoch}) % {$slice})");
+
+        $points = DatabaseMetric::query()->whereIn('id', $first)->orderBy('collected_at')->get();
+
+        return $points->map(fn (DatabaseMetric $metric, int $i) => [
+            'at' => $metric->collected_at->toIso8601String(),
+            'queries_per_second' => $metric->queries_per_second !== null ? (float) $metric->queries_per_second : null,
+            'threads_connected' => $metric->threads_connected,
+            'threads_running' => $metric->threads_running,
+            'bytes_received_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'bytes_received_total'),
+            'bytes_sent_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'bytes_sent_total'),
+            'selects_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_select_total'),
+            'inserts_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_insert_total'),
+            'updates_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_update_total'),
+            'deletes_per_second' => $this->rate($points[$i - 1] ?? null, $metric, 'com_delete_total'),
+            'replica_lag_seconds' => $metric->replica_lag_seconds,
         ]);
     }
 

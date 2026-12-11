@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import DatabaseController from '@/actions/App/Http/Controllers/DatabaseController';
 import RunningQueries from '@/components/databases/running-queries';
+import ChartSkeleton from '@/components/metrics/chart-skeleton';
 import LineChart from '@/components/metrics/line-chart';
 import UsageBar from '@/components/dashboard/usage-bar';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,8 @@ type Props = {
     range: string;
     ranges: string[];
     range_seconds: number;
-    history: HistoryPoint[];
+    /** Deferred: missing until the server has computed it. */
+    history?: HistoryPoint[];
     errors: {
         id: number;
         type: string;
@@ -112,12 +114,13 @@ export default function DatabaseShow({
     range,
     ranges,
     range_seconds,
-    history,
+    history: loadedHistory,
     errors,
     generated_at,
 }: Props) {
     const { t, locale } = useTranslation();
     const metric = database.metric;
+    const history = loadedHistory ?? [];
 
     const to = Math.floor(new Date(generated_at).getTime() / 1000);
     const from = to - range_seconds;
@@ -259,12 +262,6 @@ export default function DatabaseShow({
                                             ),
                                             { range: item },
                                             {
-                                                only: [
-                                                    'history',
-                                                    'range',
-                                                    'range_seconds',
-                                                    'generated_at',
-                                                ],
                                                 preserveScroll: true,
                                                 preserveState: true,
                                                 replace: true,
@@ -283,265 +280,314 @@ export default function DatabaseShow({
                             ))}
                         </div>
 
-                        <div className="grid gap-3 lg:grid-cols-2">
-                            <ChartCard
-                                title={t('Queries/s')}
-                                summary={t('Average :avg · peak :peak', {
-                                    avg: number(
-                                        average(
-                                            rate.filter(
-                                                (v): v is number => v !== null,
-                                            ),
-                                        ),
-                                    ),
-                                    peak: number(
-                                        Math.max(0, ...rate.map((v) => v ?? 0)),
-                                    ),
-                                })}
-                                legend={[
-                                    {
-                                        label: t('Queries/s'),
-                                        color: COLOR.blue,
-                                    },
-                                ]}
-                            >
-                                <LineChart
-                                    {...chartBase}
-                                    label={t('Queries/s')}
-                                    formatValue={number}
-                                    series={[
-                                        {
-                                            key: 'qps',
-                                            label: t('Queries/s'),
-                                            color: COLOR.blue,
-                                            area: true,
-                                            values: rate,
-                                        },
-                                    ]}
-                                />
-                            </ChartCard>
-                            <ChartCard
-                                title={t('Connections')}
-                                summary={t('Average :avg · peak :peak', {
-                                    avg: number(
-                                        average(
-                                            history.map(
-                                                (p) => p.threads_connected,
-                                            ),
-                                        ),
-                                    ),
-                                    peak: number(
-                                        Math.max(
-                                            0,
-                                            ...history.map(
-                                                (p) => p.threads_connected,
-                                            ),
-                                        ),
-                                    ),
-                                })}
-                                legend={[
-                                    {
-                                        label: t('Connections'),
-                                        color: COLOR.emerald,
-                                    },
-                                    {
-                                        label: t('Running threads'),
-                                        color: COLOR.amber,
-                                    },
-                                ]}
-                            >
-                                <LineChart
-                                    {...chartBase}
-                                    label={t('Connections')}
-                                    formatValue={number}
-                                    series={[
-                                        {
-                                            key: 'connected',
-                                            label: t('Connections'),
-                                            color: COLOR.emerald,
-                                            area: true,
-                                            values: history.map(
-                                                (p) => p.threads_connected,
-                                            ),
-                                        },
-                                        {
-                                            key: 'running',
-                                            label: t('Running threads'),
-                                            color: COLOR.amber,
-                                            values: history.map(
-                                                (p) => p.threads_running,
-                                            ),
-                                        },
-                                    ]}
-                                />
-                            </ChartCard>
-                        </div>
-                        <div className="grid gap-3 lg:grid-cols-2">
-                            <ChartCard
-                                title={t('Network traffic')}
-                                legend={[
-                                    {
-                                        label: t('Received'),
-                                        color: COLOR.blue,
-                                    },
-                                    { label: t('Sent'), color: COLOR.violet },
-                                ]}
-                            >
-                                <LineChart
-                                    {...chartBase}
-                                    label={t('Network traffic')}
-                                    formatValue={(value) =>
-                                        `${formatBytes(value)}/s`
-                                    }
-                                    series={[
-                                        {
-                                            key: 'received',
-                                            label: t('Received'),
-                                            color: COLOR.blue,
-                                            area: true,
-                                            values: history.map(
-                                                (p) =>
-                                                    p.bytes_received_per_second,
-                                            ),
-                                        },
-                                        {
-                                            key: 'sent',
-                                            label: t('Sent'),
-                                            color: COLOR.violet,
-                                            values: history.map(
-                                                (p) => p.bytes_sent_per_second,
-                                            ),
-                                        },
-                                    ]}
-                                />
-                            </ChartCard>
-                            <ChartCard
-                                title={t('Queries by type')}
-                                legend={[
-                                    { label: 'SELECT', color: COLOR.blue },
-                                    { label: 'INSERT', color: COLOR.emerald },
-                                    { label: 'UPDATE', color: COLOR.amber },
-                                    { label: 'DELETE', color: COLOR.rose },
-                                ]}
-                            >
-                                <LineChart
-                                    {...chartBase}
-                                    label={t('Queries by type')}
-                                    formatValue={number}
-                                    series={[
-                                        {
-                                            key: 'select',
-                                            label: 'SELECT',
-                                            color: COLOR.blue,
-                                            values: history.map(
-                                                (p) => p.selects_per_second,
-                                            ),
-                                        },
-                                        {
-                                            key: 'insert',
-                                            label: 'INSERT',
-                                            color: COLOR.emerald,
-                                            values: history.map(
-                                                (p) => p.inserts_per_second,
-                                            ),
-                                        },
-                                        {
-                                            key: 'update',
-                                            label: 'UPDATE',
-                                            color: COLOR.amber,
-                                            values: history.map(
-                                                (p) => p.updates_per_second,
-                                            ),
-                                        },
-                                        {
-                                            key: 'delete',
-                                            label: 'DELETE',
-                                            color: COLOR.rose,
-                                            values: history.map(
-                                                (p) => p.deletes_per_second,
-                                            ),
-                                        },
-                                    ]}
-                                />
-                            </ChartCard>
-                        </div>
-
-                        {metric.replication && (
-                            <ChartCard
-                                title={t('Replication')}
-                                summary={
-                                    metric.replication.source
-                                        ? t('Source :source', {
-                                              source: metric.replication.source,
-                                          })
-                                        : undefined
-                                }
-                                legend={[
-                                    {
-                                        label: t('Replication lag (s)'),
-                                        color: COLOR.amber,
-                                    },
-                                ]}
-                            >
-                                <div className="flex flex-wrap gap-2 text-sm">
-                                    {[
-                                        {
-                                            label: t('IO thread'),
-                                            ok: metric.replication.io_running,
-                                        },
-                                        {
-                                            label: t('SQL thread'),
-                                            ok: metric.replication.sql_running,
-                                        },
-                                    ].map((thread) => (
-                                        <span
-                                            key={thread.label}
-                                            className={cn(
-                                                'rounded-full px-3 py-1',
-                                                thread.ok
-                                                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                                                    : 'bg-red-500/10 text-red-700 dark:text-red-300',
-                                            )}
-                                        >
-                                            {thread.label}:{' '}
-                                            {thread.ok
-                                                ? t('running')
-                                                : t('stopped')}
-                                        </span>
-                                    ))}
-                                    <span className="rounded-full bg-muted px-3 py-1">
-                                        {t('Lag')}:{' '}
-                                        {metric.replication.lag_seconds === null
-                                            ? '–'
-                                            : t(':seconds s', {
-                                                  seconds:
-                                                      metric.replication
-                                                          .lag_seconds,
-                                              })}
-                                    </span>
+                        {loadedHistory === undefined ? (
+                            <ChartSkeleton />
+                        ) : (
+                            <>
+                                <div className="grid gap-3 lg:grid-cols-2">
+                                    <ChartCard
+                                        title={t('Queries/s')}
+                                        summary={t(
+                                            'Average :avg · peak :peak',
+                                            {
+                                                avg: number(
+                                                    average(
+                                                        rate.filter(
+                                                            (v): v is number =>
+                                                                v !== null,
+                                                        ),
+                                                    ),
+                                                ),
+                                                peak: number(
+                                                    Math.max(
+                                                        0,
+                                                        ...rate.map(
+                                                            (v) => v ?? 0,
+                                                        ),
+                                                    ),
+                                                ),
+                                            },
+                                        )}
+                                        legend={[
+                                            {
+                                                label: t('Queries/s'),
+                                                color: COLOR.blue,
+                                            },
+                                        ]}
+                                    >
+                                        <LineChart
+                                            {...chartBase}
+                                            label={t('Queries/s')}
+                                            formatValue={number}
+                                            series={[
+                                                {
+                                                    key: 'qps',
+                                                    label: t('Queries/s'),
+                                                    color: COLOR.blue,
+                                                    area: true,
+                                                    values: rate,
+                                                },
+                                            ]}
+                                        />
+                                    </ChartCard>
+                                    <ChartCard
+                                        title={t('Connections')}
+                                        summary={t(
+                                            'Average :avg · peak :peak',
+                                            {
+                                                avg: number(
+                                                    average(
+                                                        history.map(
+                                                            (p) =>
+                                                                p.threads_connected,
+                                                        ),
+                                                    ),
+                                                ),
+                                                peak: number(
+                                                    Math.max(
+                                                        0,
+                                                        ...history.map(
+                                                            (p) =>
+                                                                p.threads_connected,
+                                                        ),
+                                                    ),
+                                                ),
+                                            },
+                                        )}
+                                        legend={[
+                                            {
+                                                label: t('Connections'),
+                                                color: COLOR.emerald,
+                                            },
+                                            {
+                                                label: t('Running threads'),
+                                                color: COLOR.amber,
+                                            },
+                                        ]}
+                                    >
+                                        <LineChart
+                                            {...chartBase}
+                                            label={t('Connections')}
+                                            formatValue={number}
+                                            series={[
+                                                {
+                                                    key: 'connected',
+                                                    label: t('Connections'),
+                                                    color: COLOR.emerald,
+                                                    area: true,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.threads_connected,
+                                                    ),
+                                                },
+                                                {
+                                                    key: 'running',
+                                                    label: t('Running threads'),
+                                                    color: COLOR.amber,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.threads_running,
+                                                    ),
+                                                },
+                                            ]}
+                                        />
+                                    </ChartCard>
                                 </div>
-                                {metric.replication.error && (
-                                    <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm break-words text-red-700 dark:text-red-300">
-                                        {metric.replication.error}
-                                    </p>
+                                <div className="grid gap-3 lg:grid-cols-2">
+                                    <ChartCard
+                                        title={t('Network traffic')}
+                                        legend={[
+                                            {
+                                                label: t('Received'),
+                                                color: COLOR.blue,
+                                            },
+                                            {
+                                                label: t('Sent'),
+                                                color: COLOR.violet,
+                                            },
+                                        ]}
+                                    >
+                                        <LineChart
+                                            {...chartBase}
+                                            label={t('Network traffic')}
+                                            formatValue={(value) =>
+                                                `${formatBytes(value)}/s`
+                                            }
+                                            series={[
+                                                {
+                                                    key: 'received',
+                                                    label: t('Received'),
+                                                    color: COLOR.blue,
+                                                    area: true,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.bytes_received_per_second,
+                                                    ),
+                                                },
+                                                {
+                                                    key: 'sent',
+                                                    label: t('Sent'),
+                                                    color: COLOR.violet,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.bytes_sent_per_second,
+                                                    ),
+                                                },
+                                            ]}
+                                        />
+                                    </ChartCard>
+                                    <ChartCard
+                                        title={t('Queries by type')}
+                                        legend={[
+                                            {
+                                                label: 'SELECT',
+                                                color: COLOR.blue,
+                                            },
+                                            {
+                                                label: 'INSERT',
+                                                color: COLOR.emerald,
+                                            },
+                                            {
+                                                label: 'UPDATE',
+                                                color: COLOR.amber,
+                                            },
+                                            {
+                                                label: 'DELETE',
+                                                color: COLOR.rose,
+                                            },
+                                        ]}
+                                    >
+                                        <LineChart
+                                            {...chartBase}
+                                            label={t('Queries by type')}
+                                            formatValue={number}
+                                            series={[
+                                                {
+                                                    key: 'select',
+                                                    label: 'SELECT',
+                                                    color: COLOR.blue,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.selects_per_second,
+                                                    ),
+                                                },
+                                                {
+                                                    key: 'insert',
+                                                    label: 'INSERT',
+                                                    color: COLOR.emerald,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.inserts_per_second,
+                                                    ),
+                                                },
+                                                {
+                                                    key: 'update',
+                                                    label: 'UPDATE',
+                                                    color: COLOR.amber,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.updates_per_second,
+                                                    ),
+                                                },
+                                                {
+                                                    key: 'delete',
+                                                    label: 'DELETE',
+                                                    color: COLOR.rose,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.deletes_per_second,
+                                                    ),
+                                                },
+                                            ]}
+                                        />
+                                    </ChartCard>
+                                </div>
+
+                                {metric.replication && (
+                                    <ChartCard
+                                        title={t('Replication')}
+                                        summary={
+                                            metric.replication.source
+                                                ? t('Source :source', {
+                                                      source: metric.replication
+                                                          .source,
+                                                  })
+                                                : undefined
+                                        }
+                                        legend={[
+                                            {
+                                                label: t('Replication lag (s)'),
+                                                color: COLOR.amber,
+                                            },
+                                        ]}
+                                    >
+                                        <div className="flex flex-wrap gap-2 text-sm">
+                                            {[
+                                                {
+                                                    label: t('IO thread'),
+                                                    ok: metric.replication
+                                                        .io_running,
+                                                },
+                                                {
+                                                    label: t('SQL thread'),
+                                                    ok: metric.replication
+                                                        .sql_running,
+                                                },
+                                            ].map((thread) => (
+                                                <span
+                                                    key={thread.label}
+                                                    className={cn(
+                                                        'rounded-full px-3 py-1',
+                                                        thread.ok
+                                                            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                                            : 'bg-red-500/10 text-red-700 dark:text-red-300',
+                                                    )}
+                                                >
+                                                    {thread.label}:{' '}
+                                                    {thread.ok
+                                                        ? t('running')
+                                                        : t('stopped')}
+                                                </span>
+                                            ))}
+                                            <span className="rounded-full bg-muted px-3 py-1">
+                                                {t('Lag')}:{' '}
+                                                {metric.replication
+                                                    .lag_seconds === null
+                                                    ? '–'
+                                                    : t(':seconds s', {
+                                                          seconds:
+                                                              metric.replication
+                                                                  .lag_seconds,
+                                                      })}
+                                            </span>
+                                        </div>
+                                        {metric.replication.error && (
+                                            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm break-words text-red-700 dark:text-red-300">
+                                                {metric.replication.error}
+                                            </p>
+                                        )}
+                                        <LineChart
+                                            {...chartBase}
+                                            label={t('Replication lag (s)')}
+                                            formatValue={number}
+                                            series={[
+                                                {
+                                                    key: 'lag',
+                                                    label: t(
+                                                        'Replication lag (s)',
+                                                    ),
+                                                    color: COLOR.amber,
+                                                    area: true,
+                                                    values: history.map(
+                                                        (p) =>
+                                                            p.replica_lag_seconds,
+                                                    ),
+                                                },
+                                            ]}
+                                        />
+                                    </ChartCard>
                                 )}
-                                <LineChart
-                                    {...chartBase}
-                                    label={t('Replication lag (s)')}
-                                    formatValue={number}
-                                    series={[
-                                        {
-                                            key: 'lag',
-                                            label: t('Replication lag (s)'),
-                                            color: COLOR.amber,
-                                            area: true,
-                                            values: history.map(
-                                                (p) => p.replica_lag_seconds,
-                                            ),
-                                        },
-                                    ]}
-                                />
-                            </ChartCard>
+                            </>
                         )}
                     </>
                 ) : (
@@ -551,10 +597,7 @@ export default function DatabaseShow({
                 )}
 
                 {database.status !== 'unknown' && (
-                    <RunningQueries
-                        serverId={database.id}
-                        canKill={canKill}
-                    />
+                    <RunningQueries serverId={database.id} canKill={canKill} />
                 )}
 
                 {errors.length > 0 && (

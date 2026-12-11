@@ -51,6 +51,9 @@ class RedisMetric extends Model
 
     public const RETENTION_DAYS = 30;
 
+    /** The cluster state is large and only the recent one is read, older readings lose it. */
+    public const CLUSTER_HOURS = 24;
+
     public $timestamps = false;
 
     protected function casts(): array

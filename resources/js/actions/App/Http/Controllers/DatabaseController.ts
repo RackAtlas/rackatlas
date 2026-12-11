@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DatabaseController::index
-* @see app/Http/Controllers/DatabaseController.php:24
+* @see app/Http/Controllers/DatabaseController.php:26
 * @route '/app/databases'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -130,7 +130,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 show.get = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -140,7 +140,7 @@ show.get = (args: { server: number | { id: number } } | [server: number | { id: 
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 show.head = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -150,7 +150,7 @@ show.head = (args: { server: number | { id: number } } | [server: number | { id:
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -160,7 +160,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 showForm.get = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -170,7 +170,7 @@ showForm.get = (args: { server: number | { id: number } } | [server: number | { 
 
 /**
 * @see \App\Http\Controllers\DatabaseController::show
-* @see app/Http/Controllers/DatabaseController.php:55
+* @see app/Http/Controllers/DatabaseController.php:57
 * @route '/app/databases/{server}'
 */
 showForm.head = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

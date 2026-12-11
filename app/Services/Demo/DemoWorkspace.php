@@ -18,6 +18,7 @@ use App\Models\ServerMetric;
 use App\Models\ServerService;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Metrics\HourlyRollup;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -129,6 +130,9 @@ class DemoWorkspace
             : "collected_at + INTERVAL {$seconds} SECOND";
 
         ServerMetric::query()->whereIn('server_id', $serverIds)->update(['collected_at' => DB::raw($expression)]);
+
+        // The hourly summaries were made from the old times.
+        app(HourlyRollup::class)->rebuild($serverIds);
     }
 
     private function createUser(): User

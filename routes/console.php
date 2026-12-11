@@ -21,7 +21,9 @@ Schedule::command('servers:evaluate-alerts')->everyMinute()->withoutOverlapping(
 Schedule::command('demo:refresh')->everyMinute()->withoutOverlapping(2)->runInBackground();
 Schedule::command('servers:scan-files')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
 Schedule::command('backups:check')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground();
+Schedule::command('servers:roll-up-metrics')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
 Schedule::command('cloudflare:refresh-ips')->dailyAt('03:10');
 Schedule::command('servers:thin-processes')->dailyAt('03:30');
+Schedule::command('redis:thin-cluster')->dailyAt('03:45');
 Schedule::command('model:prune')->daily();
 Schedule::command('activitylog:clean')->daily();

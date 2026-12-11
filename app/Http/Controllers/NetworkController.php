@@ -42,7 +42,7 @@ class NetworkController extends Controller
                 'range' => $range,
                 'ranges' => array_keys(MetricsReport::RANGES),
                 'report' => null,
-                'fleet' => (new NetworkFleetReport($servers, $range))->build(),
+                'fleet' => Inertia::defer(fn () => (new NetworkFleetReport($servers, $range))->build()),
             ]);
         }
 
@@ -61,7 +61,7 @@ class NetworkController extends Controller
             ] : null,
             'range' => $range,
             'ranges' => array_keys(MetricsReport::RANGES),
-            'report' => $server ? (new NetworkReport($server, $range))->build() : null,
+            'report' => $server ? Inertia::defer(fn () => (new NetworkReport($server, $range))->build()) : null,
             'fleet' => null,
         ]);
     }
