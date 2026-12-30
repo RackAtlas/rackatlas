@@ -25,5 +25,7 @@ class RegistrationSwitchTest extends TestCase
     {
         $this->get(route('login'))->assertOk()->assertInertia(fn ($page) => $page->where('canRegister', false));
         $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->where('canRegister', false));
+        $this->get(route('privacy'))->assertOk()->assertInertia(fn ($page) => $page->where('canRegister', false));
+        $this->get(route('api-docs'))->assertOk()->assertInertia(fn ($page) => $page->where('canRegister', false));
     }
 }

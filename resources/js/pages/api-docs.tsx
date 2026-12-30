@@ -1,13 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
-import { Check, Copy, Menu } from 'lucide-react';
+import { Check, Copy, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import {
+    CodePanel,
+    PublicTable,
+    publicButton,
+    publicWrap,
+} from '@/components/public-site';
 import { useClipboard } from '@/hooks/use-clipboard';
-import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { login } from '@/routes';
-import { localized as homeLocalized } from '@/routes/home';
 
 type Props = {
     baseUrl: string;
@@ -60,6 +63,35 @@ const NAV: { title: string; items: { id: string; label: string }[] }[] = [
         items: [{ id: 'grafana', label: 'Grafana' }],
     },
 ];
+
+const SCOPE_TEXTS: [string, string][] = [
+    ['servers:read', 'List and read servers with their latest sample'],
+    ['metrics:read', 'Metrics and disk history of a server'],
+    ['applications:read', 'Systemd services of the servers'],
+    ['backups:read', 'Backups and the result of their last run'],
+    ['alerts:read', 'Open and resolved alerts'],
+];
+
+const ERROR_TEXTS: [string, string][] = [
+    ['401', 'The key is missing, wrong, revoked or expired.'],
+    ['403', 'The key lacks the scope of the endpoint.'],
+    ['404', 'No such endpoint, or the server does not belong to your team.'],
+    ['405', 'Only GET is supported.'],
+    ['406', 'The client does not accept application/json.'],
+    ['415', 'The request body is not application/json.'],
+    ['422', 'A parameter is invalid.'],
+    ['429', 'Too many requests, see Retry-After.'],
+];
+
+const GRAFANA_PANEL = `Type           JSON
+Parser         Backend
+Format         Time series
+Rows / root    data
+Columns        time (Timestamp)
+               cpu_percent_avg (Number)
+               memory_percent_avg (Number)`;
+
+const textLink = 'text-[var(--l-ink)] underline underline-offset-4';
 
 const ALL_IDS = NAV.flatMap((group) => group.items.map((item) => item.id));
 
@@ -334,149 +366,200 @@ function endpoints(baseUrl: string): Endpoint[] {
     ];
 }
 
-function CodeBlock({
-    code,
-    label,
-    className,
-}: {
-    code: string;
-    label?: string;
-    className?: string;
-}) {
+function CopyButton({ code }: { code: string }) {
     const [copied, copy] = useClipboard();
     const done = copied === code;
 
     return (
-        <div
-            className={cn(
-                'group overflow-hidden rounded-xl border border-[var(--l-border)] bg-[#0b0f0e] text-[#d7e0db]',
-                className,
-            )}
+        <button
+            type="button"
+            onClick={() => copy(code)}
+            className="flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 hover:bg-white/10 hover:text-white"
         >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-[#8a948f]">
-                <span>{label ?? ''}</span>
-                <button
-                    type="button"
-                    onClick={() => copy(code)}
-                    className="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
-                    aria-label="Copy"
-                >
-                    {done ? (
-                        <Check className="size-3.5" />
-                    ) : (
-                        <Copy className="size-3.5" />
-                    )}
-                    {done ? 'Copied' : 'Copy'}
-                </button>
-            </div>
-            <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">
+            {done ? (
+                <Check className="size-3.5" aria-hidden="true" />
+            ) : (
+                <Copy className="size-3.5" aria-hidden="true" />
+            )}
+            {done ? 'Copied' : 'Copy'}
+        </button>
+    );
+}
+
+function CodeBlock({ code, label }: { code: string; label: string }) {
+    return (
+        <CodePanel label={label} action={<CopyButton code={code} />}>
+            {code}
+        </CodePanel>
+    );
+}
+
+/** Long sample answers stay folded, so the page reads as a list of endpoints. */
+function ResponseBlock({ code, open }: { code: string; open: boolean }) {
+    return (
+        <details
+            open={open}
+            className="group min-w-0 overflow-hidden rounded-[10px] border border-[#232a27] bg-[#0b0f0e] text-[#d7e0db] scheme-dark"
+        >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-[18px] text-sm text-[#a7b1ac] hover:text-white [&::-webkit-details-marker]:hidden">
+                Response 200
+                <Plus
+                    className="size-4 transition-transform group-open:rotate-45"
+                    aria-hidden="true"
+                />
+            </summary>
+            <pre className="max-h-[420px] overflow-auto border-t border-[#232a27] px-[18px] py-4 font-mono text-sm leading-[1.65]">
                 <code>{code}</code>
             </pre>
-        </div>
+        </details>
     );
 }
 
 function Section({
     id,
     title,
+    first = false,
+    aside,
+    below,
     children,
 }: {
     id: string;
     title: string;
+    first?: boolean;
+    /** Code or a short table shown next to the text. */
+    aside?: ReactNode;
+    /** A wide table under both columns. */
+    below?: ReactNode;
     children: ReactNode;
 }) {
+    const Heading = first ? 'h1' : 'h2';
+
     return (
         <section
             id={id}
-            className="scroll-mt-24 border-b border-[var(--l-border)] py-10 last:border-0"
+            className={cn(
+                'grid scroll-mt-6 gap-x-12 gap-y-7',
+                aside !== undefined && 'xl:grid-cols-[1fr_1.1fr]',
+                first ? 'pb-14' : 'border-t border-[var(--l-strong)] py-12',
+            )}
         >
-            <h2 className="mb-4 text-[26px] font-semibold tracking-tight">
-                {title}
-            </h2>
-            <div className="space-y-4 text-[var(--l-body)]">{children}</div>
+            <div className="flex min-w-0 flex-col gap-4 text-[var(--l-body)] *:max-w-[62ch]">
+                <Heading
+                    className={cn(
+                        'text-[var(--l-ink)]',
+                        first ? 'text-[clamp(38px,4.6vw,64px)]' : 'text-[30px]',
+                    )}
+                >
+                    {title}
+                </Heading>
+                {children}
+            </div>
+            {aside !== undefined && (
+                <div className="flex min-w-0 flex-col gap-3.5">{aside}</div>
+            )}
+            {below !== undefined && (
+                <div className="col-span-full min-w-0">{below}</div>
+            )}
         </section>
     );
 }
 
 function Inline({ children }: { children: ReactNode }) {
     return (
-        <code className="rounded-md bg-[var(--l-soft)] px-1.5 py-0.5 font-mono text-[0.85em] text-[var(--l-ink)]">
+        <code className="font-mono text-[0.9em] [overflow-wrap:anywhere] text-[var(--l-ink)]">
             {children}
         </code>
     );
 }
 
-function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+function Strong({ children }: { children: ReactNode }) {
     return (
-        <div className="overflow-x-auto rounded-xl border border-[var(--l-border)]">
-            <table className="w-full min-w-[520px] text-left text-sm">
-                <thead className="bg-[var(--l-soft)] text-[var(--l-muted)]">
-                    <tr>
-                        {head.map((cell) => (
-                            <th
-                                key={cell}
-                                className="px-3.5 py-2.5 font-medium"
-                            >
-                                {cell}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--l-border)]">
-                    {rows.map((row, index) => (
-                        <tr key={index}>
-                            {row.map((cell, cellIndex) => (
-                                <td
-                                    key={cellIndex}
-                                    className="px-3.5 py-2.5 align-top"
-                                >
-                                    {cell}
-                                </td>
-                            ))}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+        <strong className="font-semibold text-[var(--l-ink)]">
+            {children}
+        </strong>
     );
 }
 
-function EndpointSection({ endpoint }: { endpoint: Endpoint }) {
+function EndpointSection({
+    endpoint,
+    open,
+}: {
+    endpoint: Endpoint;
+    open: boolean;
+}) {
     return (
-        <Section id={endpoint.id} title={endpoint.title}>
-            <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-md bg-emerald-500/15 px-2 py-1 font-mono text-xs font-semibold text-[var(--l-accent)]">
+        <Section
+            id={endpoint.id}
+            title={endpoint.title}
+            aside={
+                <>
+                    <CodeBlock code={endpoint.request} label="Request" />
+                    <ResponseBlock code={endpoint.response} open={open} />
+                </>
+            }
+            below={
+                endpoint.params && (
+                    <PublicTable
+                        head={['Parameter', 'Type', 'Description']}
+                        rows={endpoint.params.map((param) => [
+                            param.name,
+                            param.type,
+                            param.description,
+                        ])}
+                    />
+                )
+            }
+        >
+            <p className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 font-mono text-[15px]">
+                <span className="rounded-[5px] bg-[var(--l-accent)] px-[9px] py-1 leading-tight font-medium text-[var(--l-on-accent)]">
                     GET
                 </span>
-                <code className="font-mono text-[14px] break-all text-[var(--l-ink)]">
+                <span className="[overflow-wrap:anywhere] text-[var(--l-ink)]">
                     /api/v1{endpoint.path}
-                </code>
-                {endpoint.scope ? (
-                    <span className="rounded-full border border-[var(--l-border)] px-2.5 py-0.5 font-mono text-xs text-[var(--l-muted)]">
-                        {endpoint.scope}
-                    </span>
-                ) : (
-                    <span className="rounded-full border border-[var(--l-border)] px-2.5 py-0.5 text-xs text-[var(--l-muted)]">
-                        any key
-                    </span>
-                )}
-            </div>
+                </span>
+                <span>{endpoint.scope ?? 'any key'}</span>
+            </p>
             <p>{endpoint.description}</p>
-            {endpoint.params && (
-                <Table
-                    head={['Parameter', 'Type', 'Description']}
-                    rows={endpoint.params.map((param) => [
-                        <Inline key="n">{param.name}</Inline>,
-                        <span key="t" className="text-[var(--l-muted)]">
-                            {param.type}
-                        </span>,
-                        param.description,
-                    ])}
-                />
-            )}
-            <CodeBlock code={endpoint.request} label="Request" />
-            <CodeBlock code={endpoint.response} label="Response 200" />
         </Section>
+    );
+}
+
+function DocsNav({
+    active,
+    onSelect,
+}: {
+    active: string;
+    onSelect?: () => void;
+}) {
+    return (
+        <nav aria-label="API" className="flex flex-col gap-7 text-[15px]">
+            {NAV.map((group) => (
+                <div key={group.title}>
+                    <p className="mb-1.5 font-semibold">{group.title}</p>
+                    <ul>
+                        {group.items.map((item) => (
+                            <li key={item.id}>
+                                <a
+                                    href={`#${item.id}`}
+                                    onClick={onSelect}
+                                    aria-current={
+                                        active === item.id ? 'true' : undefined
+                                    }
+                                    className={cn(
+                                        'flex min-h-[34px] items-center underline-offset-4 hover:underline',
+                                        active === item.id
+                                            ? 'font-semibold text-[var(--l-accent)]'
+                                            : 'text-[var(--l-body)]',
+                                    )}
+                                >
+                                    {item.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </nav>
     );
 }
 
@@ -487,14 +570,11 @@ export default function ApiDocs({
     maxRangeDays,
     maxPoints,
 }: Props) {
-    const { locale } = useTranslation();
     const [active, setActive] = useState(ALL_IDS[0]);
     const [menuOpen, setMenuOpen] = useState(false);
     const list = endpoints(baseUrl);
 
     useEffect(() => {
-        document.documentElement.classList.add('smooth-anchors');
-
         const observer = new IntersectionObserver(
             (entries) => {
                 const visible = entries
@@ -519,404 +599,307 @@ export default function ApiDocs({
             }
         });
 
-        return () => {
-            observer.disconnect();
-            document.documentElement.classList.remove('smooth-anchors');
-        };
+        return () => observer.disconnect();
     }, []);
-
-    const nav = (
-        <nav className="space-y-6 text-sm">
-            {NAV.map((group) => (
-                <div key={group.title}>
-                    <p className="mb-2 text-xs font-semibold tracking-wider text-[var(--l-muted)] uppercase">
-                        {group.title}
-                    </p>
-                    <ul className="space-y-0.5">
-                        {group.items.map((item) => (
-                            <li key={item.id}>
-                                <a
-                                    href={`#${item.id}`}
-                                    onClick={() => setMenuOpen(false)}
-                                    className={cn(
-                                        'block rounded-md px-2.5 py-1.5 text-[var(--l-body)] hover:bg-[var(--l-soft)] hover:text-[var(--l-ink)]',
-                                        active === item.id &&
-                                            'bg-[var(--l-soft)] font-medium text-[var(--l-ink)]',
-                                    )}
-                                >
-                                    {item.label}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ))}
-        </nav>
-    );
 
     return (
         <>
             <Head title="API documentation" />
-            <div className="landing min-h-dvh bg-[var(--l-bg)] text-[16px] leading-relaxed text-[var(--l-ink)]">
-                <header className="sticky top-0 z-30 border-b border-[var(--l-border)] bg-[var(--l-bg)]/90 backdrop-blur">
-                    <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-3 px-4 sm:px-8">
+            <div
+                lang="en"
+                className={cn(
+                    publicWrap,
+                    'grid gap-x-16 gap-y-10 pt-[clamp(40px,5vw,72px)] pb-10 lg:grid-cols-[180px_minmax(0,1fr)]',
+                )}
+            >
+                <aside className="flex flex-col items-start gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
+                    <div className="hidden lg:block">
+                        <DocsNav active={active} />
+                    </div>
+                    <div className="w-full rounded-[10px] border border-[var(--l-strong)] lg:hidden">
                         <button
                             type="button"
-                            className="-ml-2 rounded-md p-2 hover:bg-[var(--l-soft)] lg:hidden"
-                            aria-label="Menu"
-                            onClick={() => setMenuOpen((open) => !open)}
+                            aria-expanded={menuOpen}
+                            aria-controls="api-contents"
+                            onClick={() => setMenuOpen((value) => !value)}
+                            className="flex min-h-12 w-full cursor-pointer items-center justify-between px-[18px] font-semibold"
                         >
-                            <Menu className="size-5" />
+                            Contents
+                            <Plus
+                                className={cn(
+                                    'size-5 transition-transform',
+                                    menuOpen && 'rotate-45',
+                                )}
+                                aria-hidden="true"
+                            />
                         </button>
-                        <Link
-                            href={homeLocalized(locale)}
-                            className="flex items-center gap-2 font-semibold tracking-tight"
-                        >
-                            <AppLogoIcon className="size-6 fill-current text-[var(--l-accent)]" />
-                            RackAtlas
-                        </Link>
-                        <span className="rounded-md border border-[var(--l-border)] px-2 py-0.5 text-xs text-[var(--l-muted)]">
-                            API v1
-                        </span>
-                        <div className="ml-auto flex items-center gap-4 text-sm">
-                            <Link
-                                href={homeLocalized(locale)}
-                                className="hidden text-[var(--l-muted)] hover:text-[var(--l-ink)] sm:inline"
+                        {menuOpen && (
+                            <div
+                                id="api-contents"
+                                className="px-[18px] pt-2 pb-5"
                             >
-                                Home
-                            </Link>
-                            <Link
-                                href={login()}
-                                className="rounded-full bg-[var(--l-ink)] px-4 py-1.5 font-medium text-[var(--l-bg)] hover:opacity-90"
-                            >
-                                Get a key
-                            </Link>
-                        </div>
+                                <DocsNav
+                                    active={active}
+                                    onSelect={() => setMenuOpen(false)}
+                                />
+                            </div>
+                        )}
                     </div>
-                    {menuOpen && (
-                        <div className="max-h-[70dvh] overflow-y-auto border-t border-[var(--l-border)] px-4 py-4 lg:hidden">
-                            {nav}
-                        </div>
-                    )}
-                </header>
+                    <Link href={login()} className={publicButton()}>
+                        Get a key
+                    </Link>
+                </aside>
 
-                <div className="mx-auto grid max-w-[1180px] gap-10 px-4 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-                    <aside className="hidden lg:block">
-                        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto py-10 pr-2">
-                            {nav}
-                        </div>
-                    </aside>
+                <main className="min-w-0">
+                    <Section
+                        first
+                        id="introduction"
+                        title="RackAtlas API"
+                        aside={
+                            <>
+                                <CodeBlock code={baseUrl} label="Base URL" />
+                                <CodeBlock
+                                    label="Quick start"
+                                    code={`export RACKATLAS_KEY=rak_xxxxxxxxxxxxxxxx\n\ncurl ${baseUrl}/me \\\n  -H "Authorization: Bearer $RACKATLAS_KEY"`}
+                                />
+                            </>
+                        }
+                    >
+                        <p>
+                            A read-only JSON API for the data RackAtlas collects
+                            about your servers: current state, metrics history,
+                            systemd services, backups and alerts. It is made for
+                            dashboards. Grafana can read it directly, see the{' '}
+                            <a href="#grafana" className={textLink}>
+                                Grafana guide
+                            </a>
+                            .
+                        </p>
+                        <p>
+                            Create a key in{' '}
+                            <Strong>
+                                Settings, Teams, your team, API keys
+                            </Strong>
+                            . Then try it.
+                        </p>
+                    </Section>
 
-                    <main className="min-w-0 pb-24">
-                        <Section id="introduction" title="RackAtlas API">
-                            <p>
-                                A read-only JSON API for the data RackAtlas
-                                collects about your servers: current state,
-                                metrics history, systemd services, backups and
-                                alerts. It is made for dashboards. Grafana can
-                                read it directly, see the{' '}
-                                <a
-                                    href="#grafana"
-                                    className="text-[var(--l-accent)] underline underline-offset-4"
-                                >
-                                    Grafana guide
-                                </a>
-                                .
-                            </p>
-                            <p>The base URL of every endpoint is:</p>
-                            <CodeBlock code={baseUrl} label="Base URL" />
-                            <p>
-                                Create a key in{' '}
-                                <strong>
-                                    Settings → Teams → your team → API keys
-                                </strong>
-                                . Then try it:
-                            </p>
+                    <Section
+                        id="authentication"
+                        title="Authentication"
+                        aside={
                             <CodeBlock
-                                label="Quick start"
-                                code={`export RACKATLAS_KEY=rak_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\ncurl ${baseUrl}/me \\\n  -H "Authorization: Bearer $RACKATLAS_KEY"`}
+                                label="Header"
+                                code="Authorization: Bearer rak_xxxxxxxxxxxxxxxx"
                             />
-                        </Section>
+                        }
+                    >
+                        <p>
+                            Send the key of your team as a bearer token in the{' '}
+                            <Inline>Authorization</Inline> header of every
+                            request. A key belongs to one team and sees only the
+                            data of that team.
+                        </p>
+                        <p>
+                            A key is shown <Strong>once</Strong>, when you
+                            create it. RackAtlas keeps only a hash, so a lost
+                            key cannot be recovered. Create a new one and revoke
+                            the old one.
+                        </p>
+                        <p>
+                            A key can expire (30, 90 or 365 days) or live until
+                            you revoke it. A revoked or expired key answers{' '}
+                            <Inline>401</Inline>.
+                        </p>
+                        <p>
+                            Use one key per integration, so you can revoke one
+                            without breaking the others. The page of the keys
+                            shows when each was last used. Keep keys out of
+                            dashboards that are shared publicly and out of
+                            source control.
+                        </p>
+                    </Section>
 
-                        <Section id="authentication" title="Authentication">
-                            <p>
-                                Send the key of your team as a bearer token in
-                                the <Inline>Authorization</Inline> header of
-                                every request. A key belongs to one team and
-                                sees only the data of that team.
-                            </p>
-                            <CodeBlock code="Authorization: Bearer rak_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
-                            <ul className="list-disc space-y-2 pl-5">
-                                <li>
-                                    A key is shown <strong>once</strong>, when
-                                    you create it. RackAtlas keeps only a hash,
-                                    so a lost key cannot be recovered. Create a
-                                    new one and revoke the old one.
-                                </li>
-                                <li>
-                                    A key can expire (30, 90 or 365 days) or
-                                    live until you revoke it. A revoked or
-                                    expired key answers <Inline>401</Inline>.
-                                </li>
-                                <li>
-                                    Use one key per integration, so you can
-                                    revoke one without breaking the others. The
-                                    page of the keys shows when each was last
-                                    used.
-                                </li>
-                                <li>
-                                    Keep keys out of dashboards that are shared
-                                    publicly and out of source control.
-                                </li>
-                            </ul>
-                        </Section>
-
-                        <Section id="scopes" title="Scopes">
-                            <p>
-                                A key gets only the scopes you tick when you
-                                create it. A request to an endpoint whose scope
-                                the key lacks answers <Inline>403</Inline>. All
-                                scopes are read-only.
-                            </p>
-                            <Table
+                    <Section
+                        id="scopes"
+                        title="Scopes"
+                        aside={
+                            <PublicTable
                                 head={['Scope', 'Allows']}
-                                rows={[
-                                    [
-                                        'servers:read',
-                                        'List and read servers with their latest sample',
-                                    ],
-                                    [
-                                        'metrics:read',
-                                        'Metrics and disk history of a server',
-                                    ],
-                                    [
-                                        'applications:read',
-                                        'Systemd services of the servers',
-                                    ],
-                                    [
-                                        'backups:read',
-                                        'Backups and the result of their last run',
-                                    ],
-                                    ['alerts:read', 'Open and resolved alerts'],
-                                ]
-                                    .filter(([scope]) => scopes.includes(scope))
-                                    .map(([scope, text]) => [
-                                        <Inline key={scope}>{scope}</Inline>,
-                                        text,
-                                    ])}
+                                rows={SCOPE_TEXTS.filter(([scope]) =>
+                                    scopes.includes(scope),
+                                )}
                             />
-                        </Section>
+                        }
+                    >
+                        <p>
+                            A key gets only the scopes you tick when you create
+                            it. A request to an endpoint whose scope the key
+                            lacks answers <Inline>403</Inline>. All scopes are
+                            read-only.
+                        </p>
+                    </Section>
 
-                        <Section id="conventions" title="Conventions">
-                            <ul className="list-disc space-y-2 pl-5">
-                                <li>
-                                    <strong>JSON only.</strong> Every response,
-                                    errors included, is{' '}
-                                    <Inline>application/json</Inline>. A client
-                                    that accepts nothing else than another
-                                    format gets <Inline>406</Inline>, and a
-                                    request body that is not JSON gets{' '}
-                                    <Inline>415</Inline>.
-                                </li>
-                                <li>
-                                    <strong>Read-only.</strong> Only{' '}
-                                    <Inline>GET</Inline> is supported. Other
-                                    methods answer <Inline>405</Inline>.
-                                </li>
-                                <li>
-                                    <strong>Envelope.</strong> Data is in the{' '}
-                                    <Inline>data</Inline> key. Time series add a{' '}
-                                    <Inline>meta</Inline> object with the range
-                                    and bucket size that was applied.
-                                </li>
-                                <li>
-                                    <strong>Times</strong> are ISO 8601 with an
-                                    offset, for example{' '}
-                                    <Inline>2026-11-05T13:41:02+00:00</Inline>.
-                                    Sizes are in bytes, rates in bytes per
-                                    second, percentages are 0 to 100.
-                                </li>
-                                <li>
-                                    <strong>Time series.</strong> Allowed
-                                    intervals are{' '}
-                                    {intervals.map((value, index) => (
-                                        <span key={value}>
-                                            {index > 0 && ', '}
-                                            <Inline>{value}</Inline>
-                                        </span>
-                                    ))}{' '}
-                                    seconds. A request may span at most{' '}
-                                    {maxRangeDays} days and {maxPoints} points.
-                                    The history is kept for 30 days.
-                                </li>
-                            </ul>
-                        </Section>
+                    <Section id="conventions" title="Conventions">
+                        <p>
+                            <Strong>JSON only.</Strong> Every response, errors
+                            included, is <Inline>application/json</Inline>. A
+                            client that accepts only another format gets{' '}
+                            <Inline>406</Inline>, and a request body that is not
+                            JSON gets <Inline>415</Inline>.
+                        </p>
+                        <p>
+                            <Strong>Read-only.</Strong> Only{' '}
+                            <Inline>GET</Inline> is supported. Other methods
+                            answer <Inline>405</Inline>.
+                        </p>
+                        <p>
+                            <Strong>Envelope.</Strong> Data is in the{' '}
+                            <Inline>data</Inline> key. Time series add a{' '}
+                            <Inline>meta</Inline> object with the range and
+                            bucket size that was applied.
+                        </p>
+                        <p>
+                            <Strong>Times</Strong> are ISO 8601 with an offset,
+                            for example{' '}
+                            <Inline>2026-11-05T13:41:02+00:00</Inline>. Sizes
+                            are in bytes, rates in bytes per second, percentages
+                            are 0 to 100.
+                        </p>
+                        <p>
+                            <Strong>Time series.</Strong> Allowed intervals are{' '}
+                            {intervals.map((value, index) => (
+                                <span key={value}>
+                                    {index > 0 && ', '}
+                                    <Inline>{value}</Inline>
+                                </span>
+                            ))}{' '}
+                            seconds. A request may span at most {maxRangeDays}{' '}
+                            days and {maxPoints} points. The history is kept for
+                            30 days.
+                        </p>
+                    </Section>
 
-                        <Section id="errors" title="Errors">
-                            <p>
-                                Errors carry a <Inline>message</Inline>.
-                                Validation errors (<Inline>422</Inline>) also
-                                list the invalid fields under{' '}
-                                <Inline>errors</Inline>.
-                            </p>
-                            <Table
-                                head={['Status', 'Meaning']}
-                                rows={[
-                                    [
-                                        '401',
-                                        'The key is missing, wrong, revoked or expired.',
-                                    ],
-                                    [
-                                        '403',
-                                        'The key lacks the scope of the endpoint.',
-                                    ],
-                                    [
-                                        '404',
-                                        'No such endpoint, or the server does not belong to your team.',
-                                    ],
-                                    ['405', 'Only GET is supported.'],
-                                    [
-                                        '406',
-                                        'The client does not accept application/json.',
-                                    ],
-                                    [
-                                        '415',
-                                        'The request body is not application/json.',
-                                    ],
-                                    ['422', 'A parameter is invalid.'],
-                                    [
-                                        '429',
-                                        'Too many requests, see Retry-After.',
-                                    ],
-                                ].map(([status, text]) => [
-                                    <Inline key={status}>{status}</Inline>,
-                                    text,
-                                ])}
-                            />
+                    <Section
+                        id="errors"
+                        title="Errors"
+                        aside={
                             <CodeBlock
                                 label="Response 422"
                                 code={`{
   "message": "The selected interval is invalid.",
-  "errors": { "interval": ["The selected interval is invalid."] }
+  "errors": {
+    "interval": ["The selected interval is invalid."]
+  }
 }`}
                             />
-                        </Section>
-
-                        <Section id="limits" title="Rate limits">
-                            <p>
-                                A key may send{' '}
-                                <strong>120 requests per minute</strong>. Wrong
-                                keys are limited per IP address: after 20 failed
-                                attempts in a minute the address is blocked for
-                                the rest of that minute. When a limit is hit you
-                                get <Inline>429</Inline> and a{' '}
-                                <Inline>Retry-After</Inline> header with the
-                                seconds to wait.
-                            </p>
-                            <p>
-                                Servers report once a minute, so polling more
-                                often than that returns the same data. A
-                                dashboard refresh of 30 to 60 seconds is plenty.
-                            </p>
-                        </Section>
-
-                        {list.map((endpoint) => (
-                            <EndpointSection
-                                key={endpoint.id}
-                                endpoint={endpoint}
+                        }
+                        below={
+                            <PublicTable
+                                head={['Status', 'Meaning']}
+                                rows={ERROR_TEXTS}
                             />
-                        ))}
-
-                        <Section id="grafana" title="Grafana">
-                            <p>
-                                Use the{' '}
-                                <a
-                                    href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/"
-                                    target="_blank"
-                                    rel="noreferrer noopener"
-                                    className="text-[var(--l-accent)] underline underline-offset-4"
-                                >
-                                    Infinity data source
-                                </a>
-                                , which reads JSON from any HTTP API. You need
-                                no Prometheus or database in between.
-                            </p>
-                            <ol className="list-decimal space-y-3 pl-5">
-                                <li>
-                                    Create a key with the scopes{' '}
-                                    <Inline>servers:read</Inline> and{' '}
-                                    <Inline>metrics:read</Inline> (add the
-                                    others for the panels you want).
-                                </li>
-                                <li>
-                                    In Grafana, install the Infinity plugin and
-                                    add a data source. Under{' '}
-                                    <strong>Authentication</strong> choose{' '}
-                                    <strong>Bearer token</strong> and paste the
-                                    key.
-                                </li>
-                                <li>
-                                    Under <strong>Allowed hosts</strong> add{' '}
-                                    <Inline>{new URL(baseUrl).origin}</Inline>.
-                                </li>
-                                <li>
-                                    Press <strong>Save &amp; test</strong>. You
-                                    can set the health check URL to{' '}
-                                    <Inline>{baseUrl}/me</Inline>.
-                                </li>
-                            </ol>
-                            <p>A panel with the CPU of one server:</p>
-                            <div className="space-y-2 rounded-xl border border-[var(--l-border)] bg-[var(--l-card)] p-4 text-sm">
-                                <p>
-                                    <strong>Type</strong> JSON,{' '}
-                                    <strong>Parser</strong> Backend,{' '}
-                                    <strong>Format</strong> Time series
-                                </p>
-                                <p>
-                                    <strong>URL</strong>{' '}
-                                    <Inline>
-                                        {baseUrl}/servers/12/metrics?from=${'{'}
-                                        __from:date:iso{'}'}&amp;to=${'{'}
-                                        __to:date:iso{'}'}
-                                    </Inline>
-                                </p>
-                                <p>
-                                    <strong>Rows / root</strong>{' '}
-                                    <Inline>data</Inline>
-                                </p>
-                                <p>
-                                    <strong>Columns</strong>{' '}
-                                    <Inline>time</Inline> (Timestamp),{' '}
-                                    <Inline>cpu_percent_avg</Inline> (Number),{' '}
-                                    <Inline>memory_percent_avg</Inline> (Number)
-                                </p>
-                            </div>
-                            <p>
-                                The <Inline>from</Inline> and{' '}
-                                <Inline>to</Inline> variables follow the time
-                                picker of the dashboard. Leave{' '}
-                                <Inline>interval</Inline> out and RackAtlas
-                                picks a bucket that suits the range. For tables
-                                of servers, services, backups or alerts use the
-                                endpoints above with the format{' '}
-                                <strong>Table</strong>. To draw one line per
-                                disk, use the disk history and add the{' '}
-                                <Inline>mount</Inline> column to{' '}
-                                <strong>Group by</strong>.
-                            </p>
-                        </Section>
-
-                        <p className="pt-6 text-sm text-[var(--l-muted)]">
-                            Questions or something missing?{' '}
-                            <Link
-                                href={homeLocalized(locale)}
-                                className="underline underline-offset-4 hover:text-[var(--l-ink)]"
-                            >
-                                Back to RackAtlas
-                            </Link>
+                        }
+                    >
+                        <p>
+                            Errors carry a <Inline>message</Inline>. Validation
+                            errors (<Inline>422</Inline>) also list the invalid
+                            fields under <Inline>errors</Inline>.
                         </p>
-                    </main>
-                </div>
+                    </Section>
+
+                    <Section id="limits" title="Rate limits">
+                        <p>
+                            A key may send{' '}
+                            <Strong>120 requests per minute</Strong>. Wrong keys
+                            are limited per IP address: after 20 failed attempts
+                            in a minute the address is blocked for the rest of
+                            that minute. When a limit is hit you get{' '}
+                            <Inline>429</Inline> and a{' '}
+                            <Inline>Retry-After</Inline> header with the seconds
+                            to wait.
+                        </p>
+                        <p>
+                            Servers report once a minute, so polling more often
+                            than that returns the same data. A dashboard refresh
+                            of 30 to 60 seconds is plenty.
+                        </p>
+                    </Section>
+
+                    {list.map((endpoint, index) => (
+                        <EndpointSection
+                            key={endpoint.id}
+                            endpoint={endpoint}
+                            open={index === 0}
+                        />
+                    ))}
+
+                    <Section
+                        id="grafana"
+                        title="Grafana"
+                        aside={
+                            <>
+                                <CodeBlock
+                                    label="CPU panel of one server"
+                                    code={GRAFANA_PANEL}
+                                />
+                                <CodeBlock
+                                    label="URL"
+                                    code={`${baseUrl}/servers/12/metrics?from=\${__from:date:iso}&to=\${__to:date:iso}`}
+                                />
+                            </>
+                        }
+                    >
+                        <p>
+                            Use the{' '}
+                            <a
+                                href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/"
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className={textLink}
+                            >
+                                Infinity data source
+                            </a>
+                            , which reads JSON from any HTTP API. You need no
+                            Prometheus or database in between.
+                        </p>
+                        <ol className="flex list-decimal flex-col gap-3 pl-5">
+                            <li>
+                                Create a key with the scopes{' '}
+                                <Inline>servers:read</Inline> and{' '}
+                                <Inline>metrics:read</Inline> (add the others
+                                for the panels you want).
+                            </li>
+                            <li>
+                                In Grafana, install the Infinity plugin and add
+                                a data source. Under{' '}
+                                <Strong>Authentication</Strong> choose{' '}
+                                <Strong>Bearer token</Strong> and paste the key.
+                            </li>
+                            <li>
+                                Under <Strong>Allowed hosts</Strong> add{' '}
+                                <Inline>{new URL(baseUrl).origin}</Inline>.
+                            </li>
+                            <li>
+                                Press <Strong>Save &amp; test</Strong>. You can
+                                set the health check URL to{' '}
+                                <Inline>{baseUrl}/me</Inline>.
+                            </li>
+                        </ol>
+                        <p>
+                            The <Inline>from</Inline> and <Inline>to</Inline>{' '}
+                            variables follow the time picker of the dashboard.
+                            Leave <Inline>interval</Inline> out and RackAtlas
+                            picks a bucket that suits the range. For tables of
+                            servers, services, backups or alerts use the
+                            endpoints above with the format{' '}
+                            <Strong>Table</Strong>. To draw one line per disk,
+                            use the disk history and add the{' '}
+                            <Inline>mount</Inline> column to{' '}
+                            <Strong>Group by</Strong>.
+                        </p>
+                    </Section>
+                </main>
             </div>
         </>
     );

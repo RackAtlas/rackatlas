@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ApiToken;
 use App\Services\Api\MetricSeries;
 use App\Support\Seo;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,6 +19,7 @@ class ApiDocsController extends Controller
         $title = 'API documentation';
 
         return Inertia::render('api-docs', [
+            'canRegister' => Route::has('register'),
             'baseUrl' => url('/api/v1'),
             'scopes' => ApiToken::SCOPES,
             'intervals' => MetricSeries::INTERVALS,

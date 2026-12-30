@@ -2,11 +2,13 @@ import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { KeyRound } from 'lucide-react';
+import { authButton } from '@/components/auth-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 
 type Props = {
     routes?: {
@@ -49,7 +51,7 @@ export default function PasskeyVerify({
             <Button
                 type="button"
                 variant="outline"
-                className={below ? 'h-11 w-full rounded-xl' : 'w-full'}
+                className={below ? cn(authButton, 'shadow-none') : 'w-full'}
                 onClick={verify}
                 disabled={isLoading}
             >
@@ -76,10 +78,12 @@ export default function PasskeyVerify({
     );
 
     return below ? (
-        <>
-            {divider}
+        <div className="grid gap-5">
+            <div className="flex items-center gap-4 text-[15px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+                {t('or')}
+            </div>
             {button}
-        </>
+        </div>
     ) : (
         <>
             {button}

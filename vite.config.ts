@@ -58,6 +58,17 @@ export default defineConfig({
                     weights: [400, 500],
                     subsets: ['latin', 'latin-ext'],
                 }),
+                // Only the public and sign-in pages use these, so the app must not preload them.
+                bunny('Red Hat Display', {
+                    weights: [600],
+                    subsets: ['latin', 'latin-ext'],
+                    preload: false,
+                }),
+                bunny('Red Hat Text', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'latin-ext'],
+                    preload: false,
+                }),
             ],
         }),
         inertia(),

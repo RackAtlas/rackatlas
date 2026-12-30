@@ -1,7 +1,8 @@
 import { Head, usePage } from '@inertiajs/react';
 import { ArrowLeftRight, Check, Server, X } from 'lucide-react';
 import { useState } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { authButton } from '@/components/auth-field';
+import { Mark } from '@/components/public-site';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/hooks/use-translation';
@@ -55,7 +56,7 @@ export default function OAuthAuthorize({
         <>
             <Head title={t('Allow access')} />
 
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex items-center gap-4">
                 <span className="flex size-14 items-center justify-center rounded-2xl border bg-card text-xl font-semibold shadow-xs">
                     {initial}
                 </span>
@@ -64,19 +65,10 @@ export default function OAuthAuthorize({
                     <ArrowLeftRight className="size-4" />
                     <span className="h-px w-4 bg-border" />
                 </span>
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-primary shadow-xs">
-                    <AppLogoIcon
-                        className="size-7 fill-primary-foreground"
-                        style={
-                            {
-                                '--logo-dot': 'var(--primary)',
-                            } as React.CSSProperties
-                        }
-                    />
-                </span>
+                <Mark className="size-14" />
             </div>
 
-            <div className="space-y-1 text-center">
+            <div className="space-y-1">
                 <p className="text-lg leading-snug">
                     <span className="font-semibold">{client.name}</span>{' '}
                     {t('wants to access your :app account.', {
@@ -89,7 +81,7 @@ export default function OAuthAuthorize({
                 </p>
             </div>
 
-            <div className="space-y-4 rounded-xl border bg-card shadow-xs p-5 text-sm">
+            <div className="space-y-4 rounded-[20px] border bg-card p-6 text-[15px]">
                 <div className="space-y-2.5">
                     <p className="font-medium">{t('It will be able to')}</p>
                     <ul className="space-y-2">
@@ -173,7 +165,7 @@ export default function OAuthAuthorize({
                         type="submit"
                         form="oauth-deny"
                         variant="outline"
-                        size="lg"
+                        className={authButton}
                         disabled={answer !== null}
                         data-test="oauth-deny"
                     >
@@ -183,7 +175,7 @@ export default function OAuthAuthorize({
                     <Button
                         type="submit"
                         form="oauth-approve"
-                        size="lg"
+                        className={authButton}
                         disabled={answer !== null}
                         data-test="oauth-approve"
                     >
@@ -192,7 +184,7 @@ export default function OAuthAuthorize({
                     </Button>
                 </div>
                 {client.redirect && (
-                    <p className="text-center text-xs text-muted-foreground">
+                    <p className="text-sm text-pretty text-muted-foreground">
                         {t('After you answer you return to :target.', {
                             target: client.redirect,
                         })}{' '}

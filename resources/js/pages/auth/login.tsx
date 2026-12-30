@@ -1,18 +1,20 @@
-import { Form, Head } from "@inertiajs/react";
-import { Lock, Mail } from "lucide-react";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { store } from "@/routes/login";
-import { request } from "@/routes/password";
-import PasskeyVerify from "@/components/passkey-verify";
-import { TurnstileField, useTurnstile } from "@/hooks/use-turnstile";
-import { useTranslation } from "@/hooks/use-translation";
+import { Form, Head } from '@inertiajs/react';
+import TextLink from '@/components/text-link';
+import {
+    AuthField,
+    AuthStatus,
+    authButton,
+    authNote,
+} from '@/components/auth-field';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { store } from '@/routes/login';
+import { request } from '@/routes/password';
+import PasskeyVerify from '@/components/passkey-verify';
+import { TurnstileField, useTurnstile } from '@/hooks/use-turnstile';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Props = {
     status?: string;
@@ -26,79 +28,67 @@ export default function Login({
     canRegister,
 }: Props) {
     const { t } = useTranslation();
-    const turnstile = useTurnstile("login");
+    const turnstile = useTurnstile('login');
     return (
         <>
-            <Head title={t("Log in")} />
+            <Head title={t('Log in')} />
+
+            {status && <AuthStatus>{status}</AuthStatus>}
 
             <Form
                 {...store.form()}
-                resetOnSuccess={["password"]}
+                resetOnSuccess={['password']}
                 onFinish={turnstile.reset}
                 className="flex flex-col gap-5"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-5">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    {t("Email address")}
-                                </Label>
-                                <div className="relative">
-                                    <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        name="email"
-                                        required
-                                        tabIndex={1}
-                                        autoComplete="username"
-                                        placeholder="email@example.com"
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError message={errors.email} />
-                            </div>
+                        <div className="grid gap-4">
+                            <AuthField
+                                label={t('Email address')}
+                                error={errors.email}
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                tabIndex={1}
+                                autoComplete="username"
+                            />
 
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">
-                                        {t("Password")}
+                            <AuthField
+                                label={t('Password')}
+                                error={errors.password}
+                                id="password"
+                                name="password"
+                                required
+                                tabIndex={2}
+                                autoComplete="current-password"
+                                type="password"
+                            />
+
+                            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+                                <div className="flex items-center gap-3">
+                                    <Checkbox
+                                        id="remember"
+                                        name="remember"
+                                        tabIndex={3}
+                                    />
+                                    <Label
+                                        htmlFor="remember"
+                                        className="text-[15px] font-normal"
+                                    >
+                                        {t('Remember me')}
                                     </Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            {t("Forgot your password?")}
-                                        </TextLink>
-                                    )}
                                 </div>
-                                <div className="relative">
-                                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <PasswordInput
-                                        id="password"
-                                        name="password"
-                                        required
-                                        tabIndex={2}
-                                        autoComplete="current-password"
-                                        placeholder={t("Password")}
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">
-                                    {t("Remember me")}
-                                </Label>
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="text-[15px]"
+                                        tabIndex={5}
+                                    >
+                                        {t('Forgot your password?')}
+                                    </TextLink>
+                                )}
                             </div>
 
                             <TurnstileField
@@ -108,33 +98,27 @@ export default function Login({
 
                             <Button
                                 type="submit"
-                                className="mt-2 h-11 w-full rounded-xl text-[15px] font-medium"
+                                className={authButton}
                                 tabIndex={4}
                                 disabled={processing || !turnstile.ready}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                {t("Log in")}
+                                {t('Log in')}
                             </Button>
                         </div>
                     </>
                 )}
             </Form>
 
-            <PasskeyVerify below separator={t("Or")} />
+            <PasskeyVerify below />
 
             {canRegister && (
-                <div className="mt-6 text-center text-sm text-muted-foreground">
-                    {t("Don't have an account?")}{" "}
+                <div className={authNote}>
+                    {t("Don't have an account?")}{' '}
                     <TextLink href="/register" tabIndex={5}>
-                        {t("Sign up")}
+                        {t('Sign up')}
                     </TextLink>
-                </div>
-            )}
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
                 </div>
             )}
         </>
@@ -142,6 +126,5 @@ export default function Login({
 }
 
 Login.layout = {
-    title: "Log in to your account",
-    description: "Enter your email and password below to log in",
+    title: 'Log in to your account',
 };

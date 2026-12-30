@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { Cookie } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import LanguageController from '@/actions/App/Http/Controllers/Settings/LanguageController';
+import { publicButton } from '@/components/public-site';
 import {
     COOKIE_SETTINGS_EVENT,
     useCookieConsent,
@@ -9,9 +10,6 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { localized as privacyLocalized } from '@/routes/privacy';
-
-const button =
-    'inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[14.5px] font-medium whitespace-nowrap transition-colors';
 
 function Toggle({
     checked,
@@ -33,14 +31,14 @@ function Toggle({
             disabled={disabled}
             onClick={() => onChange?.(!checked)}
             className={cn(
-                'relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                checked ? 'bg-[var(--l-accent)]' : 'bg-[var(--l-border)]',
+                'relative my-1.5 h-[30px] w-[52px] shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--l-ok)] disabled:cursor-not-allowed',
+                checked ? 'bg-[var(--l-accent)]' : 'bg-[#6f7873]',
             )}
         >
             <span
                 className={cn(
-                    'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform',
-                    checked && 'translate-x-4',
+                    'absolute top-1 left-1 size-[22px] rounded-full bg-white transition-transform',
+                    checked && 'translate-x-[22px]',
                 )}
             />
         </button>
@@ -88,7 +86,7 @@ export default function CookieConsent() {
                 }}
                 aria-label={t('Cookie settings')}
                 title={t('Cookie settings')}
-                className="landing fixed right-4 bottom-4 z-40 flex size-11 items-center justify-center rounded-full border border-[var(--l-border)] bg-[var(--l-card)] text-[var(--l-ink)] shadow-[0_10px_30px_-12px_rgba(15,25,20,0.45)] transition-transform hover:-translate-y-px"
+                className="landing fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--l-strong)] bg-[var(--l-card)] text-[var(--l-ink)] transition-colors hover:border-[var(--l-ink)]"
             >
                 <Cookie className="size-5" aria-hidden="true" />
             </button>
@@ -117,37 +115,32 @@ export default function CookieConsent() {
             role="dialog"
             aria-labelledby="privacy-choices-title"
             aria-describedby="privacy-choices-text"
-            className="landing fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[640px] rounded-2xl border border-[var(--l-border)] bg-[var(--l-card)] p-5 text-[var(--l-ink)] shadow-[0_24px_60px_-20px_rgba(15,25,20,0.45)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:left-5 sm:mx-0 sm:ml-auto sm:p-6"
+            className="landing fixed inset-x-4 bottom-4 z-50 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-2xl border border-[var(--l-strong)] bg-[var(--l-card)] p-5 text-[var(--l-ink)] sm:right-[clamp(16px,3vw,40px)] sm:bottom-[clamp(16px,3vw,40px)] sm:left-auto sm:w-[520px] sm:p-[26px]"
         >
-            <h2
-                id="privacy-choices-title"
-                className="mb-1.5 text-[17px] font-semibold tracking-tight"
-            >
+            <h2 id="privacy-choices-title" className="text-[26px]">
                 {t('Cookies')}
             </h2>
             <p
                 id="privacy-choices-text"
-                className="text-[14.5px] leading-normal text-[var(--l-body)]"
+                className="text-base leading-[1.6] text-[var(--l-body)]"
             >
                 {t(
                     'We use the cookies the site needs to work. With your consent we also remember your preferences, such as language. We use no advertising or tracking cookies.',
                 )}{' '}
                 <Link
                     href={privacyLocalized(locale)}
-                    className="underline underline-offset-4 hover:text-[var(--l-ink)]"
+                    className="text-[var(--l-ink)] underline underline-offset-4"
                 >
                     {t('Privacy and cookies')}
                 </Link>
             </p>
 
             {customizing && (
-                <ul className="mt-4 divide-y divide-[var(--l-border)] rounded-xl border border-[var(--l-border)]">
-                    <li className="flex items-start gap-4 p-3.5">
+                <ul className="divide-y divide-[var(--l-strong)] border-t border-[var(--l-strong)]">
+                    <li className="flex items-center gap-5 py-3.5">
                         <div className="min-w-0 flex-1">
-                            <p className="text-[14.5px] font-medium">
-                                {t('Necessary')}
-                            </p>
-                            <p className="text-[13.5px] leading-snug text-[var(--l-body)]">
+                            <p className="font-semibold">{t('Necessary')}</p>
+                            <p className="text-[15px] leading-normal text-[var(--l-body)]">
                                 {t(
                                     'Session, form protection and sign-in security. The site cannot work without them.',
                                 )}
@@ -155,12 +148,10 @@ export default function CookieConsent() {
                         </div>
                         <Toggle checked disabled label={t('Necessary')} />
                     </li>
-                    <li className="flex items-start gap-4 p-3.5">
+                    <li className="flex items-center gap-5 py-3.5">
                         <div className="min-w-0 flex-1">
-                            <p className="text-[14.5px] font-medium">
-                                {t('Preferences')}
-                            </p>
-                            <p className="text-[13.5px] leading-snug text-[var(--l-body)]">
+                            <p className="font-semibold">{t('Preferences')}</p>
+                            <p className="text-[15px] leading-normal text-[var(--l-body)]">
                                 {t(
                                     'Remembers your chosen language between visits.',
                                 )}
@@ -175,15 +166,15 @@ export default function CookieConsent() {
                 </ul>
             )}
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
                 {customizing ? (
                     <>
                         <button
                             type="button"
                             onClick={() => decide(preferences)}
                             className={cn(
-                                button,
-                                'bg-[var(--l-ink)] text-[var(--l-bg)] hover:opacity-90',
+                                publicButton({ variant: 'solid' }),
+                                'flex-auto',
                             )}
                         >
                             {t('Save choice')}
@@ -196,8 +187,8 @@ export default function CookieConsent() {
                                     setCustomizing(false);
                                 }}
                                 className={cn(
-                                    button,
-                                    'border border-[var(--l-border)] hover:border-[var(--l-muted)]',
+                                    publicButton({ variant: 'outline' }),
+                                    'flex-auto',
                                 )}
                             >
                                 {t('Cancel')}
@@ -210,8 +201,8 @@ export default function CookieConsent() {
                             type="button"
                             onClick={() => decide(false)}
                             className={cn(
-                                button,
-                                'bg-[var(--l-ink)] text-[var(--l-bg)] hover:opacity-90',
+                                publicButton({ variant: 'solid' }),
+                                'flex-auto',
                             )}
                         >
                             {t('Necessary only')}
@@ -220,8 +211,8 @@ export default function CookieConsent() {
                             type="button"
                             onClick={() => decide(true)}
                             className={cn(
-                                button,
-                                'bg-[var(--l-ink)] text-[var(--l-bg)] hover:opacity-90',
+                                publicButton({ variant: 'solid' }),
+                                'flex-auto',
                             )}
                         >
                             {t('Accept all')}
@@ -233,8 +224,8 @@ export default function CookieConsent() {
                                 setCustomizing(true);
                             }}
                             className={cn(
-                                button,
-                                'border border-[var(--l-border)] hover:border-[var(--l-muted)]',
+                                publicButton({ variant: 'outline' }),
+                                'flex-auto',
                             )}
                         >
                             {t('Customize')}

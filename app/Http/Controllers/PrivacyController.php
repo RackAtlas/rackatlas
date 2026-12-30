@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\Seo;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,6 +17,7 @@ class PrivacyController extends Controller
         $title = __('Privacy and cookies');
 
         return Inertia::render('privacy', [
+            'canRegister' => Route::has('register'),
             'operator' => array_filter(config('legal.operator')),
             'updatedAt' => config('legal.updated_at'),
             'seo' => Seo::page(

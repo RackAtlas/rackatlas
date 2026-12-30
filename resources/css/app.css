@@ -248,7 +248,6 @@ html[data-theme='forest'] {
     --sidebar-border: oklch(0.3 0.022 165);
 }
 
-
 @layer base {
     * {
         @apply border-border;
@@ -316,44 +315,92 @@ html[data-theme='forest'] {
     }
 }
 
-/* The public pages keep the UI face for headings; the equipment-label face is for the app. */
-.landing h1,
-.landing h2,
-.landing h3 {
-    font-family: var(--font-sans);
-}
-
-/* Colours of the public home page. They follow the light/dark choice of the app. */
+/* Colours of the public pages and the sign-in pages. They follow the light/dark choice of the app. */
 .landing {
     --l-bg: #fbfbfa;
     --l-card: #ffffff;
-    --l-soft: #f4f5f3;
     --l-ink: #0e1110;
     --l-body: #4b5451;
-    --l-muted: #6f7873;
     --l-border: #e4e6e3;
+    --l-strong: #c3c8c4;
     --l-accent: #0b7a55;
-    --l-dot: #2fbf7f;
-    --l-warn-bg: #fffaf0;
-    --l-warn-border: #f0d9a8;
-    --l-bad-bg: #fff7f6;
-    --l-bad-border: #f1c9c4;
+    --l-on-accent: #ffffff;
+    --l-ok: #2fbf7f;
+    --l-warn: #e8a020;
+    --l-bad: #e5534b;
+    --l-panel: #0b7a55;
+
+    font-family:
+        'Red Hat Text', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+
+    /* The shared form components (inputs, buttons, checkboxes) take the same colours. */
+    --primary: var(--l-accent);
+    --ring: var(--l-ok);
+    --color-background: var(--l-bg);
+    --color-foreground: var(--l-ink);
+    --color-card: var(--l-card);
+    --color-card-foreground: var(--l-ink);
+    --color-primary: var(--l-accent);
+    --color-primary-foreground: var(--l-on-accent);
+    --color-secondary: var(--l-border);
+    --color-secondary-foreground: var(--l-ink);
+    --color-muted: var(--l-border);
+    --color-muted-foreground: var(--l-body);
+    --color-accent: var(--l-border);
+    --color-accent-foreground: var(--l-ink);
+    --color-border: var(--l-strong);
+    --color-input: var(--l-strong);
+    --color-ring: var(--l-ok);
+    --radius-lg: 10px;
+    --radius-md: 10px;
 }
 
 .dark .landing {
     --l-bg: #0a0d0c;
     --l-card: #111513;
-    --l-soft: #171c1a;
     --l-ink: #f1f4f2;
     --l-body: #a7b1ac;
-    --l-muted: #8a948f;
     --l-border: #232a27;
+    --l-strong: #3d4743;
     --l-accent: #34d399;
-    --l-dot: #34d399;
-    --l-warn-bg: #211b0e;
-    --l-warn-border: #4a3a14;
-    --l-bad-bg: #231210;
-    --l-bad-border: #4d2420;
+    --l-on-accent: #0a0d0c;
+    --l-panel: #0b5a40;
+}
+
+/* One section of the home page swaps the two looks: dark on the light page, light on the dark one. */
+.landing-invert {
+    --l-bg: #0e1110;
+    --l-ink: #f1f4f2;
+    --l-body: #a7b1ac;
+    --l-strong: #3d4743;
+    --l-accent: #34d399;
+}
+
+.dark .landing-invert {
+    --l-bg: #f4f5f3;
+    --l-ink: #0e1110;
+    --l-body: #4b5451;
+    --l-strong: #c3c8c4;
+    --l-accent: #0b7a55;
+}
+
+@layer base {
+    .landing :is(h1, h2),
+    .landing .font-brand {
+        font-family:
+            'Red Hat Display', 'Red Hat Text', ui-sans-serif, system-ui,
+            sans-serif;
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+
+    .landing h3 {
+        font-family: inherit;
+        font-weight: 600;
+    }
 }
 
 /* Anchor links on public pages scroll smoothly, unless the visitor asked for less motion. */
@@ -363,44 +410,39 @@ html[data-theme='forest'] {
     }
 }
 
-/*
- * The one moment of motion on the home page: the meters of the sample dashboard fill in, then the
- * alert arrives. It plays once, when the sample scrolls into view (data-play is set by the page).
- * Visitors who asked for less motion see the end state.
- */
+/* The data flow drawing of the public pages: the dashes travel from the servers to the visitor. */
 @media (prefers-reduced-motion: no-preference) {
-    .landing .meter-fill {
-        transform-origin: left center;
+    .landing .data-flow {
+        animation: data-flow 1.6s linear infinite;
     }
 
-    .landing [data-play='idle'] .meter-fill {
-        transform: scaleX(0);
-    }
-
-    .landing [data-play='idle'] .alert-in {
-        opacity: 0;
-    }
-
-    .landing [data-play='play'] .meter-fill {
-        animation: meter-fill 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-    }
-
-    .landing [data-play='play'] .alert-in {
-        animation: alert-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.9s backwards;
-    }
-
-    @keyframes meter-fill {
+    @keyframes data-flow {
         from {
-            transform: scaleX(0);
+            stroke-dashoffset: 48;
+        }
+        to {
+            stroke-dashoffset: 0;
         }
     }
+}
 
-    @keyframes alert-in {
-        from {
-            opacity: 0;
-            transform: translateY(12px);
+/* The charts beside the sign-in form pass by like live data. */
+@media (prefers-reduced-motion: no-preference) {
+    .landing .live-chart {
+        animation: live-chart 40s linear infinite;
+    }
+
+    @keyframes live-chart {
+        to {
+            transform: translateX(-50%);
         }
     }
+}
+
+/* Saved passwords: keep the look of the field instead of the browser's own colour. */
+.landing input:autofill {
+    -webkit-text-fill-color: var(--l-ink);
+    box-shadow: inset 0 0 0 100px var(--l-card);
 }
 
 /* Mobile shell: behave like a native app, not like a web page. */

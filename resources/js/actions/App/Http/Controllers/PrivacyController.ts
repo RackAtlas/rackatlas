@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 const PrivacyControllera2c058616aeb0c9393ca03a98bc05c02 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.definition = {
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.url = (options?: RouteQueryOpt
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.get = (options?: RouteQueryOpt
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.head = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 const PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form = (options?: RouteQu
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form.get = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form.head = (options?: RouteQue
 PrivacyControllera2c058616aeb0c9393ca03a98bc05c02.form = PrivacyControllera2c058616aeb0c9393ca03a98bc05c02Form
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 const PrivacyControllercaf646eba47d7fcec2a49f7a942be10a = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.definition = {
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.url = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.url = (args: { locale: string 
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.get = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.get = (args: { locale: string 
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.head = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ PrivacyControllercaf646eba47d7fcec2a49f7a942be10a.head = (args: { locale: string
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 const PrivacyControllercaf646eba47d7fcec2a49f7a942be10aForm = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const PrivacyControllercaf646eba47d7fcec2a49f7a942be10aForm = (args: { locale: s
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 PrivacyControllercaf646eba47d7fcec2a49f7a942be10aForm.get = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ PrivacyControllercaf646eba47d7fcec2a49f7a942be10aForm.get = (args: { locale: str
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/{locale}/privacy'
 */
 PrivacyControllercaf646eba47d7fcec2a49f7a942be10aForm.head = (args: { locale: string | number } | [locale: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

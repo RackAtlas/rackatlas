@@ -1,9 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import { AuthField, authButton } from '@/components/auth-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
 import { TurnstileField, useTurnstile } from '@/hooks/use-turnstile';
@@ -29,54 +26,37 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 onFinish={turnstile.reset}
             >
                 {({ processing, errors }) => (
-                    <div className="grid gap-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">{t('Email')}</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                name="email"
-                                autoComplete="email"
-                                value={email}
-                                className="mt-1 block w-full"
-                                readOnly
-                            />
-                            <InputError
-                                message={errors.email}
-                                className="mt-2"
-                            />
-                        </div>
+                    <div className="grid gap-4">
+                        <AuthField
+                            label={t('Email')}
+                            error={errors.email}
+                            id="email"
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            value={email}
+                            readOnly
+                        />
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">{t('Password')}</Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder={t('Password')}
-                                passwordrules={passwordRules}
-                            />
-                            <InputError message={errors.password} />
-                        </div>
+                        <AuthField
+                            label={t('Password')}
+                            error={errors.password}
+                            id="password"
+                            name="password"
+                            autoComplete="new-password"
+                            passwordrules={passwordRules}
+                            type="password"
+                        />
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
-                                {t('Confirm password')}
-                            </Label>
-                            <PasswordInput
-                                id="password_confirmation"
-                                name="password_confirmation"
-                                autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder={t('Confirm password')}
-                                passwordrules={passwordRules}
-                            />
-                            <InputError
-                                message={errors.password_confirmation}
-                                className="mt-2"
-                            />
-                        </div>
+                        <AuthField
+                            label={t('Confirm password')}
+                            error={errors.password_confirmation}
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            autoComplete="new-password"
+                            passwordrules={passwordRules}
+                            type="password"
+                        />
 
                         <TurnstileField
                             turnstile={turnstile}
@@ -85,7 +65,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className={authButton}
                             disabled={processing || !turnstile.ready}
                             data-test="reset-password-button"
                         >

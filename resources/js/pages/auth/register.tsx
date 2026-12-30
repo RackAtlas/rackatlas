@@ -1,11 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
-import { Lock, Mail, User } from 'lucide-react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
+import { AuthField, authButton, authNote } from '@/components/auth-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login, privacy } from '@/routes';
 import { TurnstileField, useTurnstile } from '@/hooks/use-turnstile';
@@ -31,89 +27,52 @@ export default function Register({ passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-5">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">{t('Name')}</Label>
-                                <div className="relative">
-                                    <User className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <Input
-                                        id="name"
-                                        type="text"
-                                        required
-                                        tabIndex={1}
-                                        autoComplete="name"
-                                        name="name"
-                                        placeholder={t('Full name')}
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
-                            </div>
+                        <div className="grid gap-4">
+                            <AuthField
+                                label={t('Name')}
+                                error={errors.name}
+                                id="name"
+                                type="text"
+                                required
+                                tabIndex={1}
+                                autoComplete="name"
+                                name="name"
+                            />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    {t('Email address')}
-                                </Label>
-                                <div className="relative">
-                                    <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        required
-                                        tabIndex={2}
-                                        autoComplete="email"
-                                        name="email"
-                                        placeholder="email@example.com"
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError message={errors.email} />
-                            </div>
+                            <AuthField
+                                label={t('Email address')}
+                                error={errors.email}
+                                id="email"
+                                type="email"
+                                required
+                                tabIndex={2}
+                                autoComplete="email"
+                                name="email"
+                            />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {t('Password')}
-                                </Label>
-                                <div className="relative">
-                                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <PasswordInput
-                                        id="password"
-                                        required
-                                        tabIndex={3}
-                                        autoComplete="new-password"
-                                        name="password"
-                                        placeholder={t('Password')}
-                                        passwordrules={passwordRules}
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError message={errors.password} />
-                            </div>
+                            <AuthField
+                                label={t('Password')}
+                                error={errors.password}
+                                id="password"
+                                required
+                                tabIndex={3}
+                                autoComplete="new-password"
+                                name="password"
+                                passwordrules={passwordRules}
+                                type="password"
+                            />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    {t('Confirm password')}
-                                </Label>
-                                <div className="relative">
-                                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <PasswordInput
-                                        id="password_confirmation"
-                                        required
-                                        tabIndex={4}
-                                        autoComplete="new-password"
-                                        name="password_confirmation"
-                                        placeholder={t('Confirm password')}
-                                        passwordrules={passwordRules}
-                                        className="h-11 rounded-xl pl-10"
-                                    />
-                                </div>
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                            <AuthField
+                                label={t('Confirm password')}
+                                error={errors.password_confirmation}
+                                id="password_confirmation"
+                                required
+                                tabIndex={4}
+                                autoComplete="new-password"
+                                name="password_confirmation"
+                                passwordrules={passwordRules}
+                                type="password"
+                            />
 
                             <TurnstileField
                                 turnstile={turnstile}
@@ -122,7 +81,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 h-11 w-full rounded-xl text-[15px] font-medium"
+                                className={authButton}
                                 tabIndex={5}
                                 disabled={!turnstile.ready}
                                 data-test="register-user-button"
@@ -132,7 +91,7 @@ export default function Register({ passwordRules }: Props) {
                             </Button>
                         </div>
 
-                        <p className="text-center text-xs text-muted-foreground">
+                        <p className="text-center text-sm text-pretty text-muted-foreground">
                             {t('By registering you acknowledge our')}{' '}
                             <TextLink href={privacy()} tabIndex={7}>
                                 {t('privacy policy')}
@@ -140,7 +99,7 @@ export default function Register({ passwordRules }: Props) {
                             .
                         </p>
 
-                        <div className="text-center text-sm text-muted-foreground">
+                        <div className={authNote}>
                             {t('Already have an account?')}{' '}
                             <TextLink href={login()} tabIndex={6}>
                                 {t('Log in')}
@@ -155,5 +114,4 @@ export default function Register({ passwordRules }: Props) {
 
 Register.layout = {
     title: 'Create an account',
-    description: 'Enter your details below to create your account',
 };

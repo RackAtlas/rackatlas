@@ -351,7 +351,7 @@ home.form = homeForm
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 export const privacy = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -366,7 +366,7 @@ privacy.definition = {
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 privacy.url = (options?: RouteQueryOptions) => {
@@ -375,7 +375,7 @@ privacy.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 privacy.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -385,7 +385,7 @@ privacy.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 privacy.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -395,7 +395,7 @@ privacy.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 const privacyForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -405,7 +405,7 @@ const privacyForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 privacyForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -415,7 +415,7 @@ privacyForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\PrivacyController::__invoke
-* @see app/Http/Controllers/PrivacyController.php:14
+* @see app/Http/Controllers/PrivacyController.php:15
 * @route '/privacy'
 */
 privacyForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -513,7 +513,7 @@ demo.form = demoForm
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 export const apiDocs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -528,7 +528,7 @@ apiDocs.definition = {
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 apiDocs.url = (options?: RouteQueryOptions) => {
@@ -537,7 +537,7 @@ apiDocs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 apiDocs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -547,7 +547,7 @@ apiDocs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 apiDocs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -557,7 +557,7 @@ apiDocs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 const apiDocsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -567,7 +567,7 @@ const apiDocsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 apiDocsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -577,7 +577,7 @@ apiDocsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 apiDocsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

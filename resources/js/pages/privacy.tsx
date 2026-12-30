@@ -1,8 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import {
+    PublicTable,
+    publicButton,
+    publicWrap,
+} from '@/components/public-site';
 import { openCookieSettings } from '@/hooks/use-privacy-choices';
 import { useTranslation } from '@/hooks/use-translation';
-import { localized as homeLocalized } from '@/routes/home';
+import { cn } from '@/lib/utils';
 
 type Props = {
     operator: Partial<
@@ -20,7 +25,6 @@ type Section = {
 
 type Copy = {
     title: string;
-    back: string;
     updated: string;
     operatorTitle: string;
     operatorIntro: string;
@@ -33,7 +37,6 @@ type Copy = {
 const content: Record<string, Copy> = {
     sk: {
         title: 'Ochrana osobných údajov a cookies',
-        back: 'Späť na úvod',
         updated: 'Naposledy aktualizované',
         operatorTitle: 'Kto údaje spracúva',
         operatorIntro:
@@ -150,7 +153,6 @@ const content: Record<string, Copy> = {
     },
     cs: {
         title: 'Ochrana osobních údajů a cookies',
-        back: 'Zpět na úvod',
         updated: 'Naposledy aktualizováno',
         operatorTitle: 'Kdo údaje zpracovává',
         operatorIntro: 'Správcem osobních údajů ve službě RackAtlas je:',
@@ -266,7 +268,6 @@ const content: Record<string, Copy> = {
     },
     en: {
         title: 'Privacy and cookies',
-        back: 'Back to home',
         updated: 'Last updated',
         operatorTitle: 'Who processes your data',
         operatorIntro: 'The controller of personal data in RackAtlas is:',
@@ -382,142 +383,121 @@ const content: Record<string, Copy> = {
     },
 };
 
+function Row({
+    id,
+    title,
+    children,
+}: {
+    id: string;
+    title: string;
+    children: ReactNode;
+}) {
+    return (
+        <section
+            id={id}
+            className="grid scroll-mt-6 gap-x-20 gap-y-5 border-t border-[var(--l-strong)] py-11 lg:grid-cols-[1fr_2.2fr]"
+        >
+            <h2 className="text-[clamp(24px,2.4vw,32px)]">{title}</h2>
+            <div className="flex min-w-0 flex-col items-start gap-[18px] text-[var(--l-body)]">
+                {children}
+            </div>
+        </section>
+    );
+}
+
+/** The part before the first colon names the item, so it stands out. */
+function Item({ text }: { text: string }) {
+    const colon = text.indexOf(':');
+
+    return (
+        <li className="max-w-[66ch]">
+            {colon > 0 && (
+                <strong className="font-semibold text-[var(--l-ink)]">
+                    {text.slice(0, colon + 1)}
+                </strong>
+            )}
+            {text.slice(colon + 1)}
+        </li>
+    );
+}
+
 export default function Privacy({ operator, updatedAt }: Props) {
     const { t, locale } = useTranslation();
     const copy = content[locale] ?? content.en;
     const operatorKeys = ['name', 'address', 'company_id', 'email'] as const;
 
-    useEffect(() => {
-        document.documentElement.classList.add('smooth-anchors');
-
-        return () =>
-            document.documentElement.classList.remove('smooth-anchors');
-    }, []);
-
     return (
         <>
             <Head title={t('Privacy and cookies')} />
-            <div className="landing min-h-dvh bg-[var(--l-bg)] text-[16px] leading-relaxed text-[var(--l-ink)]">
-                <main className="mx-auto max-w-[760px] px-4 py-10 sm:px-8 sm:py-16">
-                    <Link
-                        href={homeLocalized(locale)}
-                        className="text-sm text-[var(--l-muted)] underline-offset-4 hover:text-[var(--l-ink)] hover:underline"
-                    >
-                        ← {copy.back}
-                    </Link>
-                    <h1 className="mt-6 mb-2 text-[clamp(2rem,4vw,2.8rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
+            <main
+                className={cn(
+                    publicWrap,
+                    'pt-[clamp(48px,7vw,104px)] pb-[72px]',
+                )}
+            >
+                <div className="flex flex-col gap-4 pb-16">
+                    <h1 className="max-w-[16ch] text-[clamp(38px,5.4vw,78px)]">
                         {copy.title}
                     </h1>
-                    <p className="mb-10 text-sm text-[var(--l-muted)]">
+                    <p className="text-[var(--l-body)]">
                         {copy.updated}: {updatedAt}
                     </p>
+                </div>
 
-                    <section className="mb-10">
-                        <h2 className="mb-3 text-[22px] font-semibold tracking-tight">
-                            {copy.operatorTitle}
-                        </h2>
-                        <p className="mb-3 text-[var(--l-body)]">
-                            {copy.operatorIntro}
-                        </p>
-                        <dl className="grid gap-x-6 gap-y-1 text-[var(--l-body)] sm:grid-cols-[9rem_1fr]">
-                            {operatorKeys
-                                .filter((key) => operator[key])
-                                .map((key) => (
-                                    <div key={key} className="contents">
-                                        <dt className="font-medium text-[var(--l-ink)]">
-                                            {copy.operatorLabels[key]}
-                                        </dt>
-                                        <dd>{operator[key]}</dd>
-                                    </div>
-                                ))}
-                        </dl>
-                    </section>
-
-                    {copy.sections.map((section) => (
-                        <section
-                            key={section.id}
-                            id={section.id}
-                            className="mb-10 scroll-mt-8"
-                        >
-                            <h2 className="mb-3 text-[22px] font-semibold tracking-tight">
-                                {section.title}
-                            </h2>
-                            {section.paragraphs?.map((text) => (
-                                <p
-                                    key={text}
-                                    className="mb-3 text-[var(--l-body)]"
-                                >
-                                    {text}
-                                </p>
+                <Row id="operator" title={copy.operatorTitle}>
+                    <p className="max-w-[62ch]">{copy.operatorIntro}</p>
+                    <dl className="grid w-full gap-x-7 gap-y-[18px] text-base sm:grid-cols-2">
+                        {operatorKeys
+                            .filter((key) => operator[key])
+                            .map((key) => (
+                                <div key={key}>
+                                    <dt className="text-[15px]">
+                                        {copy.operatorLabels[key]}
+                                    </dt>
+                                    <dd className="font-semibold [overflow-wrap:anywhere] text-[var(--l-ink)]">
+                                        {operator[key]}
+                                    </dd>
+                                </div>
                             ))}
-                            {section.items && (
-                                <ul className="list-disc space-y-2.5 pl-5 text-[var(--l-body)]">
-                                    {section.items.map((text) => (
-                                        <li key={text}>{text}</li>
-                                    ))}
-                                </ul>
-                            )}
-                            {section.id === 'cookies' && (
-                                <>
-                                    <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--l-border)]">
-                                        <table className="w-full min-w-[560px] text-left text-sm">
-                                            <thead className="bg-[var(--l-soft)] text-[var(--l-muted)]">
-                                                <tr>
-                                                    {copy.cookieTable.head.map(
-                                                        (cell) => (
-                                                            <th
-                                                                key={cell}
-                                                                className="px-3.5 py-2.5 font-medium"
-                                                            >
-                                                                {cell}
-                                                            </th>
-                                                        ),
-                                                    )}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-[var(--l-border)] text-[var(--l-body)]">
-                                                {copy.cookieTable.rows.map(
-                                                    (row) => (
-                                                        <tr key={row[0]}>
-                                                            {row.map(
-                                                                (
-                                                                    cell,
-                                                                    index,
-                                                                ) => (
-                                                                    <td
-                                                                        key={
-                                                                            index
-                                                                        }
-                                                                        className={
-                                                                            index ===
-                                                                            0
-                                                                                ? 'px-3.5 py-2.5 font-mono text-[13px] text-[var(--l-ink)]'
-                                                                                : 'px-3.5 py-2.5'
-                                                                        }
-                                                                    >
-                                                                        {cell}
-                                                                    </td>
-                                                                ),
-                                                            )}
-                                                        </tr>
-                                                    ),
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={openCookieSettings}
-                                        className="mt-4 rounded-full border border-[var(--l-border)] px-5 py-2.5 text-[14.5px] font-medium hover:border-[var(--l-muted)]"
-                                    >
-                                        {copy.cookieSettings}
-                                    </button>
-                                </>
-                            )}
-                        </section>
-                    ))}
-                </main>
-            </div>
+                    </dl>
+                </Row>
+
+                {copy.sections.map((section) => (
+                    <Row key={section.id} id={section.id} title={section.title}>
+                        {section.paragraphs?.map((text) => (
+                            <p key={text} className="max-w-[62ch]">
+                                {text}
+                            </p>
+                        ))}
+                        {section.items && (
+                            <ul className="flex flex-col gap-[18px]">
+                                {section.items.map((text) => (
+                                    <Item key={text} text={text} />
+                                ))}
+                            </ul>
+                        )}
+                        {section.id === 'cookies' && (
+                            <>
+                                <div className="w-full">
+                                    <PublicTable
+                                        head={copy.cookieTable.head}
+                                        rows={copy.cookieTable.rows}
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={openCookieSettings}
+                                    className={publicButton({
+                                        variant: 'outline',
+                                    })}
+                                >
+                                    {copy.cookieSettings}
+                                </button>
+                            </>
+                        )}
+                    </Row>
+                ))}
+            </main>
         </>
     );
 }

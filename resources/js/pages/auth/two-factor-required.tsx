@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ShieldAlert } from 'lucide-react';
+import { authNote } from '@/components/auth-field';
 import ManageTwoFactor from '@/components/manage-two-factor';
 import { useTranslation } from '@/hooks/use-translation';
 import { logout } from '@/routes';
@@ -19,7 +20,7 @@ export default function TwoFactorRequired(props: Props) {
 
             <div
                 role="alert"
-                className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+                className="flex items-start gap-3 rounded-[14px] border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
             >
                 <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <p>
@@ -31,7 +32,7 @@ export default function TwoFactorRequired(props: Props) {
 
             <ManageTwoFactor {...props} />
 
-            <div className="text-center text-sm text-muted-foreground">
+            <div className={authNote}>
                 <Link
                     href={logout()}
                     as="button"

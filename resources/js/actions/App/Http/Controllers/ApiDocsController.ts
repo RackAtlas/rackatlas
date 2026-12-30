@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 const ApiDocsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ApiDocsController.definition = {
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 ApiDocsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ApiDocsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 ApiDocsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ApiDocsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 ApiDocsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ApiDocsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 const ApiDocsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ApiDocsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 ApiDocsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ApiDocsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\ApiDocsController::__invoke
-* @see app/Http/Controllers/ApiDocsController.php:16
+* @see app/Http/Controllers/ApiDocsController.php:17
 * @route '/api-docs'
 */
 ApiDocsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
