@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import AppLogo from '@/components/app-logo';
-import { NavServers } from '@/components/nav-servers';
 import { NavUser } from '@/components/nav-user';
 import {
     DropdownMenu,
@@ -318,8 +317,9 @@ function SectionNav({
 }
 
 /**
- * The sidebar has two modes. For the team it lists the team-wide views and the servers; inside a
- * server it turns into that server's menu, so there is only ever one navigation to read.
+ * The sidebar has two modes. For the team it lists the team-wide views; inside a server it turns
+ * into that server's menu, so there is only ever one navigation to read. Servers are picked in the
+ * switcher at the top.
  */
 export function AppSidebar() {
     const { t } = useTranslation();
@@ -388,8 +388,6 @@ export function AppSidebar() {
                         server ? active?.tab.id === tabId : isCurrentUrl(href)
                     }
                 />
-
-                {!server && <NavServers />}
             </SidebarContent>
 
             <SidebarFooter className="gap-1.5 p-3 pt-2">

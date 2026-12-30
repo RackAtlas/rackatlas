@@ -2248,7 +2248,6 @@
     "Limits and refresh": "Limity a obnovovanie",
     "Monitoring": "Monitoring",
     "No server matches the filter.": "Filtru nezodpovedá žiadny server.",
-    "No server matches.": "Žiadny server nezodpovedá.",
     "Nothing found.": "Nič sa nenašlo.",
     "Overview": "Prehľad",
     "Search…": "Hľadať…",
@@ -2266,11 +2265,6 @@
     "previous / next server": "predchádzajúci / ďalší server",
     "search anything": "hľadať čokoľvek",
     "updated :time": "aktualizované :time",
-    "Pinned": "Pripnuté",
-    "Recent": "Nedávne",
-    "Without category": "Bez kategórie",
-    "Unpin": "Odopnúť",
-    "Pin to the top": "Pripnúť navrch",
     "A Redis Cluster has only the database 0.": "Redis Cluster má iba databázu 0.",
     "Nothing found in the part searched so far. Use Load more to search further.": "V doteraz prehľadanej časti sa nič nenašlo. Kliknite na Načítať ďalšie a hľadajte ďalej.",
     ":chars characters · :bytes": ":chars znakov · :bytes",
@@ -2431,5 +2425,7 @@
     "You add a server": "Pridáte server",
     "Debian, Ubuntu, Windows and Windows Server. The agent runs without root rights.": "Debian, Ubuntu, Windows aj Windows Server. Agent beží bez root práv.",
     "Back to log in": "Späť na prihlásenie",
-    "Debian and Ubuntu on amd64, arm64, armhf and i386, installed from a signed apt repository. Windows 10/11 and Windows Server through PowerShell.": "Debian a Ubuntu na amd64, arm64, armhf a i386, inštalácia z podpísaného apt repozitára. Windows 10/11 a Windows Server cez PowerShell."
+    "Debian and Ubuntu on amd64, arm64, armhf and i386, installed from a signed apt repository. Windows 10/11 and Windows Server through PowerShell.": "Debian a Ubuntu na amd64, arm64, armhf a i386, inštalácia z podpísaného apt repozitára. Windows 10/11 a Windows Server cez PowerShell.",
+    "Every :hours h": "Každých :hours h",
+    "Example for your script": "Príklad pre váš skript"
 }

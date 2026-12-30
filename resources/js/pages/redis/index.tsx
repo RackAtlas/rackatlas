@@ -1,5 +1,6 @@
 import { Head, Link, usePoll } from '@inertiajs/react';
 import { AlertTriangle, KeyRound, MemoryStick, Plus } from 'lucide-react';
+import { useState } from 'react';
 import ServerController from '@/actions/App/Http/Controllers/Servers/ServerController';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -7,7 +8,12 @@ import { formatBytes, formatUptime, timeAgo } from '@/lib/dashboard';
 import { cn } from '@/lib/utils';
 import { index as redisIndex, show as redisShow } from '@/routes/redis';
 import { index as teamsIndex } from '@/routes/teams';
-import type { RedisCluster, RedisSummary, ServerStatus } from '@/types';
+import type {
+    RedisCluster,
+    RedisMetric,
+    RedisSummary,
+    ServerStatus,
+} from '@/types';
 
 type Props = {
     team: { id: number; name: string } | null;
@@ -38,83 +44,102 @@ const meterText = {
     critical: 'text-danger',
 } as const;
 
-/** A figure in a strip of figures; the strip draws the hairlines between them. */
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="min-w-0 border-r border-b px-3 py-2.5">
-            <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 truncate text-sm font-medium tabular-nums">
-                {value}
-            </dd>
-        </div>
-    );
-}
+const clientsPercentOf = (metric: RedisMetric): number | null =>
+    metric.max_clients > 0
+        ? (metric.connected_clients / metric.max_clients) * 100
+        : null;
 
-/** Stats joined into one bordered block. Pass the grid columns in `className`. */
-function StatStrip({
-    className,
-    children,
-}: {
-    className?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="overflow-hidden rounded-lg border">
-            <dl className={cn('-mr-px -mb-px grid grid-cols-2', className)}>
-                {children}
-            </dl>
-        </div>
-    );
-}
+type Issue =
+    | 'offline'
+    | 'link_down'
+    | 'persistence'
+    | 'memory_full'
+    | 'clients_full';
 
-/** The two things that fill up on a Redis server: how full, as a number, a meter and the amounts. */
-function Gauge({
+/** What is wrong with a server right now, the most serious first. */
+const issuesOf = ({ status, metric }: RedisSummary): Issue[] => {
+    const issues: Issue[] = [];
+
+    if (status === 'offline') {
+        issues.push('offline');
+    }
+
+    if (!metric) {
+        return issues;
+    }
+
+    if (
+        metric.role !== 'master' &&
+        metric.master &&
+        metric.master_link_status !== 'up'
+    ) {
+        issues.push('link_down');
+    }
+
+    if (metric.persistence_ok === false) {
+        issues.push('persistence');
+    }
+
+    if (level(metric.memory_percent ?? 0) !== 'ok') {
+        issues.push('memory_full');
+    }
+
+    if (level(clientsPercentOf(metric) ?? 0) !== 'ok') {
+        issues.push('clients_full');
+    }
+
+    return issues;
+};
+
+const columns =
+    '@2xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_2.25rem]';
+
+/** A column of a server row: the figure and a line that explains it. */
+function Cell({
     label,
-    percent,
     value,
     detail,
+    percent = null,
 }: {
+    /** Shown only when the columns are stacked and there is no table header. */
     label: string;
-    /** Null when there is no limit to be full against. */
-    percent: number | null;
-    value: string;
-    detail: string;
+    value: React.ReactNode;
+    detail?: React.ReactNode;
+    percent?: number | null;
 }) {
     const tone = percent === null ? 'ok' : level(percent);
 
     return (
         <div className="min-w-0">
-            <p className="truncate text-xs text-muted-foreground">{label}</p>
+            <p className="text-xs text-muted-foreground @2xl:sr-only">
+                {label}
+            </p>
             <p
                 className={cn(
-                    'mt-1 text-2xl leading-none font-semibold tabular-nums',
+                    'text-sm font-semibold tabular-nums',
                     meterText[tone],
                 )}
             >
                 {value}
             </p>
-            <div
-                className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted"
-                role={percent === null ? undefined : 'progressbar'}
-                aria-valuenow={
-                    percent === null ? undefined : Math.round(percent)
-                }
-                aria-valuemin={percent === null ? undefined : 0}
-                aria-valuemax={percent === null ? undefined : 100}
-                aria-label={percent === null ? undefined : label}
-            >
-                {percent !== null && (
+            {percent !== null && (
+                <div
+                    className="my-1 h-1 overflow-hidden rounded-full bg-muted"
+                    aria-hidden
+                >
                     <div
                         className={cn('h-full rounded-full', meterFill[tone])}
                         style={{
                             width: `${Math.max(0, Math.min(100, percent))}%`,
                         }}
                     />
-                )}
-            </div>
-            <p className="mt-1.5 truncate font-mono text-xs text-muted-foreground">
-                {detail}
-            </p>
+                </div>
+            )}
+            {detail && (
+                <p className="text-xs break-words text-muted-foreground tabular-nums">
+                    {detail}
+                </p>
+            )}
         </div>
     );
 }
@@ -161,6 +186,7 @@ export default function Redis({
 }: Props) {
     const { t, locale } = useTranslation();
     usePoll(30000, { only: ['servers', 'clusters', 'generated_at'] });
+    const [onlyProblems, setOnlyProblems] = useState(false);
 
     if (!team) {
         return (
@@ -195,11 +221,20 @@ export default function Redis({
         servers.find((server) => `${server.host}:${server.port}` === address)
             ?.name;
 
+    const troubled = servers.filter((server) => issuesOf(server).length > 0);
+    // Once the last problem goes away the whole list comes back.
+    const filtering = onlyProblems && troubled.length > 0;
+    const visible = [...(filtering ? troubled : servers)].sort(
+        (a, b) =>
+            Number(issuesOf(b).length > 0) - Number(issuesOf(a).length > 0) ||
+            a.name.localeCompare(b.name),
+    );
+
     return (
         <>
             <Head title={t('Redis')} />
 
-            <div className="mx-auto w-full max-w-[100rem] space-y-6 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-[100rem] space-y-4 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-semibold">{t('Redis')}</h1>
@@ -251,7 +286,7 @@ export default function Redis({
                             return (
                                 <section
                                     key={cluster.server_ids.join('-')}
-                                    className="space-y-4 rounded-xl border bg-card p-5 shadow-xs"
+                                    className="space-y-3 rounded-xl border bg-card p-4 shadow-xs"
                                     data-test="redis-cluster"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -308,31 +343,39 @@ export default function Redis({
                                         </div>
                                     </div>
 
-                                    <StatStrip className="sm:grid-cols-4">
-                                        <Stat
-                                            label={t('Slots assigned')}
-                                            value={`${cluster.slots_assigned.toLocaleString(locale)} / 16 384`}
-                                        />
-                                        <Stat
-                                            label={t('Failing slots')}
-                                            value={String(
+                                    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                                        {[
+                                            [
+                                                t('Slots assigned'),
+                                                `${cluster.slots_assigned.toLocaleString(locale)} / 16 384`,
+                                            ],
+                                            [
+                                                t('Failing slots'),
                                                 cluster.slots_fail +
                                                     cluster.slots_pfail,
-                                            )}
-                                        />
-                                        <Stat
-                                            label={t('Config epoch')}
-                                            value={String(
+                                            ],
+                                            [
+                                                t('Config epoch'),
                                                 cluster.current_epoch,
-                                            )}
-                                        />
-                                        <Stat
-                                            label={t('Without agent')}
-                                            value={String(
+                                            ],
+                                            [
+                                                t('Without agent'),
                                                 cluster.unmonitored_nodes,
-                                            )}
-                                        />
-                                    </StatStrip>
+                                            ],
+                                        ].map(([label, value]) => (
+                                            <div
+                                                key={label}
+                                                className="flex gap-1.5"
+                                            >
+                                                <dt className="text-muted-foreground">
+                                                    {label}
+                                                </dt>
+                                                <dd className="font-medium tabular-nums">
+                                                    {value}
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
 
                                     {cluster.problems.length > 0 && (
                                         <ul className="space-y-1 rounded-lg bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
@@ -418,7 +461,7 @@ export default function Redis({
                                                 return (
                                                     <li
                                                         key={node.id}
-                                                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
+                                                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5"
                                                     >
                                                         <span className="flex min-w-0 items-center gap-2.5">
                                                             <span
@@ -509,88 +552,122 @@ export default function Redis({
                             );
                         })}
 
-                        <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                            {servers.map((server) => {
-                                const metric = server.metric;
-                                const clientsPercent =
-                                    metric && metric.max_clients > 0
-                                        ? (metric.connected_clients /
-                                              metric.max_clients) *
-                                          100
-                                        : null;
-
-                                return (
-                                    <li
-                                        key={server.key}
-                                        className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs"
+                        {troubled.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                                {[false, true].map((problems) => (
+                                    <Button
+                                        key={String(problems)}
+                                        size="sm"
+                                        variant={
+                                            filtering === problems
+                                                ? 'default'
+                                                : 'outline'
+                                        }
+                                        aria-pressed={filtering === problems}
+                                        onClick={() =>
+                                            setOnlyProblems(problems)
+                                        }
                                     >
-                                        <div className="flex items-center gap-3 border-b px-5 py-4">
-                                            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                                <MemoryStick className="size-4.5" />
-                                                <span
-                                                    title={
-                                                        statusLabel[
-                                                            server.status
-                                                        ]
-                                                    }
-                                                    className={cn(
-                                                        'absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-card',
-                                                        statusDot[
-                                                            server.status
-                                                        ],
-                                                    )}
-                                                />
-                                            </span>
-                                            <div className="min-w-0 flex-1">
-                                                <p className="truncate font-semibold">
-                                                    {server.name}
-                                                </p>
-                                                <p className="truncate font-mono text-xs text-muted-foreground">
-                                                    {server.via_agent
-                                                        ? t('Agent')
-                                                        : `${server.host}:${server.port}`}
-                                                    {metric?.version &&
-                                                        ` · ${metric.version}`}
-                                                </p>
-                                            </div>
-                                            {metric?.role && (
-                                                <Badge
-                                                    tone={
-                                                        metric.role === 'master'
-                                                            ? 'ok'
-                                                            : 'neutral'
-                                                    }
-                                                >
-                                                    {roleLabel(metric.role)}
-                                                </Badge>
-                                            )}
-                                            {!server.via_agent && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={redisShow(
-                                                            server.id,
-                                                        )}
-                                                    >
-                                                        <KeyRound className="size-4" />
-                                                        {t('Keys')}
-                                                    </Link>
-                                                </Button>
-                                            )}
-                                        </div>
+                                        {problems ? t('Problems') : t('All')}
+                                        <span className="tabular-nums opacity-70">
+                                            {problems
+                                                ? troubled.length
+                                                : servers.length}
+                                        </span>
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
 
-                                        {metric ? (
-                                            <>
-                                                <div className="grid flex-1 content-start gap-5 px-5 py-4">
-                                                    <div className="grid grid-cols-2 gap-6">
-                                                        <Gauge
-                                                            label={t('Memory')}
-                                                            percent={
-                                                                metric.memory_percent
+                        {visible.length > 0 && (
+                            <div className="@container overflow-hidden rounded-xl border bg-card shadow-xs">
+                                <div
+                                    className={cn(
+                                        'hidden gap-3 border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground @2xl:grid',
+                                        columns,
+                                    )}
+                                    aria-hidden
+                                >
+                                    <span>{t('Server')}</span>
+                                    <span>{t('Memory')}</span>
+                                    <span>{t('Clients')}</span>
+                                    <span>{t('Commands/s')}</span>
+                                    <span>{t('Keys')}</span>
+                                    <span>{t('Status')}</span>
+                                </div>
+                                <ul className="divide-y">
+                                    {visible.map((server) => {
+                                        const metric = server.metric;
+                                        const issues = issuesOf(server);
+                                        const lastCheck =
+                                            metric?.collected_at ??
+                                            server.last_checked_at;
+                                        const checked = lastCheck
+                                            ? t('Last check :time.', {
+                                                  time: timeAgo(
+                                                      lastCheck,
+                                                      generated_at,
+                                                      locale,
+                                                  ),
+                                              })
+                                            : t('Waiting for the first check…');
+
+                                        return (
+                                            <li
+                                                key={server.key}
+                                                className={cn(
+                                                    'grid grid-cols-2 gap-3 border-l-2 border-l-transparent px-4 py-3 @lg:grid-cols-3',
+                                                    columns,
+                                                    issues.length > 0 &&
+                                                        'border-l-red-500',
+                                                )}
+                                            >
+                                                <div className="col-span-full min-w-0 @2xl:col-span-1">
+                                                    <p className="flex items-center gap-2 text-sm font-semibold">
+                                                        <span
+                                                            title={
+                                                                statusLabel[
+                                                                    server
+                                                                        .status
+                                                                ]
                                                             }
+                                                            className={cn(
+                                                                'size-2 shrink-0 rounded-full',
+                                                                statusDot[
+                                                                    server
+                                                                        .status
+                                                                ],
+                                                            )}
+                                                        />
+                                                        <span className="min-w-0 break-words">
+                                                            {server.name}
+                                                        </span>
+                                                    </p>
+                                                    <p className="text-xs break-words text-muted-foreground">
+                                                        {[
+                                                            server.via_agent
+                                                                ? t('Agent')
+                                                                : `${server.host}:${server.port}`,
+                                                            metric?.version,
+                                                            metric?.role &&
+                                                                roleLabel(
+                                                                    metric.role,
+                                                                ),
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {metric &&
+                                                            `${t('Uptime')} ${formatUptime(metric.uptime_seconds, t)} · `}
+                                                        {checked}
+                                                    </p>
+                                                </div>
+
+                                                {metric ? (
+                                                    <>
+                                                        <Cell
+                                                            label={t('Memory')}
                                                             value={
                                                                 metric.memory_percent !==
                                                                 null
@@ -598,6 +675,9 @@ export default function Redis({
                                                                     : formatBytes(
                                                                           metric.used_memory,
                                                                       )
+                                                            }
+                                                            percent={
+                                                                metric.memory_percent
                                                             }
                                                             detail={
                                                                 metric.memory_percent !==
@@ -608,179 +688,141 @@ export default function Redis({
                                                                       )
                                                             }
                                                         />
-                                                        <Gauge
+                                                        <Cell
                                                             label={t('Clients')}
-                                                            percent={
-                                                                clientsPercent
-                                                            }
-                                                            value={metric.connected_clients.toLocaleString(
-                                                                locale,
-                                                            )}
-                                                            detail={
-                                                                clientsPercent !==
-                                                                null
+                                                            value={
+                                                                metric.max_clients >
+                                                                0
                                                                     ? `${metric.connected_clients} / ${metric.max_clients}`
-                                                                    : t(
-                                                                          'no limit',
-                                                                      )
+                                                                    : metric.connected_clients
                                                             }
+                                                            percent={clientsPercentOf(
+                                                                metric,
+                                                            )}
+                                                            detail={`${t('Rejected connections')}: ${metric.rejected_connections_total.toLocaleString(locale)}`}
                                                         />
-                                                    </div>
-
-                                                    <StatStrip className="sm:grid-cols-3">
-                                                        <Stat
+                                                        <Cell
                                                             label={t(
                                                                 'Commands/s',
                                                             )}
                                                             value={
-                                                                metric.commands_per_second !==
-                                                                null
-                                                                    ? String(
-                                                                          metric.commands_per_second,
-                                                                      )
-                                                                    : '–'
+                                                                metric.commands_per_second ??
+                                                                '–'
                                                             }
+                                                            detail={`${t('Hit rate')}: ${metric.hit_rate_percent !== null ? `${metric.hit_rate_percent} %` : '–'}`}
                                                         />
-                                                        <Stat
-                                                            label={t(
-                                                                'Hit rate',
-                                                            )}
-                                                            value={
-                                                                metric.hit_rate_percent !==
-                                                                null
-                                                                    ? `${metric.hit_rate_percent} %`
-                                                                    : '–'
-                                                            }
-                                                        />
-                                                        <Stat
+                                                        <Cell
                                                             label={t('Keys')}
                                                             value={metric.keys_count.toLocaleString(
                                                                 locale,
                                                             )}
+                                                            detail={`${t('Evicted keys')}: ${metric.evicted_keys_total.toLocaleString(locale)}`}
                                                         />
-                                                        <Stat
-                                                            label={t('Uptime')}
-                                                            value={formatUptime(
-                                                                metric.uptime_seconds,
-                                                                t,
+                                                        <div className="min-w-0 space-y-1 text-xs">
+                                                            {server.status ===
+                                                                'offline' && (
+                                                                <p className="text-danger">
+                                                                    {t(
+                                                                        'Offline',
+                                                                    )}
+                                                                </p>
                                                             )}
-                                                        />
-                                                        <Stat
-                                                            label={t(
-                                                                'Evicted keys',
+                                                            {metric.role ===
+                                                            'master' ? (
+                                                                <p>
+                                                                    {t(
+                                                                        'Replicas: :count',
+                                                                        {
+                                                                            count: metric.connected_replicas,
+                                                                        },
+                                                                    )}
+                                                                </p>
+                                                            ) : (
+                                                                metric.master && (
+                                                                    <p
+                                                                        className={cn(
+                                                                            'break-words',
+                                                                            metric.master_link_status !==
+                                                                                'up' &&
+                                                                                'text-danger',
+                                                                        )}
+                                                                    >
+                                                                        {t(
+                                                                            'Replicating from :master',
+                                                                            {
+                                                                                master:
+                                                                                    serverAt(
+                                                                                        metric.master,
+                                                                                    ) ??
+                                                                                    metric.master,
+                                                                            },
+                                                                        )}
+                                                                        {', '}
+                                                                        {metric.master_link_status ===
+                                                                        'up'
+                                                                            ? t(
+                                                                                  'link up',
+                                                                              )
+                                                                            : t(
+                                                                                  'link down',
+                                                                              )}
+                                                                    </p>
+                                                                )
                                                             )}
-                                                            value={metric.evicted_keys_total.toLocaleString(
-                                                                locale,
+                                                            {metric.persistence_ok !==
+                                                                null && (
+                                                                <p
+                                                                    className={
+                                                                        metric.persistence_ok
+                                                                            ? 'text-muted-foreground'
+                                                                            : 'text-danger'
+                                                                    }
+                                                                >
+                                                                    {metric.persistence_ok
+                                                                        ? t(
+                                                                              'Saving to disk works',
+                                                                          )
+                                                                        : t(
+                                                                              'Saving to disk fails',
+                                                                          )}
+                                                                </p>
                                                             )}
-                                                        />
-                                                        <Stat
-                                                            label={t(
-                                                                'Rejected connections',
-                                                            )}
-                                                            value={metric.rejected_connections_total.toLocaleString(
-                                                                locale,
-                                                            )}
-                                                        />
-                                                    </StatStrip>
-                                                </div>
-
-                                                <div className="flex flex-wrap items-center gap-1.5 border-t bg-muted/30 px-5 py-3">
-                                                    {metric.role ===
-                                                    'master' ? (
-                                                        <Badge tone="neutral">
-                                                            {t(
-                                                                'Replicas: :count',
-                                                                {
-                                                                    count: metric.connected_replicas,
-                                                                },
-                                                            )}
-                                                        </Badge>
-                                                    ) : (
-                                                        metric.master && (
-                                                            <Badge
-                                                                tone={
-                                                                    metric.master_link_status ===
-                                                                    'up'
-                                                                        ? 'ok'
-                                                                        : 'bad'
-                                                                }
-                                                            >
-                                                                {t(
-                                                                    'Replicating from :master',
-                                                                    {
-                                                                        master:
-                                                                            serverAt(
-                                                                                metric.master,
-                                                                            ) ??
-                                                                            metric.master,
-                                                                    },
-                                                                )}
-                                                                {', '}
-                                                                {metric.master_link_status ===
-                                                                'up'
-                                                                    ? t(
-                                                                          'link up',
-                                                                      )
-                                                                    : t(
-                                                                          'link down',
-                                                                      )}
-                                                            </Badge>
-                                                        )
-                                                    )}
-                                                    {metric.persistence_ok !==
-                                                        null && (
-                                                        <Badge
-                                                            tone={
-                                                                metric.persistence_ok
-                                                                    ? 'ok'
-                                                                    : 'bad'
-                                                            }
-                                                        >
-                                                            {metric.persistence_ok
-                                                                ? t(
-                                                                      'Saving to disk works',
-                                                                  )
-                                                                : t(
-                                                                      'Saving to disk fails',
-                                                                  )}
-                                                        </Badge>
-                                                    )}
-                                                    <span className="ml-auto text-xs text-muted-foreground">
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <p className="col-span-full text-sm text-muted-foreground @2xl:col-span-5">
                                                         {t(
-                                                            'Last check :time.',
-                                                            {
-                                                                time: timeAgo(
-                                                                    metric.collected_at,
-                                                                    generated_at,
-                                                                    locale,
-                                                                ),
-                                                            },
+                                                            'Waiting for the first check…',
                                                         )}
-                                                    </span>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <p className="px-5 py-6 text-sm text-muted-foreground">
-                                                {server.last_checked_at
-                                                    ? t(
-                                                          'No data yet. Last check :time.',
-                                                          {
-                                                              time: timeAgo(
-                                                                  server.last_checked_at,
-                                                                  generated_at,
-                                                                  locale,
-                                                              ),
-                                                          },
-                                                      )
-                                                    : t(
-                                                          'Waiting for the first check…',
-                                                      )}
-                                            </p>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                                                    </p>
+                                                )}
+
+                                                {!server.via_agent && (
+                                                    <Button
+                                                        size="icon"
+                                                        variant="outline"
+                                                        className="@2xl:col-start-7 @2xl:row-start-1"
+                                                        asChild
+                                                    >
+                                                        <Link
+                                                            href={redisShow(
+                                                                server.id,
+                                                            )}
+                                                            aria-label={t(
+                                                                'Keys',
+                                                            )}
+                                                            title={t('Keys')}
+                                                        >
+                                                            <KeyRound className="size-4" />
+                                                        </Link>
+                                                    </Button>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        )}
                     </>
                 )}
             </div>
