@@ -2429,5 +2429,22 @@
     "Every :hours h": "Každých :hours h",
     "Example for your script": "Příklad pro váš skript",
     "Events": "Události",
-    "Processes": "Procesy"
+    "Processes": "Procesy",
+    "Connect through a jump host": "Připojit přes jump host",
+    "For a server that is not reachable from the internet, such as a virtual machine on Proxmox. We log in to the jump host first and continue from there, so the address of the server may be a private one.": "Pro server, který není dostupný z internetu, například virtuální stroj na Proxmoxu. Nejprve se přihlásíme na jump host a odtud pokračujeme, takže adresa serveru může být privátní.",
+    "Jump host": "Jump host",
+    "Jump host (public address)": "Jump host (veřejná adresa)",
+    "Username on the jump host": "Uživatel na jump hostu",
+    "Login to the jump host": "Přihlášení na jump host",
+    "Password on the jump host": "Heslo na jump hostu",
+    "SSH key for the jump host": "SSH klíč pro jump host",
+    "Address as seen from the jump host": "Adresa, jak ji vidí jump host",
+    "Choose an SSH key for the jump host first.": "Nejprve vyberte SSH klíč pro jump host.",
+    "Enter the password of the jump host first.": "Nejprve zadejte heslo na jump host.",
+    "The SSH key of the jump host could not be used.": "SSH klíč pro jump host se nepodařilo použít.",
+    "The host key of the jump host has changed. If it was reinstalled, reset the stored host key; otherwise someone may be impersonating it.": "Host key jump hostu se změnil. Pokud byl přeinstalován, resetujte uložený host key; jinak se za něj může někdo vydávat.",
+    "Could not connect to the jump host :host on port :port.": "Nepodařilo se připojit na jump host :host na portu :port.",
+    "The jump host rejected the SSH key.": "Jump host odmítl SSH klíč.",
+    "Authentication on the jump host failed. Check the username and password.": "Přihlášení na jump host selhalo. Zkontrolujte jméno a heslo.",
+    "The jump host could not reach :host on port :port.": "Jump host se nedostal na :host na portu :port."
 }

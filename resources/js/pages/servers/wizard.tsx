@@ -21,6 +21,7 @@ import CreateUserCommand from "@/components/databases/create-user-command";
 import InputError from "@/components/input-error";
 import PasswordInput from "@/components/password-input";
 import CopyField from "@/components/servers/copy-field";
+import JumpHostFields from "@/components/servers/jump-host-fields";
 import SshKeyCreator from "@/components/servers/ssh-key-creator";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -106,6 +107,13 @@ const stepFields: Record<number, string[]> = {
         "username",
         "password",
         "ssh_key_id",
+        "use_jump_host",
+        "jump_host",
+        "jump_port",
+        "jump_username",
+        "jump_auth_type",
+        "jump_password",
+        "jump_ssh_key_id",
     ],
 };
 
@@ -148,6 +156,15 @@ export default function ServerWizard({
         uses_agent: server?.uses_agent ?? false,
         password: "",
         ssh_key_id: server?.ssh_key_id ? String(server.ssh_key_id) : "",
+        use_jump_host: Boolean(server?.jump_host),
+        jump_host: server?.jump_host ?? "",
+        jump_port: String(server?.jump_port ?? 22),
+        jump_username: server?.jump_username ?? "root",
+        jump_auth_type: server?.jump_auth_type ?? ("key" as const),
+        jump_password: "",
+        jump_ssh_key_id: server?.jump_ssh_key_id
+            ? String(server.jump_ssh_key_id)
+            : "",
         ignored_alerts: server?.ignored_alerts ?? ([] as string[]),
         in_maintenance: server?.in_maintenance ?? false,
         watch_enabled: server?.watch_enabled ?? false,
@@ -171,6 +188,8 @@ export default function ServerWizard({
     const isDatabase = isMysql || isRedis;
     const isAgent = !isDatabase && form.data.auth_type === "agent";
     const sendsViaAgent = isAgent || form.data.uses_agent;
+    const usesJumpHost = !isAgent && !isDatabase && form.data.use_jump_host;
+    const hasStoredJumpPassword = server?.jump_auth_type === "password";
 
     const selectedKey = keys.find(
         (key) => String(key.id) === form.data.ssh_key_id,
@@ -190,6 +209,16 @@ export default function ServerWizard({
             }
 
             const address = ["host", "port", "username"];
+
+            if (usesJumpHost) {
+                address.push("jump_host", "jump_port", "jump_username");
+
+                if (form.data.jump_auth_type === "key") {
+                    address.push("jump_ssh_key_id");
+                } else if (!hasStoredJumpPassword) {
+                    address.push("jump_password");
+                }
+            }
 
             if (form.data.auth_type === "key") {
                 return [...address, "ssh_key_id"];
@@ -283,6 +312,13 @@ export default function ServerWizard({
             auth_type: form.data.auth_type,
             password: form.data.password,
             ssh_key_id: form.data.ssh_key_id,
+            use_jump_host: usesJumpHost ? "1" : "0",
+            jump_host: form.data.jump_host,
+            jump_port: form.data.jump_port,
+            jump_username: form.data.jump_username,
+            jump_auth_type: form.data.jump_auth_type,
+            jump_password: form.data.jump_password,
+            jump_ssh_key_id: form.data.jump_ssh_key_id,
             server_id: server ? String(server.id) : "",
         }));
 
@@ -754,7 +790,9 @@ export default function ServerWizard({
                                             </Label>
                                             <textarea
                                                 id="file_watch_paths"
-                                                value={form.data.file_watch_paths}
+                                                value={
+                                                    form.data.file_watch_paths
+                                                }
                                                 onChange={(event) =>
                                                     form.setData(
                                                         "file_watch_paths",
@@ -780,7 +818,8 @@ export default function ServerWizard({
                                             <textarea
                                                 id="file_watch_excludes"
                                                 value={
-                                                    form.data.file_watch_excludes
+                                                    form.data
+                                                        .file_watch_excludes
                                                 }
                                                 onChange={(event) =>
                                                     form.setData(
@@ -1022,12 +1061,40 @@ export default function ServerWizard({
                                 />
                             )}
 
+                            {!isAgent && !isDatabase && (
+                                <JumpHostFields
+                                    data={form.data}
+                                    errors={form.errors}
+                                    onChange={(field, value) => {
+                                        form.setData((data) => ({
+                                            ...data,
+                                            [field]: value,
+                                        }));
+                                        form.clearErrors(field);
+                                    }}
+                                    keys={keys}
+                                    onKeyCreated={(key) => {
+                                        setKeys((current) => [...current, key]);
+                                        form.setData(
+                                            "jump_ssh_key_id",
+                                            String(key.id),
+                                        );
+                                        form.clearErrors("jump_ssh_key_id");
+                                    }}
+                                    hasStoredPassword={hasStoredJumpPassword}
+                                />
+                            )}
+
                             {!isAgent && (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-[1fr_7rem]">
                                         <div className="grid gap-2">
                                             <Label htmlFor="host">
-                                                {t("Host or IP address")}
+                                                {usesJumpHost
+                                                    ? t(
+                                                          "Address as seen from the jump host",
+                                                      )
+                                                    : t("Host or IP address")}
                                             </Label>
                                             <Input
                                                 id="host"
@@ -1038,7 +1105,11 @@ export default function ServerWizard({
                                                         e.target.value,
                                                     )
                                                 }
-                                                placeholder="203.0.113.10"
+                                                placeholder={
+                                                    usesJumpHost
+                                                        ? "10.0.0.5"
+                                                        : "203.0.113.10"
+                                                }
                                                 autoComplete="off"
                                             />
                                             <InputError
@@ -1288,6 +1359,14 @@ export default function ServerWizard({
                                                   `${form.data.username ? `${form.data.username}@` : ""}${form.data.host}:${form.data.port}`,
                                               ],
                                           ]),
+                                    ...(usesJumpHost
+                                        ? [
+                                              [
+                                                  t("Jump host"),
+                                                  `${form.data.jump_username}@${form.data.jump_host}:${form.data.jump_port}`,
+                                              ],
+                                          ]
+                                        : []),
                                     [
                                         t("Category"),
                                         categoryChoice === NEW_CATEGORY
@@ -1383,6 +1462,14 @@ export default function ServerWizard({
                                             <code className="block text-xs break-all">
                                                 {server.ssh_host_fingerprint}
                                             </code>
+                                            {server.jump_host_fingerprint && (
+                                                <code className="block text-xs break-all">
+                                                    {t("Jump host")}:{" "}
+                                                    {
+                                                        server.jump_host_fingerprint
+                                                    }
+                                                </code>
+                                            )}
                                             <Button
                                                 type="button"
                                                 variant="outline"

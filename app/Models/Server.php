@@ -37,6 +37,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $docker_checked_at
  * @property string|null $password
  * @property int|null $ssh_key_id
+ * @property string|null $jump_host SSH server the app goes through to reach this one, e.g. the Proxmox host of a VM
+ * @property int|null $jump_port
+ * @property string|null $jump_username
+ * @property ServerAuthType|null $jump_auth_type
+ * @property string|null $jump_password
+ * @property int|null $jump_ssh_key_id
+ * @property string|null $jump_host_fingerprint
  * @property string|null $agent_token_hash
  * @property string|null $agent_version
  * @property array<int, string>|null $failed_units
@@ -55,8 +62,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int|null $file_watch_count Files in the watched directories at the last scan
  * @property array<int, string>|null $file_watch_missing Watched directories that were not there at the last scan
  */
-#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'password', 'ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])]
-#[Hidden(['password', 'agent_token_hash'])]
+#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'password', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_password', 'jump_ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])]
+#[Hidden(['password', 'jump_password', 'agent_token_hash'])]
 class Server extends Model
 {
     use LogsActivity;
@@ -85,6 +92,8 @@ class Server extends Model
             'has_docker' => 'boolean',
             'docker_checked_at' => 'datetime',
             'password' => 'encrypted',
+            'jump_auth_type' => ServerAuthType::class,
+            'jump_password' => 'encrypted',
             'status' => ServerStatus::class,
             'last_checked_at' => 'datetime',
             'last_seen_at' => 'datetime',
@@ -167,6 +176,11 @@ class Server extends Model
         return $this->isMachine() && $this->auth_type !== ServerAuthType::Agent;
     }
 
+    public function usesJumpHost(): bool
+    {
+        return filled($this->jump_host) && $this->hasSshAccess();
+    }
+
     /**
      * Servers that are watched around the clock.
      *
@@ -233,6 +247,11 @@ class Server extends Model
     public function sshKey(): BelongsTo
     {
         return $this->belongsTo(SshKey::class);
+    }
+
+    public function jumpSshKey(): BelongsTo
+    {
+        return $this->belongsTo(SshKey::class, 'jump_ssh_key_id');
     }
 
     public function metrics(): HasMany
@@ -342,7 +361,7 @@ class Server extends Model
     {
         return LogOptions::defaults()
             ->useLogName('server')
-            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'server_category_id', 'ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])
+            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'server_category_id', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

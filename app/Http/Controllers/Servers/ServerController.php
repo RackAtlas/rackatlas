@@ -112,6 +112,8 @@ class ServerController extends Controller
                 'uses_agent' => $server->collectsViaAgent(),
                 'ssh_key_name' => $server->sshKey?->name,
                 'ssh_host_fingerprint' => $server->ssh_host_fingerprint,
+                'jump_host' => $server->usesJumpHost() ? $server->jump_host : null,
+                'jump_port' => $server->usesJumpHost() ? $server->jump_port : null,
                 'agent_version' => $server->agent_version,
                 'status' => $server->status->value,
                 'category' => $server->category?->only('id', 'name', 'color'),
@@ -197,6 +199,8 @@ class ServerController extends Controller
                 'username' => null,
                 'ssh_key_name' => null,
                 'ssh_host_fingerprint' => null,
+                'jump_host' => null,
+                'jump_port' => null,
                 'system_info' => null,
                 'category' => null,
             ];
@@ -263,6 +267,12 @@ class ServerController extends Controller
                 'uses_agent' => $server->uses_agent,
                 'has_docker' => $server->has_docker,
                 'ssh_key_id' => $server->ssh_key_id,
+                'jump_host' => $server->jump_host,
+                'jump_port' => $server->jump_port,
+                'jump_username' => $server->jump_username,
+                'jump_auth_type' => $server->jump_auth_type?->value,
+                'jump_ssh_key_id' => $server->jump_ssh_key_id,
+                'jump_host_fingerprint' => $server->jump_host_fingerprint,
                 'server_category_id' => $server->server_category_id,
                 'ssh_host_fingerprint' => $server->ssh_host_fingerprint,
                 'ignored_alerts' => $server->ignored_alerts ?? [],
@@ -285,7 +295,7 @@ class ServerController extends Controller
     {
         $this->authorize('permit', [$server->team, 'servers.edit']);
 
-        $server->forceFill(['ssh_host_fingerprint' => null])->save();
+        $server->forceFill(['ssh_host_fingerprint' => null, 'jump_host_fingerprint' => null])->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('The stored host key was reset.')]);
 
@@ -308,7 +318,19 @@ class ServerController extends Controller
             unset($attributes['password']);
         }
 
-        if ($server->host !== $attributes['host'] || (int) $server->port !== (int) $attributes['port']) {
+        if (($attributes['jump_auth_type'] ?? null) === ServerAuthType::Password->value && empty($attributes['jump_password'])) {
+            unset($attributes['jump_password']);
+        }
+
+        $jumpChanged = $server->jump_host !== ($attributes['jump_host'] ?? null)
+            || (int) $server->jump_port !== (int) ($attributes['jump_port'] ?? null);
+
+        if ($jumpChanged) {
+            $server->jump_host_fingerprint = null;
+        }
+
+        // The same private address behind another jump host is another machine.
+        if ($jumpChanged || $server->host !== $attributes['host'] || (int) $server->port !== (int) $attributes['port']) {
             $server->ssh_host_fingerprint = null;
         }
 
@@ -419,9 +441,31 @@ class ServerController extends Controller
             'report_interval' => (int) ($data['report_interval'] ?? Server::DEFAULT_REPORT_INTERVAL),
             'password' => $usesPassword ? ($data['password'] ?? null) : null,
             'ssh_key_id' => $usesKey ? $data['ssh_key_id'] : null,
+            ...$this->jumpAttributes($data),
             'ignored_alerts' => array_values(array_unique($data['ignored_alerts'] ?? [])) ?: null,
             'file_watch_paths' => $request->fileWatchPaths() ?: null,
             'file_watch_excludes' => $request->fileWatchPaths() !== [] ? $request->fileWatchExcludes() : null,
+        ];
+    }
+
+    /**
+     * The jump host of a server with SSH access, or empty columns when there is none.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function jumpAttributes(array $data): array
+    {
+        $usesJump = $data['auth_type'] !== ServerAuthType::Agent->value && ($data['use_jump_host'] ?? false);
+        $usesKey = $usesJump && $data['jump_auth_type'] === ServerAuthType::Key->value;
+
+        return [
+            'jump_host' => $usesJump ? $data['jump_host'] : null,
+            'jump_port' => $usesJump ? (int) $data['jump_port'] : null,
+            'jump_username' => $usesJump ? $data['jump_username'] : null,
+            'jump_auth_type' => $usesJump ? $data['jump_auth_type'] : null,
+            'jump_password' => $usesJump && ! $usesKey ? ($data['jump_password'] ?? null) : null,
+            'jump_ssh_key_id' => $usesKey ? $data['jump_ssh_key_id'] : null,
         ];
     }
 

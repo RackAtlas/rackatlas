@@ -56,6 +56,9 @@ class ServerRequest extends FormRequest
         // A server with the agent reports by itself, so it needs no address or login.
         $needsAddress = $isDatabase || $this->input('auth_type') !== ServerAuthType::Agent->value;
         $existing = $this->route('server') instanceof Server;
+        $usesJump = ! $isDatabase && $needsAddress && $this->boolean('use_jump_host');
+        $needsJumpPassword = $usesJump && $this->input('jump_auth_type') === ServerAuthType::Password->value
+            && ! ($existing && filled($this->route('server')->jump_password));
 
         return [
             'type' => ['nullable', Rule::enum(ServerType::class)],
@@ -82,8 +85,31 @@ class ServerRequest extends FormRequest
                 'nullable',
                 Rule::exists('ssh_keys', 'id')->where('team_id', $team->id),
             ],
+            ...$this->jumpHostRules($team, $usesJump),
+            'jump_password' => [Rule::requiredIf($needsJumpPassword), 'nullable', 'string', 'max:1000'],
             'file_watch_paths' => ['nullable', 'string', 'max:5000'],
             'file_watch_excludes' => ['nullable', 'string', 'max:5000'],
+        ];
+    }
+
+    /**
+     * The login of the jump host, except for its password.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    protected function jumpHostRules(Team $team, bool $usesJump): array
+    {
+        return [
+            'use_jump_host' => ['nullable', 'boolean'],
+            'jump_host' => [Rule::requiredIf($usesJump), 'nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9._:\-\[\]]+$/'],
+            'jump_port' => [Rule::requiredIf($usesJump), 'nullable', 'integer', 'between:1,65535'],
+            'jump_username' => [Rule::requiredIf($usesJump), 'nullable', 'string', 'max:64', 'regex:/^\S+$/'],
+            'jump_auth_type' => [Rule::requiredIf($usesJump), 'nullable', Rule::in([ServerAuthType::Password->value, ServerAuthType::Key->value])],
+            'jump_ssh_key_id' => [
+                Rule::requiredIf($usesJump && $this->input('jump_auth_type') === ServerAuthType::Key->value),
+                'nullable',
+                Rule::exists('ssh_keys', 'id')->where('team_id', $team->id),
+            ],
         ];
     }
 
@@ -173,6 +199,8 @@ class ServerRequest extends FormRequest
         return [
             'host.regex' => __('Enter a hostname or an IP address without spaces.'),
             'username.regex' => __('The username cannot contain spaces.'),
+            'jump_host.regex' => __('Enter a hostname or an IP address without spaces.'),
+            'jump_username.regex' => __('The username cannot contain spaces.'),
         ];
     }
 }

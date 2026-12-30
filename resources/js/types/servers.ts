@@ -59,8 +59,14 @@ export type ServerFormData = {
     uses_agent: boolean;
     has_docker: boolean;
     ssh_key_id: number | null;
+    jump_host?: string | null;
+    jump_port?: number | null;
+    jump_username?: string | null;
+    jump_auth_type?: "key" | "password" | null;
+    jump_ssh_key_id?: number | null;
     server_category_id: number | null;
     ssh_host_fingerprint?: string | null;
+    jump_host_fingerprint?: string | null;
     ignored_alerts: string[];
     in_maintenance?: boolean;
     watch_enabled?: boolean;

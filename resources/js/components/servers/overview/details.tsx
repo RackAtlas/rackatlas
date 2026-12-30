@@ -30,6 +30,8 @@ export type ServerSettings = Omit<DashboardServer, 'metrics'> & {
     watch_enabled: boolean;
     ssh_key_name: string | null;
     ssh_host_fingerprint: string | null;
+    jump_host: string | null;
+    jump_port: number | null;
     agent_version: string | null;
     created_at: string | null;
 };
@@ -122,6 +124,11 @@ export default function ServerDetails({
                                 server.uses_agent &&
                                 ` · ${t('data from the agent')}`}
                         </Field>
+                        {server.jump_host && (
+                            <Field label={t('Jump host')}>
+                                {server.jump_host}:{server.jump_port}
+                            </Field>
+                        )}
                         <Field label={t('Category')}>
                             {server.category ? (
                                 <span className="inline-flex items-center gap-1.5">

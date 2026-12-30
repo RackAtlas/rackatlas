@@ -11,6 +11,7 @@ use App\Models\SshKey;
 use App\Services\Database\MysqlMetricsCollector;
 use App\Services\Redis\RedisMetricsCollector;
 use App\Services\Ssh\ConnectionTester;
+use App\Services\Ssh\JumpHost;
 use Illuminate\Http\JsonResponse;
 
 class TestConnectionController extends Controller
@@ -56,10 +57,39 @@ class TestConnectionController extends Controller
             return response()->json($mysql->test($data['host'], (int) $data['port'], $data['username'], (string) $password));
         }
 
-        $pinned = $stored !== null && $stored->host === $data['host'] && (int) $stored->port === (int) $data['port']
+        $usesJump = (bool) ($data['use_jump_host'] ?? false);
+        $sameJump = $stored !== null && $stored->jump_host === ($usesJump ? $data['jump_host'] : null)
+            && (! $usesJump || (int) $stored->jump_port === (int) $data['jump_port']);
+        $jump = null;
+
+        if ($usesJump) {
+            $jumpUsesKey = $data['jump_auth_type'] === ServerAuthType::Key->value;
+            $jumpKey = $jumpUsesKey ? SshKey::where('team_id', $team->id)->find($data['jump_ssh_key_id'] ?? null) : null;
+            $jumpPassword = $jumpUsesKey ? null : (($data['jump_password'] ?? null) ?: $stored?->jump_password);
+
+            if ($jumpUsesKey && $jumpKey === null) {
+                return response()->json(['success' => false, 'message' => __('Choose an SSH key for the jump host first.')]);
+            }
+
+            if (! $jumpUsesKey && blank($jumpPassword)) {
+                return response()->json(['success' => false, 'message' => __('Enter the password of the jump host first.')]);
+            }
+
+            $jump = new JumpHost(
+                $data['jump_host'],
+                (int) $data['jump_port'],
+                $data['jump_username'],
+                $jumpPassword,
+                $jumpKey,
+                $sameJump ? $stored->jump_host_fingerprint : null,
+            );
+        }
+
+        // The same private address behind another jump host is another machine.
+        $pinned = $sameJump && $stored->host === $data['host'] && (int) $stored->port === (int) $data['port']
             ? $stored->ssh_host_fingerprint
             : null;
 
-        return response()->json($tester->test($data['host'], (int) $data['port'], $data['username'], $password, $key, $pinned));
+        return response()->json($tester->test($data['host'], (int) $data['port'], $data['username'], $password, $key, $pinned, $jump));
     }
 }

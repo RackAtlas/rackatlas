@@ -44,6 +44,12 @@ class SshKey extends Model
         return $this->hasMany(Server::class);
     }
 
+    /** The servers that use this key to log in to their jump host. */
+    public function jumpServers(): HasMany
+    {
+        return $this->hasMany(Server::class, 'jump_ssh_key_id');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

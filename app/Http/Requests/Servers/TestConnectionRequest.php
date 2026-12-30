@@ -23,7 +23,11 @@ class TestConnectionRequest extends ServerRequest
         $isDatabase = in_array($this->input('type'), [ServerType::Mysql->value, ServerType::Redis->value], true);
         $isRedis = $this->input('type') === ServerType::Redis->value;
 
+        $usesJump = ! $isDatabase && $this->boolean('use_jump_host');
+
         return [
+            ...$this->jumpHostRules($team, $usesJump),
+            'jump_password' => ['nullable', 'string', 'max:1000'],
             'type' => ['nullable', Rule::enum(ServerType::class)],
             'host' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9._:\-\[\]]+$/'],
             'port' => ['required', 'integer', 'between:1,65535'],

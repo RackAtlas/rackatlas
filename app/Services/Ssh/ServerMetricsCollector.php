@@ -6,6 +6,7 @@ use App\Enums\ServerAuthType;
 use App\Enums\ServerErrorType;
 use App\Enums\ServerStatus;
 use App\Exceptions\HostKeyMismatchException;
+use App\Exceptions\JumpHostException;
 use App\Exceptions\MetricsCollectionException;
 use App\Models\Server;
 use App\Models\ServerMetric;
@@ -97,14 +98,28 @@ class ServerMetricsCollector
     {
         $credential = $this->credential($server);
 
+        $jump = JumpHost::forServer($server);
+
         try {
-            $ssh = new $class(PublicHost::resolve($server->host), $server->port, self::CONNECT_TIMEOUT);
+            $tunnel = null;
+
+            if ($jump === null) {
+                $ssh = new $class(PublicHost::resolve($server->host), $server->port, self::CONNECT_TIMEOUT);
+            } else {
+                // Behind a jump host the address is resolved there and may well be a private one.
+                $session = JumpSession::open($jump, self::CONNECT_TIMEOUT);
+                $tunnel = $session->openTunnel($server->host, $server->port, self::CONNECT_TIMEOUT);
+                $ssh = new $class($tunnel, $server->port, self::CONNECT_TIMEOUT);
+            }
+
             $ssh->setTimeout(self::COMMAND_TIMEOUT);
 
             $fingerprint = HostKeyVerifier::fingerprint($ssh);
             HostKeyVerifier::assertTrusted($server->ssh_host_fingerprint, $fingerprint);
 
             $loggedIn = $ssh->login($server->username, $credential);
+        } catch (JumpHostException $e) {
+            throw new MetricsCollectionException($e->type, $e->getMessage());
         } catch (HostKeyMismatchException $e) {
             throw new MetricsCollectionException(ServerErrorType::Connection, $e->getMessage());
         } catch (Throwable $e) {
@@ -125,6 +140,10 @@ class ServerMetricsCollector
 
         if ($server->ssh_host_fingerprint === null) {
             $server->forceFill(['ssh_host_fingerprint' => $fingerprint])->save();
+        }
+
+        if ($jump !== null && $server->jump_host_fingerprint === null) {
+            $server->forceFill(['jump_host_fingerprint' => $session->fingerprint()])->save();
         }
 
         return $ssh;
