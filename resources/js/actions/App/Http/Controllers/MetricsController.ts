@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\MetricsController::index
-* @see app/Http/Controllers/MetricsController.php:18
+* @see app/Http/Controllers/MetricsController.php:19
 * @route '/app/metrics'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

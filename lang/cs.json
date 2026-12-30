@@ -2427,5 +2427,7 @@
     "Back to log in": "Zpět na přihlášení",
     "Debian and Ubuntu on amd64, arm64, armhf and i386, installed from a signed apt repository. Windows 10/11 and Windows Server through PowerShell.": "Debian a Ubuntu na amd64, arm64, armhf a i386, instalace z podepsaného apt repozitáře. Windows 10/11 a Windows Server přes PowerShell.",
     "Every :hours h": "Každých :hours h",
-    "Example for your script": "Příklad pro váš skript"
+    "Example for your script": "Příklad pro váš skript",
+    "Events": "Události",
+    "Processes": "Procesy"
 }

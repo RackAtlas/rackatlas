@@ -222,18 +222,6 @@ export function serverSections(
             title: 'Monitoring',
             icon: Activity,
             tabs: [
-                ...tab('metrics.view', true, {
-                    id: 'metrics',
-                    title: 'Metrics',
-                    icon: Activity,
-                    href: toUrl(metricsIndex(query)),
-                }),
-                ...tab('metrics.view', true, {
-                    id: 'network',
-                    title: 'Network',
-                    icon: Network,
-                    href: toUrl(networkIndex(query)),
-                }),
                 ...tab('logs.view', true, {
                     id: 'logs',
                     title: 'Logs',

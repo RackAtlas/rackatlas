@@ -144,9 +144,9 @@ class MetricRollupTest extends TestCase
         $server = $this->serverWithHistory();
 
         $this->actingAs($server->team->owner)
-            ->get(route('network.index', ['server' => $server->id, 'range' => '30d']))
+            ->get(route('servers.show', ['server' => $server->id, 'range' => '30d']))
             ->assertInertia(fn (Assert $page) => $page
-                ->missing('report')
-                ->loadDeferredProps(fn (Assert $reload) => $reload->where('report.has_data', true)));
+                ->missing('network')
+                ->loadDeferredProps('network', fn (Assert $reload) => $reload->where('network.has_data', true)));
     }
 }

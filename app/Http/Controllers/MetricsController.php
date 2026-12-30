@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Services\Metrics\FleetReport;
 use App\Services\Metrics\MetricsReport;
 use App\Support\DashboardSettings;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,7 +16,7 @@ class MetricsController extends Controller
     /**
      * Detailed history and current state of one server of the current team.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $team = $request->user()->currentTeam();
 
@@ -51,23 +52,16 @@ class MetricsController extends Controller
         /** @var Server|null $server */
         $server = $servers->firstWhere('id', (int) $requested) ?? $servers->first();
 
+        // One server has one page, which shows its metrics and network together.
+        if ($server !== null) {
+            return to_route('servers.show', ['server' => $server->id, 'range' => $range]);
+        }
+
         return Inertia::render('metrics', [
             'team' => $team->only('id', 'name'),
-            'servers' => $servers->map(fn (Server $s) => ['id' => $s->id, 'name' => $s->name])->values(),
-            'server' => $server ? [
-                'id' => $server->id,
-                'name' => $server->name,
-                'status' => $server->status->value,
-                'auth_type' => $server->auth_type->value,
-                'agent_version' => $server->agent_version,
-                'last_seen_at' => $server->last_seen_at?->toIso8601String(),
-            ] : null,
+            'servers' => [],
             'range' => $range,
             'ranges' => array_keys(MetricsReport::RANGES),
-            'thresholds' => DashboardSettings::defaults()['thresholds'],
-            'fleet' => null,
-            'current' => $server ? MetricsReport::current($server) : null,
-            'report' => $server ? Inertia::defer(fn () => (new MetricsReport($server, $range))->build()) : null,
         ]);
     }
 }

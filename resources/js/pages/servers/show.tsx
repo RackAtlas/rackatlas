@@ -1,192 +1,150 @@
-import { Head, Link } from '@inertiajs/react';
-import { Activity, MemoryStick, Pencil } from 'lucide-react';
+import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { MemoryStick, Pencil, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import ServerAgentController from '@/actions/App/Http/Controllers/Servers/ServerAgentController';
-import RecentErrors from '@/components/dashboard/recent-errors';
-import RecentLogs from '@/components/dashboard/recent-logs';
-import { StatusBadge } from '@/components/documents/meta';
+import { ChartCard } from '@/components/metrics/cards';
+import ChartSkeleton from '@/components/metrics/chart-skeleton';
+import LineChart from '@/components/metrics/line-chart';
+import type { ChartSeries } from '@/components/metrics/line-chart';
+import ProcessesPanel from '@/components/metrics/processes-panel';
+import RangePicker from '@/components/metrics/range-picker';
+import ServerDetails from '@/components/servers/overview/details';
+import type {
+    ServerDocuments,
+    ServerSettings,
+} from '@/components/servers/overview/details';
+import ServerDisks from '@/components/servers/overview/disks';
+import ServerEvents from '@/components/servers/overview/events';
+import ServerNetwork from '@/components/servers/overview/network';
+import { RANGE_SECONDS } from '@/components/servers/overview/range';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import {
-    diskPercent,
     evaluateServer,
     formatBytes,
     formatUptime,
     levelDot,
-    memoryPercent,
+    percent,
     timeAgo,
     usageLevel,
 } from '@/lib/dashboard';
+import { findingText } from '@/lib/network';
 import { serverAddress } from '@/lib/server-address';
-import { countryName } from '@/lib/countries';
-import { dotClass } from '@/lib/server-colors';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import {
-    create as createDocument,
-    show as showDocument,
-} from '@/routes/documents';
-import { index as metricsIndex } from '@/routes/metrics';
-import { edit, index as serversIndex } from '@/routes/servers';
+    edit,
+    index as serversIndex,
+    show as serverShow,
+} from '@/routes/servers';
 import type {
     DashboardError,
     DashboardLog,
     DashboardServer,
     DashboardThresholds,
-    DocumentStatus,
+    MetricsCurrent,
     MetricsIncident,
+    MetricsRange,
+    MetricsReport,
+    NetworkReport,
 } from '@/types';
 
-type SystemInfo = {
-    hostname?: string;
-    os?: string;
-    kernel?: string;
-    arch?: string;
-    cpu_model?: string;
-    virtualization?: string;
-    updates?: number;
-    security_updates?: number;
-    reboot_required?: boolean;
-};
-
 type Props = {
-    server: Omit<DashboardServer, 'metrics'> & {
-        metrics:
-            | (NonNullable<DashboardServer['metrics']> & {
-                  net_rx_bps: number | null;
-                  net_tx_bps: number | null;
-              })
-            | null;
-        system_info: SystemInfo | null;
-        in_maintenance: boolean;
-        watch_enabled: boolean;
-        ssh_key_name: string | null;
-        ssh_host_fingerprint: string | null;
-        agent_version: string | null;
-        created_at: string | null;
-    };
+    server: ServerSettings & { metrics: DashboardServer['metrics'] };
     canManage: boolean;
-    documents: {
-        items: { id: number; title: string; status: DocumentStatus }[];
-        canCreate: boolean;
-    } | null;
+    /** False for a member who may see the measurements but not the server itself. */
+    canViewServer: boolean;
+    documents: ServerDocuments;
     thresholds: DashboardThresholds;
     alerts: MetricsIncident[];
     logs: DashboardLog[];
     errors: DashboardError[];
+    range: MetricsRange;
+    ranges: MetricsRange[];
+    /** Null without the permission to see metrics. */
+    current: MetricsCurrent | null;
+    report?: MetricsReport | null;
+    network?: NetworkReport | null;
+    canViewMetrics: boolean;
     generated_at: string;
 };
 
-function Section({
-    title,
-    children,
-}: {
-    title: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <section aria-label={title} className="space-y-2.5">
-            <h2 className="text-base font-semibold">{title}</h2>
-            {children}
-        </section>
-    );
-}
+type Tab = 'disks' | 'network' | 'processes' | 'events' | 'server';
 
-const meterFill = {
-    ok: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    critical: 'bg-red-500',
-} as const;
+const COLOR = {
+    blue: '#3b82f6',
+    amber: '#f59e0b',
+    emerald: '#10b981',
+    violet: '#8b5cf6',
+    rose: '#f43f5e',
+    cyan: '#06b6d4',
+    slate: '#64748b',
+};
 
-const meterText = {
+const DISK_COLORS = [
+    COLOR.blue,
+    COLOR.emerald,
+    COLOR.violet,
+    COLOR.rose,
+    COLOR.cyan,
+    COLOR.amber,
+];
+
+const CHART_HEIGHT = 100;
+
+const levelText = {
     ok: '',
     warning: 'text-warning',
     critical: 'text-danger',
 } as const;
 
-/** One resource: how full it is as a number and a meter, and what that is out of. */
-function MetricTile({
+const levelFill = {
+    ok: 'bg-emerald-500',
+    warning: 'bg-amber-500',
+    critical: 'bg-red-500',
+} as const;
+
+/** One of the figures that answer "how is the server doing right now". */
+function Figure({
     label,
     value,
-    level,
     detail,
+    level = 'ok',
+    fill,
 }: {
     label: string;
-    value: number;
-    level: keyof typeof meterFill;
-    detail: string;
+    value: string;
+    detail?: string;
+    level?: keyof typeof levelText;
+    fill?: number | null;
 }) {
     return (
-        <div className="rounded-xl border bg-card p-4 shadow-xs">
-            <p className="truncate text-sm text-muted-foreground">{label}</p>
-            <p
-                className={cn(
-                    'mt-1.5 text-3xl leading-none font-semibold tabular-nums',
-                    meterText[level],
-                )}
-            >
-                {Math.round(value)}
-                <span className="ml-0.5 text-lg font-medium text-muted-foreground">
-                    %
-                </span>
-            </p>
-            <div
-                className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
-                role="progressbar"
-                aria-valuenow={Math.round(value)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={label}
-            >
-                <div
-                    className={cn(
-                        'h-full rounded-full transition-all',
-                        meterFill[level],
-                    )}
-                    style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-                />
-            </div>
-            <p className="mt-2 truncate font-mono text-xs text-muted-foreground">
-                {detail}
-            </p>
-        </div>
-    );
-}
-
-function Fact({
-    label,
-    mono = false,
-    children,
-}: {
-    label: string;
-    mono?: boolean;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="min-w-0 px-4 py-3">
+        <div className="min-w-0 border-r border-b px-3 py-2">
             <dt className="truncate text-xs text-muted-foreground">{label}</dt>
             <dd
                 className={cn(
-                    'mt-0.5 truncate text-sm font-medium',
-                    mono && 'font-mono font-normal',
+                    'text-lg leading-snug font-semibold tabular-nums',
+                    levelText[level],
                 )}
             >
-                {children}
+                {value}
             </dd>
-        </div>
-    );
-}
-
-function Field({
-    label,
-    children,
-}: {
-    label: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 px-4 py-2.5 text-sm">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 font-medium break-all">{children}</dd>
+            {fill != null && (
+                <dd
+                    className="my-0.5 h-1 overflow-hidden rounded-full bg-muted"
+                    aria-hidden
+                >
+                    <div
+                        className={cn('h-full rounded-full', levelFill[level])}
+                        style={{ width: `${Math.min(100, fill)}%` }}
+                    />
+                </dd>
+            )}
+            {detail && (
+                <dd className="text-xs break-words text-muted-foreground">
+                    {detail}
+                </dd>
+            )}
         </div>
     );
 }
@@ -194,17 +152,39 @@ function Field({
 export default function ServerShow({
     server,
     canManage,
+    canViewServer,
+    canViewMetrics,
     documents,
     thresholds,
     alerts,
     logs,
     errors,
+    range,
+    ranges,
+    current,
+    report,
+    network,
     generated_at,
 }: Props) {
     const { t, locale } = useTranslation();
-    const metrics = server.metrics;
-    const { level } = evaluateServer(server, thresholds, generated_at, t);
+    const [tab, setTab] = useState<Tab>(canViewMetrics ? 'disks' : 'events');
+    // The point of the CPU chart the viewer picked to see which programs were running then.
+    const [selected, setSelected] = useState<number | null>(null);
 
+    usePoll(60000, {
+        only: [
+            'server',
+            'current',
+            'report',
+            'network',
+            'alerts',
+            'logs',
+            'errors',
+            'generated_at',
+        ],
+    });
+
+    const { level } = evaluateServer(server, thresholds, generated_at, t);
     const levelLabel = {
         ok: t('Healthy'),
         warning: t('Warning'),
@@ -214,70 +194,138 @@ export default function ServerShow({
         unknown: t('Not checked yet'),
     }[level];
 
-    const authLabel = {
-        password: t('Password'),
-        key: t('SSH key'),
-        agent: t('Agent'),
-    }[server.auth_type];
-
-    const ignoredLabel: Record<string, string> = {
-        cpu: t('CPU'),
-        ram: t('Memory'),
-        disk: t('Disks'),
-        services: t('Failed services'),
-        logs: t('Critical log entries'),
+    const points = report?.points ?? [];
+    const times = points.map((point) => point.t);
+    const to = Math.floor(
+        new Date(report?.generated_at ?? generated_at).getTime() / 1000,
+    );
+    const chartBase = {
+        times,
+        from: to - RANGE_SECONDS[range],
+        to,
+        gap: (report?.bucket_seconds ?? 60) * 2.5,
+        locale,
+        height: CHART_HEIGHT,
     };
 
-    const alertLabel = (alert: MetricsIncident): string => {
-        if (alert.type === 'offline') {
-            return t('Server was offline');
-        }
+    const pct = (value: number) => `${Math.round(value * 10) / 10}%`;
+    const rate = (value: number) => `${formatBytes(value)}/s`;
 
-        if (alert.key === 'cpu') {
-            return t('High CPU usage');
-        }
+    const limits = (key: 'cpu' | 'ram' | 'disk') => [
+        {
+            value: thresholds[key].warn,
+            color: COLOR.amber,
+            label: t('Warning'),
+        },
+        {
+            value: thresholds[key].critical,
+            color: '#ef4444',
+            label: t('Critical'),
+        },
+    ];
+    const markers = (report?.restarts ?? []).map((time) => ({
+        t: time,
+        label: `${t('Restart')} ${new Date(time * 1000).toLocaleString(locale)}`,
+    }));
 
-        if (alert.key === 'ram') {
-            return t('High memory usage');
-        }
+    const cpu = current?.cpu_percent ?? null;
+    const ram = current
+        ? percent(current.memory_used, current.memory_total)
+        : null;
+    const swap =
+        current && current.swap_total > 0
+            ? percent(current.swap_used, current.swap_total)
+            : null;
+    const worstDisk = current?.disks.length
+        ? current.disks.reduce((worst, disk) =>
+              percent(disk.used_bytes, disk.total_bytes) >
+              percent(worst.used_bytes, worst.total_bytes)
+                  ? disk
+                  : worst,
+          )
+        : null;
+    const diskPct = worstDisk
+        ? percent(worstDisk.used_bytes, worstDisk.total_bytes)
+        : null;
+    const cores = current?.cpu_cores ?? 1;
+    const interfaces = network?.current?.interfaces ?? [];
+    const total = (values: (number | null)[]) =>
+        values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+    const rx = interfaces.length
+        ? total(interfaces.map((item) => item.rx_bps))
+        : (server.metrics?.net_rx_bps ?? null);
+    const tx = interfaces.length
+        ? total(interfaces.map((item) => item.tx_bps))
+        : (server.metrics?.net_tx_bps ?? null);
+    const retrans = network?.current?.retrans_pct ?? null;
+    const connections = network?.current?.tcp_established ?? null;
 
-        if (alert.key.startsWith('forecast:disk:')) {
-            return t('Disk :mount will be full in about :days days', {
-                mount: alert.key.slice(14),
-                days: String(alert.context?.days ?? '?'),
-            });
-        }
+    const diskSeries: ChartSeries[] = Object.entries(report?.disks ?? {}).map(
+        ([mount, series], i) => {
+            const byTime = new Map(series.map((point) => [point.t, point.pct]));
 
-        if (alert.type === 'anomaly') {
-            return t('Unusual behaviour: :metric', {
-                metric: String(alert.context?.metric ?? alert.key),
-            });
-        }
+            return {
+                key: mount,
+                label: mount,
+                color: DISK_COLORS[i % DISK_COLORS.length],
+                values: times.map((time) => byTime.get(time) ?? null),
+            };
+        },
+    );
 
-        if (alert.key.startsWith('disk:')) {
-            return t('Disk :mount almost full', { mount: alert.key.slice(5) });
-        }
+    const peakPoint = points.reduce<(typeof points)[number] | null>(
+        (best, point) =>
+            point.cpu_max !== null &&
+            (best === null || point.cpu_max > (best.cpu_max ?? -1))
+                ? point
+                : best,
+        null,
+    );
+    const shownPoint =
+        selected !== null && times.includes(selected)
+            ? selected
+            : (peakPoint?.t ?? null);
+    const pick = (point: number | null) => {
+        setSelected(point);
 
-        if (alert.key.startsWith('unit:')) {
-            return t('Service :unit has failed', {
-                unit: alert.key.slice(5),
-            });
+        if (point !== null) {
+            setTab('processes');
         }
-
-        return alert.key;
     };
 
-    const ago = (iso: string) => timeAgo(iso, generated_at, locale);
+    const info = server.system_info;
+    const warnings = [
+        server.failed_units.length > 0
+            ? t('Failed services: :units', {
+                  units: server.failed_units.join(', '),
+              })
+            : null,
+        info?.reboot_required ? t('Restart required') : null,
+        info?.security_updates
+            ? t(':count security', { count: info.security_updates })
+            : null,
+        ...(network?.findings ?? []).map((finding) =>
+            findingText(finding, t, locale),
+        ),
+    ].filter((warning): warning is string => warning !== null);
+
+    const tabs: [Tab, string, boolean][] = [
+        ['disks', t('Disks'), canViewMetrics],
+        ['network', t('Network'), canViewMetrics],
+        ['processes', t('Processes'), canViewMetrics],
+        ['events', t('Events'), true],
+        ['server', t('Server'), canViewServer],
+    ];
 
     return (
         <>
             <Head title={server.name} />
 
-            <div className="mx-auto w-full max-w-[100rem] space-y-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                            <h1 className="truncate text-2xl font-semibold">
+            <div className="mx-auto w-full max-w-[100rem] min-w-0 space-y-3 p-4 md:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <h1 className="truncate text-xl font-semibold">
                                 {server.name}
                             </h1>
                             <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium shadow-xs">
@@ -290,25 +338,48 @@ export default function ServerShow({
                                 {levelLabel}
                             </span>
                         </div>
-                        <p className="truncate font-mono text-sm text-muted-foreground">
-                            {serverAddress(server, t('Agent'))}
+                        <p className="truncate text-xs text-muted-foreground">
+                            {[
+                                canViewServer
+                                    ? serverAddress(server, t('Agent'))
+                                    : null,
+                                info?.os,
+                                server.metrics
+                                    ? t('Last data :time', {
+                                          time: timeAgo(
+                                              server.metrics.collected_at,
+                                              generated_at,
+                                              locale,
+                                          ),
+                                      })
+                                    : null,
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline" asChild>
-                            <Link
-                                href={metricsIndex({
-                                    query: { server: server.id },
-                                })}
-                            >
-                                <Activity className="size-4" />
-                                {t('Metrics')}
-                            </Link>
-                        </Button>
+                        {canViewMetrics && (
+                            <RangePicker
+                                range={range}
+                                ranges={ranges}
+                                onChange={(next) =>
+                                    router.get(
+                                        serverShow(server.id),
+                                        { range: next },
+                                        {
+                                            preserveState: true,
+                                            preserveScroll: true,
+                                            replace: true,
+                                        },
+                                    )
+                                }
+                            />
+                        )}
                         {canManage &&
                             (server.auth_type === 'agent' ||
                                 server.uses_agent) && (
-                                <Button variant="outline" asChild>
+                                <Button variant="outline" size="sm" asChild>
                                     <Link
                                         href={ServerAgentController.show(
                                             server.id,
@@ -320,7 +391,7 @@ export default function ServerShow({
                                 </Button>
                             )}
                         {canManage && (
-                            <Button variant="outline" asChild>
+                            <Button variant="outline" size="sm" asChild>
                                 <Link href={edit(server.id)}>
                                     <Pencil className="size-4" />
                                     {t('Edit')}
@@ -330,351 +401,368 @@ export default function ServerShow({
                     </div>
                 </div>
 
-                {server.failed_units.length > 0 && (
-                    <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
-                        {t('Failed services: :units', {
-                            units: server.failed_units.join(', '),
-                        })}
-                    </p>
+                {warnings.length > 0 && (
+                    <ul className="space-y-1 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                        {warnings.map((warning) => (
+                            <li key={warning} className="flex gap-2">
+                                <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                                {warning}
+                            </li>
+                        ))}
+                    </ul>
                 )}
 
-                <Section title={t('Current state')}>
-                    {metrics ? (
-                        <div className="space-y-3">
-                            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-                                <MetricTile
+                {canViewMetrics && (
+                    <>
+                        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+                            <dl className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8">
+                                <Figure
                                     label={t('CPU')}
-                                    value={metrics.cpu_percent}
-                                    level={usageLevel(
-                                        metrics.cpu_percent,
-                                        thresholds.cpu,
-                                    )}
-                                    detail={t(':count cores', {
-                                        count: metrics.cpu_cores,
-                                    })}
+                                    value={cpu === null ? '–' : pct(cpu)}
+                                    detail={t(':count cores', { count: cores })}
+                                    fill={cpu}
+                                    level={
+                                        cpu === null
+                                            ? 'ok'
+                                            : usageLevel(cpu, thresholds.cpu)
+                                    }
                                 />
-                                <MetricTile
+                                <Figure
                                     label={t('Memory')}
-                                    value={memoryPercent(metrics)}
-                                    level={usageLevel(
-                                        memoryPercent(metrics),
-                                        thresholds.ram,
-                                    )}
-                                    detail={`${formatBytes(metrics.memory_used)} / ${formatBytes(metrics.memory_total)}`}
+                                    value={ram === null ? '–' : pct(ram)}
+                                    detail={
+                                        current
+                                            ? `${formatBytes(current.memory_used)} / ${formatBytes(current.memory_total)}${swap === null ? '' : ` · ${t('Swap')} ${pct(swap)}`}`
+                                            : undefined
+                                    }
+                                    fill={ram}
+                                    level={
+                                        ram === null
+                                            ? 'ok'
+                                            : usageLevel(ram, thresholds.ram)
+                                    }
                                 />
-                                {[...metrics.disks]
-                                    .sort(
-                                        (a, b) =>
-                                            diskPercent(b) - diskPercent(a),
-                                    )
-                                    .map((disk) => (
-                                        <MetricTile
-                                            key={disk.mount}
-                                            label={`${t('Disk')} ${disk.mount}`}
-                                            value={diskPercent(disk)}
-                                            level={usageLevel(
-                                                diskPercent(disk),
-                                                thresholds.disk,
-                                            )}
-                                            detail={`${formatBytes(disk.used_bytes)} / ${formatBytes(disk.total_bytes)}`}
-                                        />
-                                    ))}
-                                {metrics.swap_total > 0 && (
-                                    <MetricTile
-                                        label={t('Swap')}
-                                        value={
-                                            (metrics.swap_used /
-                                                metrics.swap_total) *
-                                            100
-                                        }
-                                        level="ok"
-                                        detail={`${formatBytes(metrics.swap_used)} / ${formatBytes(metrics.swap_total)}`}
-                                    />
-                                )}
-                            </div>
-                            <dl className="grid grid-cols-2 divide-x divide-y overflow-hidden rounded-xl border bg-card shadow-xs lg:grid-cols-4 lg:divide-y-0">
-                                <Fact label={t('Network')} mono>
-                                    {metrics.net_rx_bps !== null &&
-                                    metrics.net_tx_bps !== null ? (
-                                        `↓ ${formatBytes(metrics.net_rx_bps)}/s  ↑ ${formatBytes(metrics.net_tx_bps)}/s`
-                                    ) : (
-                                        <span
-                                            className="font-sans text-muted-foreground"
-                                            title={
-                                                server.uses_agent
-                                                    ? t(
-                                                          'no data yet, it needs the agent 1.3.0 or newer',
-                                                      )
-                                                    : t(
-                                                          'only available with the agent',
-                                                      )
-                                            }
-                                        >
-                                            –
-                                        </span>
-                                    )}
-                                </Fact>
-                                <Fact
-                                    label={t('Load average 1 / 5 / 15 min')}
-                                    mono
-                                >
-                                    {metrics.load_1.toFixed(2)}{' '}
-                                    {metrics.load_5.toFixed(2)}{' '}
-                                    {metrics.load_15.toFixed(2)}
-                                </Fact>
-                                <Fact label={t('Uptime')}>
-                                    {formatUptime(metrics.uptime_seconds, t)}
-                                </Fact>
-                                <Fact label={t('Last data')}>
-                                    {ago(metrics.collected_at)}
-                                </Fact>
+                                <Figure
+                                    label={t('Fullest disk')}
+                                    value={
+                                        diskPct === null ? '–' : pct(diskPct)
+                                    }
+                                    detail={
+                                        worstDisk
+                                            ? `${worstDisk.mount} · ${formatBytes(worstDisk.used_bytes)} / ${formatBytes(worstDisk.total_bytes)}`
+                                            : undefined
+                                    }
+                                    fill={diskPct}
+                                    level={
+                                        diskPct === null
+                                            ? 'ok'
+                                            : usageLevel(
+                                                  diskPct,
+                                                  thresholds.disk,
+                                              )
+                                    }
+                                />
+                                <Figure
+                                    label={t('Load average')}
+                                    value={
+                                        current
+                                            ? current.load_1.toFixed(2)
+                                            : '–'
+                                    }
+                                    detail={
+                                        current
+                                            ? t(
+                                                  '5 min :five · 15 min :fifteen',
+                                                  {
+                                                      five: current.load_5.toFixed(
+                                                          2,
+                                                      ),
+                                                      fifteen:
+                                                          current.load_15.toFixed(
+                                                              2,
+                                                          ),
+                                                  },
+                                              )
+                                            : undefined
+                                    }
+                                    level={
+                                        current && current.load_1 / cores >= 1.5
+                                            ? 'critical'
+                                            : current &&
+                                                current.load_1 / cores >= 1
+                                              ? 'warning'
+                                              : 'ok'
+                                    }
+                                />
+                                <Figure
+                                    label={t('Incoming now')}
+                                    value={rx === null ? '–' : rate(rx)}
+                                    detail={
+                                        tx === null
+                                            ? undefined
+                                            : `${t('Outgoing')} ${rate(tx)}`
+                                    }
+                                />
+                                <Figure
+                                    label={t('Connections')}
+                                    value={
+                                        connections === null
+                                            ? '–'
+                                            : connections.toLocaleString(locale)
+                                    }
+                                    detail={
+                                        retrans === null
+                                            ? undefined
+                                            : `${t('Retransmits')} ${retrans.toFixed(2)} %`
+                                    }
+                                    level={
+                                        retrans === null || retrans < 1
+                                            ? 'ok'
+                                            : retrans >= 3
+                                              ? 'critical'
+                                              : 'warning'
+                                    }
+                                />
+                                <Figure
+                                    label={t('Uptime')}
+                                    value={
+                                        current
+                                            ? formatUptime(
+                                                  current.uptime_seconds,
+                                                  t,
+                                              )
+                                            : '–'
+                                    }
+                                    detail={
+                                        report
+                                            ? t(
+                                                  ':count restarts in this period',
+                                                  {
+                                                      count: report.restarts
+                                                          .length,
+                                                  },
+                                              )
+                                            : undefined
+                                    }
+                                />
+                                <Figure
+                                    label={t('Availability')}
+                                    value={
+                                        report?.availability == null
+                                            ? '–'
+                                            : `${report.availability}%`
+                                    }
+                                    detail={
+                                        report?.traffic
+                                            ? `↓ ${formatBytes(report.traffic.rx)} · ↑ ${formatBytes(report.traffic.tx)}`
+                                            : undefined
+                                    }
+                                    level={
+                                        report?.availability == null ||
+                                        report.availability >= 95
+                                            ? 'ok'
+                                            : report.availability < 80
+                                              ? 'critical'
+                                              : 'warning'
+                                    }
+                                />
                             </dl>
                         </div>
-                    ) : (
+
+                        {!report ? (
+                            <ChartSkeleton />
+                        ) : points.length === 0 ? (
+                            <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
+                                {t('No data for this period yet.')}
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                                <ChartCard title={t('CPU usage')}>
+                                    <LineChart
+                                        {...chartBase}
+                                        label={t('CPU usage')}
+                                        selected={shownPoint}
+                                        onSelect={pick}
+                                        max={100}
+                                        formatValue={pct}
+                                        thresholds={limits('cpu')}
+                                        markers={markers}
+                                        series={[
+                                            {
+                                                key: 'cpu_avg',
+                                                label: t('Average'),
+                                                color: COLOR.blue,
+                                                area: true,
+                                                values: points.map(
+                                                    (p) => p.cpu_avg,
+                                                ),
+                                            },
+                                            {
+                                                key: 'cpu_max',
+                                                label: t('Peak'),
+                                                color: COLOR.amber,
+                                                values: points.map(
+                                                    (p) => p.cpu_max,
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </ChartCard>
+                                <ChartCard title={t('Memory usage')}>
+                                    <LineChart
+                                        {...chartBase}
+                                        label={t('Memory usage')}
+                                        max={100}
+                                        formatValue={pct}
+                                        thresholds={limits('ram')}
+                                        markers={markers}
+                                        series={[
+                                            {
+                                                key: 'ram',
+                                                label: t('Memory'),
+                                                color: COLOR.emerald,
+                                                area: true,
+                                                values: points.map(
+                                                    (p) => p.ram_avg,
+                                                ),
+                                            },
+                                            {
+                                                key: 'swap',
+                                                label: t('Swap'),
+                                                color: COLOR.violet,
+                                                values: points.map(
+                                                    (p) => p.swap,
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </ChartCard>
+                                <ChartCard
+                                    title={t('Network traffic')}
+                                    summary={`↓ ${t('Received')} · ↑ ${t('Sent')}`}
+                                >
+                                    <LineChart
+                                        {...chartBase}
+                                        label={t('Network traffic')}
+                                        min={0}
+                                        formatValue={rate}
+                                        markers={markers}
+                                        series={[
+                                            {
+                                                key: 'net_rx',
+                                                label: t('Received'),
+                                                color: COLOR.blue,
+                                                area: true,
+                                                values: points.map(
+                                                    (p) => p.net_rx_avg,
+                                                ),
+                                            },
+                                            {
+                                                key: 'net_tx',
+                                                label: t('Sent'),
+                                                color: COLOR.amber,
+                                                values: points.map(
+                                                    (p) => p.net_tx_avg,
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </ChartCard>
+                                <ChartCard
+                                    title={t('Disk usage')}
+                                    summary={diskSeries
+                                        .map((s) => s.label)
+                                        .join(' · ')}
+                                >
+                                    <LineChart
+                                        {...chartBase}
+                                        label={t('Disk usage')}
+                                        max={100}
+                                        formatValue={pct}
+                                        thresholds={limits('disk')}
+                                        series={diskSeries}
+                                    />
+                                </ChartCard>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                <div
+                    className="flex gap-1 overflow-x-auto border-b"
+                    role="tablist"
+                >
+                    {tabs
+                        .filter(([, , allowed]) => allowed)
+                        .map(([id, label]) => (
+                            <button
+                                key={id}
+                                type="button"
+                                role="tab"
+                                aria-selected={tab === id}
+                                onClick={() => setTab(id)}
+                                className={cn(
+                                    '-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap',
+                                    tab === id
+                                        ? 'border-primary font-medium'
+                                        : 'border-transparent text-muted-foreground hover:text-foreground',
+                                )}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                </div>
+
+                <div role="tabpanel" className="min-w-0">
+                    {tab === 'disks' && current && (
+                        <ServerDisks
+                            current={current}
+                            report={report ?? null}
+                            thresholds={thresholds}
+                        />
+                    )}
+                    {tab === 'disks' && !current && (
                         <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
                             {t('Waiting for the first check…')}
                         </p>
                     )}
-                </Section>
-
-                <div className="grid items-start gap-6 xl:grid-cols-2">
-                    <Section title={t('Server settings')}>
-                        <dl className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
-                            <Field label={t('Address')}>
-                                {serverAddress(server, t('Agent'))}
-                            </Field>
-                            {(server.provider || server.country) && (
-                                <Field label={t('Location')}>
-                                    {[
-                                        server.provider,
-                                        server.country
-                                            ? countryName(
-                                                  server.country,
-                                                  locale,
-                                              )
-                                            : null,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ')}
-                                </Field>
-                            )}
-                            <Field label={t('Authentication')}>
-                                {authLabel}
-                                {server.ssh_key_name &&
-                                    ` · ${server.ssh_key_name}`}
-                                {server.auth_type !== 'agent' &&
-                                    server.uses_agent &&
-                                    ` · ${t('data from the agent')}`}
-                            </Field>
-                            <Field label={t('Category')}>
-                                {server.category ? (
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <span
-                                            className={cn(
-                                                'size-2 rounded-full',
-                                                dotClass(server.category.color),
-                                            )}
-                                        />
-                                        {server.category.name}
-                                    </span>
-                                ) : (
-                                    '–'
-                                )}
-                            </Field>
-                            {server.uses_agent && (
-                                <Field label={t('Agent version')}>
-                                    {server.agent_version ?? '–'}
-                                </Field>
-                            )}
-                            {server.ssh_host_fingerprint && (
-                                <Field label={t('Host key')}>
-                                    <span className="font-mono text-xs">
-                                        {server.ssh_host_fingerprint}
-                                    </span>
-                                </Field>
-                            )}
-                            <Field label={t('Last data')}>
-                                {server.last_seen_at
-                                    ? ago(server.last_seen_at)
-                                    : server.last_checked_at
-                                      ? ago(server.last_checked_at)
-                                      : '–'}
-                            </Field>
-                            <Field label={t('Added')}>
-                                {server.created_at
-                                    ? ago(server.created_at)
-                                    : '–'}
-                            </Field>
-                            <Field label={t('Maintenance')}>
-                                {server.in_maintenance ? t('On') : t('Off')}
-                            </Field>
-                            <Field label={t('Watched around the clock')}>
-                                {server.watch_enabled ? t('On') : t('Off')}
-                            </Field>
-                            <Field label={t('Ignore warnings about')}>
-                                {server.ignored_alerts.length > 0
-                                    ? server.ignored_alerts
-                                          .map(
-                                              (key) => ignoredLabel[key] ?? key,
-                                          )
-                                          .join(', ')
-                                    : t('None')}
-                            </Field>
-                        </dl>
-                    </Section>
-
-                    {server.system_info && (
-                        <Section title={t('System')}>
-                            <dl className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
-                                {(
-                                    [
-                                        [
-                                            'Hostname',
-                                            server.system_info.hostname,
-                                        ],
-                                        [
-                                            'Operating system',
-                                            server.system_info.os,
-                                        ],
-                                        ['Kernel', server.system_info.kernel],
-                                        [
-                                            'Architecture',
-                                            server.system_info.arch,
-                                        ],
-                                        [
-                                            'Processor',
-                                            server.system_info.cpu_model,
-                                        ],
-                                        [
-                                            'Virtualization',
-                                            server.system_info.virtualization,
-                                        ],
-                                    ] as const
-                                )
-                                    .filter(([, value]) => value)
-                                    .map(([label, value]) => (
-                                        <Field key={label} label={t(label)}>
-                                            {value}
-                                        </Field>
-                                    ))}
-                                {server.system_info.updates !== undefined && (
-                                    <Field label={t('Pending updates')}>
-                                        {server.system_info.updates}
-                                        {server.system_info.security_updates
-                                            ? ` (${t(':count security', { count: server.system_info.security_updates })})`
-                                            : ''}
-                                    </Field>
-                                )}
-                                {server.system_info.reboot_required !==
-                                    undefined && (
-                                    <Field label={t('Restart required')}>
-                                        {server.system_info.reboot_required
-                                            ? t('Yes')
-                                            : t('No')}
-                                    </Field>
-                                )}
-                            </dl>
-                        </Section>
+                    {tab === 'network' &&
+                        (network ? (
+                            <ServerNetwork
+                                server={server}
+                                report={network}
+                                range={range}
+                            />
+                        ) : (
+                            <ChartSkeleton />
+                        ))}
+                    {tab === 'processes' && report && (
+                        <ProcessesPanel
+                            serverId={server.id}
+                            from={shownPoint}
+                            seconds={report.bucket_seconds}
+                            agentVersion={server.agent_version}
+                            isPeak={shownPoint === (peakPoint?.t ?? null)}
+                            onShowPeak={() => setSelected(null)}
+                        />
+                    )}
+                    {tab === 'events' && (
+                        <ServerEvents
+                            alerts={alerts}
+                            logs={logs}
+                            errors={errors}
+                            report={report ?? null}
+                            generatedAt={generated_at}
+                        />
+                    )}
+                    {tab === 'server' && (
+                        <ServerDetails
+                            server={server}
+                            documents={documents}
+                            generatedAt={generated_at}
+                        />
                     )}
                 </div>
-
-                {documents && (
-                    <Section title={t('Documentation')}>
-                        {documents.items.length === 0 ? (
-                            <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
-                                {t('This server has no documentation yet.')}{' '}
-                                {documents.canCreate && (
-                                    <Link
-                                        href={createDocument({
-                                            query: {
-                                                template: 'server',
-                                                server: server.id,
-                                            },
-                                        })}
-                                        className="text-primary underline underline-offset-2"
-                                    >
-                                        {t('Write the server overview')}
-                                    </Link>
-                                )}
-                            </p>
-                        ) : (
-                            <>
-                                <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
-                                    {documents.items.map((doc) => (
-                                        <li key={doc.id}>
-                                            <Link
-                                                href={showDocument(doc.id)}
-                                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-muted/40"
-                                            >
-                                                <span className="min-w-0 break-words">
-                                                    {doc.title}
-                                                </span>
-                                                <StatusBadge
-                                                    status={doc.status}
-                                                />
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                                {documents.canCreate && (
-                                    <Link
-                                        href={createDocument({
-                                            query: { server: server.id },
-                                        })}
-                                        className="text-sm text-primary underline underline-offset-2"
-                                    >
-                                        {t('Add a document')}
-                                    </Link>
-                                )}
-                            </>
-                        )}
-                    </Section>
-                )}
-
-                <Section title={t('Recent problems')}>
-                    {alerts.length === 0 ? (
-                        <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
-                            {t('No problems recorded for this server.')}
-                        </p>
-                    ) : (
-                        <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
-                            {alerts.map((alert) => (
-                                <li
-                                    key={alert.id}
-                                    className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-sm"
-                                >
-                                    <span>{alertLabel(alert)}</span>
-                                    {typeof alert.context?.summary ===
-                                        'string' && (
-                                        <span className="order-last mt-1.5 w-full rounded-md bg-muted/50 p-2 text-xs whitespace-pre-line text-muted-foreground">
-                                            {alert.context.summary}
-                                        </span>
-                                    )}
-                                    <span className="text-xs text-muted-foreground">
-                                        {alert.resolved_at
-                                            ? t('Resolved :time', {
-                                                  time: ago(alert.resolved_at),
-                                              })
-                                            : t('Open since :time', {
-                                                  time: ago(alert.opened_at),
-                                              })}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </Section>
-
-                <RecentLogs
-                    logs={logs}
-                    generatedAt={generated_at}
-                    hours={168}
-                />
-                <RecentErrors
-                    errors={errors}
-                    generatedAt={generated_at}
-                    hours={168}
-                />
             </div>
         </>
     );

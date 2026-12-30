@@ -15,6 +15,8 @@ use App\Models\ServerMetric;
 use App\Models\ServerMetricDisk;
 use App\Models\Team;
 use App\Services\Files\FileWatch;
+use App\Services\Metrics\MetricsReport;
+use App\Services\Network\NetworkReport;
 use App\Support\DashboardSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,9 +72,17 @@ class ServerController extends Controller
     /**
      * Everything the app knows about one server: its settings, current state, open problems and latest log entries.
      */
-    public function show(Server $server): Response|RedirectResponse
+    /**
+     * One page for a server: how it is doing, the history of its metrics, its network and its settings.
+     * A member who may see metrics but not servers gets the measurements only.
+     */
+    public function show(Request $request, Server $server): Response|RedirectResponse
     {
-        $this->authorize('permit', [$server->team, 'servers.view']);
+        $canViewServer = $request->user()->can('permit', [$server->team, 'servers.view']);
+        $canViewMetrics = $server->type === ServerType::Server
+            && $request->user()->can('permit', [$server->team, 'metrics.view']);
+
+        abort_unless($canViewServer || $canViewMetrics, 403);
 
         if ($server->isMysql()) {
             return to_route('databases.show', $server);
@@ -82,10 +92,14 @@ class ServerController extends Controller
             return to_route('redis.index');
         }
 
+        $range = $request->validate([
+            'range' => ['nullable', 'in:'.implode(',', array_keys(MetricsReport::RANGES))],
+        ])['range'] ?? '24h';
+
         $server->load(['category', 'sshKey', 'latestMetric.disks']);
         $metric = $server->latestMetric;
 
-        return Inertia::render('servers/show', [
+        $props = [
             'server' => [
                 'id' => $server->id,
                 'name' => $server->name,
@@ -165,7 +179,36 @@ class ServerController extends Controller
                     'occurred_at' => $error->occurred_at->toIso8601String(),
                 ]),
             'generated_at' => now()->toIso8601String(),
-        ]);
+            'canViewServer' => $canViewServer,
+            'canViewMetrics' => $canViewMetrics,
+            'range' => $range,
+            'ranges' => array_keys(MetricsReport::RANGES),
+            'current' => $canViewMetrics ? MetricsReport::current($server) : null,
+        ];
+
+        // Without the permission to see servers, nothing about how this one is set up leaves the app.
+        if (! $canViewServer) {
+            $props['server'] = [
+                ...$props['server'],
+                'provider' => null,
+                'country' => null,
+                'host' => null,
+                'port' => null,
+                'username' => null,
+                'ssh_key_name' => null,
+                'ssh_host_fingerprint' => null,
+                'system_info' => null,
+                'category' => null,
+            ];
+            $props = [...$props, 'documents' => null, 'alerts' => [], 'logs' => [], 'errors' => []];
+        }
+
+        if ($canViewMetrics) {
+            $props['report'] = Inertia::defer(fn () => (new MetricsReport($server, $range))->build(), 'metrics');
+            $props['network'] = Inertia::defer(fn () => (new NetworkReport($server, $range))->build(), 'network');
+        }
+
+        return Inertia::render('servers/show', $props);
     }
 
     /**

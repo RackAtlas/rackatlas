@@ -68,9 +68,7 @@ class FleetMetricsTest extends TestCase
 
         $this->actingAs($team->owner)
             ->get(route('metrics.index', ['server' => $beta->id]))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('server.name', 'beta')
-                ->where('fleet', null));
+            ->assertRedirect(route('servers.show', ['server' => $beta->id, 'range' => '24h']));
     }
 
     public function test_fleet_does_not_include_servers_of_other_teams(): void

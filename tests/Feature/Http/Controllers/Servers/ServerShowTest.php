@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Servers;
 
 use App\Enums\ServerAuthType;
+use App\Enums\TeamRole;
 use App\Models\Server;
 use App\Models\Team;
 use App\Models\User;
@@ -48,5 +49,24 @@ class ServerShowTest extends TestCase
         $server = $this->server(Team::factory()->create());
 
         $this->get(route('servers.show', $server))->assertRedirect(route('login'));
+    }
+
+    public function test_a_member_with_metrics_only_gets_the_measurements_but_not_the_server_settings(): void
+    {
+        $server = $this->server(Team::factory()->create());
+        $member = User::factory()->create();
+        $server->team->members()->attach($member->id, [
+            'role' => TeamRole::Member->value,
+            'permissions' => json_encode(['servers' => 'none', 'metrics' => 'view']),
+        ]);
+
+        $this->actingAs($member)->get(route('servers.show', $server))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canViewServer', false)
+                ->where('server.host', null)
+                ->where('server.username', null)
+                ->where('documents', null)
+                ->where('logs', []));
     }
 }
