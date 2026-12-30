@@ -286,7 +286,7 @@ function SectionNav({
 
     return sections.map((section) => (
         <SidebarGroup key={section.id} className="px-3 py-0 not-first:mt-3">
-            {section.tabs.length > 1 && (
+            {section.tabs.length > 1 && !section.untitled && (
                 <SidebarGroupLabel className={labelClass}>
                     {t(section.title)}
                 </SidebarGroupLabel>

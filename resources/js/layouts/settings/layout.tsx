@@ -5,7 +5,6 @@ import {
     Bot,
     ChevronsUpDown,
     MonitorSmartphone,
-    Server,
     ShieldCheck,
     User,
     Users,
@@ -27,7 +26,6 @@ import { edit as editMcp } from '@/routes/mcp';
 import { edit as editNotifications } from '@/routes/notifications';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import { index as serversIndex } from '@/routes/servers';
 import { index as teamsIndex } from '@/routes/teams';
 import type { NavItem } from '@/types';
 
@@ -76,14 +74,6 @@ const allGroups: { title: string; items: SettingsItem[] }[] = [
                 href: teamsIndex(),
                 icon: Users,
                 description: 'Your teams, their members and invitations',
-            },
-            {
-                title: 'Servers',
-                href: serversIndex(),
-                icon: Server,
-                permission: 'servers.view',
-                description:
-                    'The servers of your team and how they are connected',
             },
             {
                 title: 'Notifications',

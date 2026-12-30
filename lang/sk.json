@@ -2446,5 +2446,6 @@
     "Could not connect to the jump host :host on port :port.": "Nepodarilo sa pripojiť na jump host :host na porte :port.",
     "The jump host rejected the SSH key.": "Jump host odmietol SSH kľúč.",
     "Authentication on the jump host failed. Check the username and password.": "Prihlásenie na jump host zlyhalo. Skontrolujte meno a heslo.",
-    "The jump host could not reach :host on port :port.": "Jump host sa nedostal na :host na porte :port."
+    "The jump host could not reach :host on port :port.": "Jump host sa nedostal na :host na porte :port.",
+    "Last report": "Posledné hlásenie"
 }

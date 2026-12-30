@@ -14,6 +14,7 @@ import {
     Network,
     PackageCheck,
     ScrollText,
+    Server,
     Settings2,
     ShieldCheck,
     UserCog,
@@ -38,7 +39,11 @@ import { index as metricsIndex } from '@/routes/metrics';
 import { index as networkIndex } from '@/routes/network';
 import { index as redisIndex } from '@/routes/redis';
 import { index as serverUsersIndex } from '@/routes/server-users';
-import { edit as serverEdit, show as serverShow } from '@/routes/servers';
+import {
+    edit as serverEdit,
+    index as serversIndex,
+    show as serverShow,
+} from '@/routes/servers';
 import { show as agentShow } from '@/routes/servers/agent';
 import { index as sshKeysIndex } from '@/routes/ssh-keys';
 import { index as updatesIndex } from '@/routes/updates';
@@ -78,6 +83,8 @@ export type ServerSection = {
     title: string;
     icon: LucideIcon;
     tabs: ServerTab[];
+    /** The sidebar shows the links of this section without a heading. */
+    untitled?: boolean;
 };
 
 export const navLevelDot: Record<NavLevel, string> = {
@@ -341,12 +348,21 @@ export function teamSections(
             id: 'overview',
             title: 'Overview',
             icon: LayoutGrid,
-            tabs: item(null, {
-                id: 'overview',
-                title: 'Overview',
-                icon: LayoutGrid,
-                href: toUrl(dashboard()),
-            }),
+            untitled: true,
+            tabs: [
+                ...item(null, {
+                    id: 'overview',
+                    title: 'Overview',
+                    icon: LayoutGrid,
+                    href: toUrl(dashboard()),
+                }),
+                ...item('servers.view', {
+                    id: 'servers',
+                    title: 'Servers',
+                    icon: Server,
+                    href: toUrl(serversIndex()),
+                }),
+            ],
         },
         {
             id: 'monitoring',

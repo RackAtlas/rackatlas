@@ -32,7 +32,7 @@ class ServerController extends Controller
     {
         $team = $request->user()->currentTeam();
 
-        return Inertia::render('settings/servers/index', [
+        return Inertia::render('servers/index', [
             'team' => $team?->only('id', 'name'),
             'canManage' => $team !== null && $request->user()->can('permit', [$team, 'servers.edit']),
             'categories' => $team
@@ -338,7 +338,10 @@ class ServerController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Server updated.')]);
 
-        return $this->afterSave($server);
+        $response = $this->afterSave($server);
+
+        // Saved from a step in the middle of the wizard: stay there, unless a new agent token has to be shown.
+        return $request->boolean('stay') && ! session()->has('agent_token') ? back() : $response;
     }
 
     /**

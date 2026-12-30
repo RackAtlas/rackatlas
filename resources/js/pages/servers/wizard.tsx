@@ -333,7 +333,10 @@ export default function ServerWizard({
             );
     };
 
-    const save = () => {
+    /** `stay` keeps the wizard open after saving, for a quick change in one step. */
+    const save = (stay = false) => {
+        form.transform((data) => ({ ...data, stay }));
+
         const options = {
             onError: (errors: Record<string, string>) => {
                 const first = Object.keys(errors)[0];
@@ -382,7 +385,7 @@ export default function ServerWizard({
                         <li key={item.title}>
                             <button
                                 type="button"
-                                disabled={i > step}
+                                disabled={!editing && i > step}
                                 onClick={() => setStep(i)}
                                 className="w-full text-left disabled:cursor-default"
                             >
@@ -1496,7 +1499,7 @@ export default function ServerWizard({
                     )}
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="sticky bottom-0 z-10 flex items-center justify-between rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur">
                     {step === 0 ? (
                         <Button variant="ghost" asChild>
                             <Link href={index()}>{t("Cancel")}</Link>
@@ -1512,13 +1515,34 @@ export default function ServerWizard({
                     )}
 
                     {step < 2 ? (
-                        <Button type="button" onClick={next}>
-                            {t("Next")}
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button
+                                type="button"
+                                variant={editing ? "outline" : "default"}
+                                onClick={next}
+                            >
+                                {t("Next")}
+                            </Button>
+                            {/* A new server needs the access step first, or it would silently become an agent one. */}
+                            {(editing || step === 1) && (
+                                <Button
+                                    type="button"
+                                    variant={editing ? "default" : "outline"}
+                                    onClick={() => save(editing)}
+                                    disabled={form.processing}
+                                    data-test="save-now-button"
+                                >
+                                    {form.processing && <Spinner />}
+                                    {editing
+                                        ? t("Save changes")
+                                        : t("Add server")}
+                                </Button>
+                            )}
+                        </div>
                     ) : (
                         <Button
                             type="button"
-                            onClick={save}
+                            onClick={() => save()}
                             disabled={form.processing}
                             data-test="save-server-button"
                         >

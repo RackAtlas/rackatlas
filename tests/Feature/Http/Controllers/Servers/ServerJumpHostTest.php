@@ -144,4 +144,17 @@ class ServerJumpHostTest extends TestCase
 
         app(ServerMetricsCollector::class)->connect($server);
     }
+
+    public function test_saving_from_a_step_of_the_wizard_stays_there(): void
+    {
+        $team = Team::factory()->create();
+        $server = $this->createServer($team);
+
+        $this->actingAs($team->owner)
+            ->from(route('servers.edit', $server))
+            ->put(route('servers.update', $server), $this->payload(['name' => 'renamed', 'stay' => true]))
+            ->assertRedirect(route('servers.edit', $server));
+
+        $this->assertSame('renamed', $server->fresh()->name);
+    }
 }
