@@ -3,11 +3,11 @@
   "files": {
     "amd64": {
       "path": "agent/windows/rackatlas-agent-amd64.exe",
-      "sha256": "010cbcd951a0c19133ee2a16d6cad469daab567a26555a9f662a2744dd3718a9"
+      "sha256": "25818d89a43c79f1dff4f0e62b2047875321d8c700b7db306cca568d4cbc8933"
     },
     "arm64": {
       "path": "agent/windows/rackatlas-agent-arm64.exe",
-      "sha256": "6cc52a70d61f4055df286cc32693265378859f9d5758cd7ff8a1348ee68c0532"
+      "sha256": "8a3254b1854ce323067a07695868e4d5528664a9b6ff1d52060e41db7182a805"
     }
   }
 }
