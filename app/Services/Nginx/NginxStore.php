@@ -32,7 +32,7 @@ class NginxStore
         ]])->save();
 
         // Without the time since the previous report (the first one) there is nothing to count yet.
-        if ($data['seconds'] === null || $error !== '') {
+        if ($data['seconds'] === null || ($error !== '' && $data['sites'] === [])) {
             return;
         }
 

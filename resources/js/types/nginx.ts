@@ -47,15 +47,15 @@ export type NginxReport = {
     };
     sites: NginxSite[];
     tops: Record<
-        | "url"
-        | "ip"
-        | "agent"
-        | "referrer"
-        | "method"
-        | "code"
-        | "notfound"
-        | "servererror"
-        | "slow",
+        | 'url'
+        | 'ip'
+        | 'agent'
+        | 'referrer'
+        | 'method'
+        | 'code'
+        | 'notfound'
+        | 'servererror'
+        | 'slow',
         NginxTopRow[]
     >;
     has_data: boolean;

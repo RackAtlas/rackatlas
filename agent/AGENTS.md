@@ -97,7 +97,8 @@ flag in `$STATE_DIR/nginx-enabled` and from the next run on adds the sections `N
 `App\Services\Nginx\NginxParser`) and `NGINX_ERROR`. It reads only the new lines of the access and error logs; the
 positions (`nginx-offsets`) move on after 2xx. Only counts and the most frequent values are sent, never log lines, and
 URLs are cut at `?`. The agent user needs `sudo usermod -aG adm rackatlas-agent` (the admin's decision, not the
-package's). `NGINX_LOGS` and `NGINX_STATUS` (stub_status) are optional keys of `agent.conf`. The section is capped at
+package's). Logs of aaPanel in `/www/wwwlogs` are found too; they belong to `www`, so they need an ACL (`setfacl`)
+instead of the group. `NGINX_LOGS` and `NGINX_STATUS` (stub_status) are optional keys of `agent.conf`. The section is capped at
 70 KB. The Windows agent and SSH collection do not read nginx.
 
 ## Releasing a new version

@@ -2480,5 +2480,7 @@
     "Response codes": "Návratové kódy",
     "Methods": "Metody",
     "Latest nginx errors": "Poslední chyby nginx",
-    "Nothing in this range": "V tomto období nic"
+    "Nothing in this range": "V tomto období nic",
+    "Logs in /var/log/nginx:": "Logy ve /var/log/nginx:",
+    "Logs in /www/wwwlogs (aaPanel):": "Logy ve /www/wwwlogs (aaPanel):"
 }

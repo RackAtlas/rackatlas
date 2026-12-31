@@ -1,23 +1,23 @@
-import { Head, Link, router, usePoll } from "@inertiajs/react";
-import { Globe } from "lucide-react";
-import { ChartCard, Tile, TileStrip } from "@/components/metrics/cards";
-import ChartSkeleton from "@/components/metrics/chart-skeleton";
-import LineChart from "@/components/metrics/line-chart";
-import type { ChartSeries } from "@/components/metrics/line-chart";
-import RangePicker from "@/components/metrics/range-picker";
-import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/hooks/use-translation";
-import { formatBytes, timeAgo } from "@/lib/dashboard";
-import { cn } from "@/lib/utils";
-import { index, update } from "@/routes/nginx";
-import { show as agentShow } from "@/routes/servers/agent";
+import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { Globe } from 'lucide-react';
+import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
+import ChartSkeleton from '@/components/metrics/chart-skeleton';
+import LineChart from '@/components/metrics/line-chart';
+import type { ChartSeries } from '@/components/metrics/line-chart';
+import RangePicker from '@/components/metrics/range-picker';
+import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
+import { formatBytes, timeAgo } from '@/lib/dashboard';
+import { cn } from '@/lib/utils';
+import { index, update } from '@/routes/nginx';
+import { show as agentShow } from '@/routes/servers/agent';
 import type {
     MetricsRange,
     NginxOverviewRow,
     NginxReport,
     NginxServer,
     NginxTopRow,
-} from "@/types";
+} from '@/types';
 
 type Props = {
     team: { id: number; name: string } | null;
@@ -31,20 +31,20 @@ type Props = {
 };
 
 const RANGE_SECONDS: Record<MetricsRange, number> = {
-    "1h": 3600,
-    "6h": 21600,
-    "24h": 86400,
-    "7d": 604800,
-    "30d": 2592000,
+    '1h': 3600,
+    '6h': 21600,
+    '24h': 86400,
+    '7d': 604800,
+    '30d': 2592000,
 };
 
 const COLORS = {
-    ok: "#10b981",
-    redirect: "#3b82f6",
-    client: "#f59e0b",
-    server: "#ef4444",
-    traffic: "#8b5cf6",
-    bots: "#a1a1aa",
+    ok: '#10b981',
+    redirect: '#3b82f6',
+    client: '#f59e0b',
+    server: '#ef4444',
+    traffic: '#8b5cf6',
+    bots: '#a1a1aa',
 };
 
 const share = (part: number, whole: number) =>
@@ -53,7 +53,7 @@ const share = (part: number, whole: number) =>
 export default function Nginx({
     team,
     canManage = false,
-    range = "24h",
+    range = '24h',
     ranges = [],
     site = null,
     server = null,
@@ -61,13 +61,13 @@ export default function Nginx({
     report,
 }: Props) {
     const { t, locale } = useTranslation();
-    usePoll(30000, { only: ["report", "server", "servers"] });
+    usePoll(30000, { only: ['report', 'server', 'servers'] });
 
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const percent = (value: number) => `${number.format(value)} %`;
     const seconds = (value: number | null) =>
         value === null
-            ? "–"
+            ? '–'
             : value < 1
               ? `${Math.round(value * 1000)} ms`
               : `${number.format(value)} s`;
@@ -104,19 +104,19 @@ export default function Nginx({
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div className="min-w-0">
                         <h1 className="text-2xl font-semibold">
-                            {server ? `Nginx · ${server.name}` : "Nginx"}
+                            {server ? `Nginx · ${server.name}` : 'Nginx'}
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             {server?.info
                                 ? [
                                       server.info.version,
                                       server.info.state,
-                                      `${t("Last report")}: ${timeAgo(server.info.checked_at, new Date().toISOString(), locale)}`,
+                                      `${t('Last report')}: ${timeAgo(server.info.checked_at, new Date().toISOString(), locale)}`,
                                   ]
                                       .filter(Boolean)
-                                      .join(" · ")
+                                      .join(' · ')
                                 : t(
-                                      "Traffic of the websites, read from the access logs by the agent",
+                                      'Traffic of the websites, read from the access logs by the agent',
                                   )}
                         </p>
                     </div>
@@ -128,7 +128,7 @@ export default function Nginx({
                                     size="sm"
                                     onClick={() => toggle(false)}
                                 >
-                                    {t("Switch off")}
+                                    {t('Switch off')}
                                 </Button>
                             )}
                             <RangePicker
@@ -159,17 +159,22 @@ export default function Nginx({
                             <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                                 {server.outdated
                                     ? t(
-                                          "This server needs the RackAtlas agent 1.15 or newer (sudo apt update && sudo apt upgrade).",
+                                          'This server needs the RackAtlas agent 1.15 or newer (sudo apt update && sudo apt upgrade).',
                                       )
                                     : server.info?.error}
                             </p>
+                        )}
+                        {!server.outdated && server.info?.error && (
+                            <div className="space-y-3 rounded-xl border bg-card p-4 text-sm shadow-xs">
+                                <AccessCommands />
+                            </div>
                         )}
                         {!report ? (
                             <ChartSkeleton />
                         ) : !report.has_data ? (
                             <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                                 {t(
-                                    "No traffic yet. The first numbers arrive two reports after switching on.",
+                                    'No traffic yet. The first numbers arrive two reports after switching on.',
                                 )}
                             </p>
                         ) : (
@@ -207,7 +212,7 @@ function Overview({
     if (servers.length === 0) {
         return (
             <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                {t("Nginx monitoring needs a server with the RackAtlas agent.")}
+                {t('Nginx monitoring needs a server with the RackAtlas agent.')}
             </p>
         );
     }
@@ -217,12 +222,12 @@ function Overview({
             <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                     <tr className="border-b text-left">
-                        <th className="p-3 font-medium">{t("Server")}</th>
+                        <th className="p-3 font-medium">{t('Server')}</th>
                         <th className="p-3 text-right font-medium">
-                            {t("Requests")} ({range})
+                            {t('Requests')} ({range})
                         </th>
                         <th className="p-3 text-right font-medium">
-                            {t("Transferred")}
+                            {t('Transferred')}
                         </th>
                         <th className="p-3 text-right font-medium">4xx</th>
                         <th className="p-3 text-right font-medium">5xx</th>
@@ -241,38 +246,66 @@ function Overview({
                                 </button>
                                 <span className="ml-2 text-xs text-muted-foreground">
                                     {!row.enabled
-                                        ? t("Off")
+                                        ? t('Off')
                                         : (row.error ?? row.state)}
                                 </span>
                             </td>
                             <td className="p-3 text-right tabular-nums">
                                 {row.enabled
                                     ? number.format(row.requests)
-                                    : "–"}
+                                    : '–'}
                             </td>
                             <td className="p-3 text-right tabular-nums">
-                                {row.enabled ? formatBytes(row.bytes) : "–"}
+                                {row.enabled ? formatBytes(row.bytes) : '–'}
                             </td>
                             <td className="p-3 text-right tabular-nums">
                                 {row.enabled
                                     ? number.format(row.status_4xx)
-                                    : "–"}
+                                    : '–'}
                             </td>
                             <td
                                 className={cn(
-                                    "p-3 text-right tabular-nums",
-                                    row.status_5xx > 0 && "text-danger",
+                                    'p-3 text-right tabular-nums',
+                                    row.status_5xx > 0 && 'text-danger',
                                 )}
                             >
                                 {row.enabled
                                     ? number.format(row.status_5xx)
-                                    : "–"}
+                                    : '–'}
                             </td>
                         </tr>
                     ))}
                 </tbody>
             </table>
         </div>
+    );
+}
+
+const ADM_COMMANDS = 'sudo usermod -aG adm rackatlas-agent';
+
+const PANEL_COMMANDS = `sudo apt install -y acl
+sudo setfacl -R -m u:rackatlas-agent:rX /www/wwwlogs
+sudo setfacl -d -m u:rackatlas-agent:rX /www/wwwlogs`;
+
+/** The logs of a plain nginx belong to the group adm, those of a panel to its own user. */
+function AccessCommands() {
+    const { t } = useTranslation();
+
+    return (
+        <>
+            <p className="text-muted-foreground">
+                {t('Logs in /var/log/nginx:')}
+            </p>
+            <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
+                {ADM_COMMANDS}
+            </pre>
+            <p className="text-muted-foreground">
+                {t('Logs in /www/wwwlogs (aaPanel):')}
+            </p>
+            <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
+                {PANEL_COMMANDS}
+            </pre>
+        </>
     );
 }
 
@@ -293,21 +326,19 @@ function Setup({
             <div className="flex items-center gap-3">
                 <Globe className="size-6 text-muted-foreground" />
                 <h2 className="text-base font-semibold">
-                    {t("Monitor nginx on this server")}
+                    {t('Monitor nginx on this server')}
                 </h2>
             </div>
             <p className="text-muted-foreground">
                 {t(
-                    "The agent sums up the access logs: requests, transferred data, response codes, addresses of visitors, pages and browsers. Log lines and URL parameters are not sent. Addresses of visitors are personal data and are kept for 14 days.",
+                    'The agent sums up the access logs: requests, transferred data, response codes, addresses of visitors, pages and browsers. Log lines and URL parameters are not sent. Addresses of visitors are personal data and are kept for 14 days.',
                 )}
             </p>
-            <p>{t("1. Allow the agent to read the logs (on the server):")}</p>
-            <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
-                sudo usermod -aG adm rackatlas-agent
-            </pre>
+            <p>{t('1. Allow the agent to read the logs (on the server):')}</p>
+            <AccessCommands />
             <p>
                 {t(
-                    "2. Optional: add rt=$request_time and host=$host to the end of log_format to see response times and domains.",
+                    '2. Optional: add rt=$request_time and host=$host to the end of log_format to see response times and domains.',
                 )}
             </p>
             <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
@@ -318,17 +349,17 @@ access_log /var/log/nginx/access.log rackatlas;`}
             </pre>
             <p className="text-muted-foreground">
                 {t(
-                    "Optional: set NGINX_STATUS in /etc/rackatlas-agent/agent.conf to the address of stub_status to see open connections.",
+                    'Optional: set NGINX_STATUS in /etc/rackatlas-agent/agent.conf to the address of stub_status to see open connections.',
                 )}
             </p>
             <div className="flex flex-wrap gap-2">
                 {canManage && (
-                    <Button onClick={onEnable}>{t("Switch on")}</Button>
+                    <Button onClick={onEnable}>{t('Switch on')}</Button>
                 )}
                 {server.outdated && canManage && (
                     <Button variant="outline" asChild>
                         <Link href={agentShow(server.id)}>
-                            {t("Update the agent")}
+                            {t('Update the agent')}
                         </Link>
                     </Button>
                 )}
@@ -375,7 +406,7 @@ function Detail({
         />
     );
     const line = (
-        key: keyof NginxReport["points"][number],
+        key: keyof NginxReport['points'][number],
         label: string,
         color: string,
         area = false,
@@ -391,10 +422,10 @@ function Detail({
     const clientErrors = share(totals.status_4xx, totals.requests);
     const stub = server.info?.stub;
     const statusLines = [
-        line("status_2xx", "2xx", COLORS.ok, true),
-        line("status_3xx", "3xx", COLORS.redirect),
-        line("status_4xx", "4xx", COLORS.client),
-        line("status_5xx", "5xx", COLORS.server),
+        line('status_2xx', '2xx', COLORS.ok, true),
+        line('status_3xx', '3xx', COLORS.redirect),
+        line('status_4xx', '4xx', COLORS.client),
+        line('status_5xx', '5xx', COLORS.server),
     ];
 
     return (
@@ -404,12 +435,12 @@ function Detail({
                     {[null, ...report.sites.map((item) => item.site)].map(
                         (item) => (
                             <Button
-                                key={item ?? ""}
+                                key={item ?? ''}
                                 size="sm"
-                                variant={item === site ? "default" : "outline"}
+                                variant={item === site ? 'default' : 'outline'}
                                 onClick={() => onSite(item)}
                             >
-                                {item ?? t("All sites")}
+                                {item ?? t('All sites')}
                             </Button>
                         ),
                     )}
@@ -418,47 +449,47 @@ function Detail({
 
             <TileStrip className="sm:grid-cols-3 xl:grid-cols-6">
                 <Tile
-                    title={t("Requests")}
+                    title={t('Requests')}
                     value={number.format(totals.requests)}
                     detail={`${number.format(totals.requests / RANGE_SECONDS[range])} /s`}
                 />
                 <Tile
-                    title={t("Transferred")}
+                    title={t('Transferred')}
                     value={formatBytes(totals.bytes)}
                 />
                 <Tile
-                    title={t("Server errors (5xx)")}
+                    title={t('Server errors (5xx)')}
                     value={percent(errors)}
                     detail={number.format(totals.status_5xx)}
                     level={
                         errors >= 5
-                            ? "critical"
+                            ? 'critical'
                             : errors >= 1
-                              ? "warning"
-                              : "ok"
+                              ? 'warning'
+                              : 'ok'
                     }
                 />
                 <Tile
-                    title={t("Client errors (4xx)")}
+                    title={t('Client errors (4xx)')}
                     value={percent(clientErrors)}
                     detail={number.format(totals.status_4xx)}
-                    level={clientErrors >= 20 ? "warning" : "ok"}
+                    level={clientErrors >= 20 ? 'warning' : 'ok'}
                 />
                 <Tile
-                    title={t("Response time")}
+                    title={t('Response time')}
                     value={seconds(totals.time_avg)}
                     detail={
                         totals.time_avg === null
-                            ? t("Needs rt=$request_time in the log")
+                            ? t('Needs rt=$request_time in the log')
                             : `max ${seconds(totals.time_max)} · ≥ 1 s: ${number.format(totals.slow)}`
                     }
                 />
                 <Tile
-                    title={t("Bots and scripts")}
+                    title={t('Bots and scripts')}
                     value={percent(share(totals.bots, totals.requests))}
                     detail={
                         stub
-                            ? `${t("Open connections")}: ${stub.active} (R ${stub.reading} / W ${stub.writing} / ${t("idle")} ${stub.waiting})`
+                            ? `${t('Open connections')}: ${stub.active} (R ${stub.reading} / W ${stub.writing} / ${t('idle')} ${stub.waiting})`
                             : number.format(totals.bots)
                     }
                 />
@@ -467,7 +498,7 @@ function Detail({
             {!!server.info?.skipped && (
                 <p className="text-xs text-muted-foreground">
                     {t(
-                        "The last report skipped :size of logs, because there was too much of it.",
+                        'The last report skipped :size of logs, because there was too much of it.',
                         { size: formatBytes(server.info.skipped) },
                     )}
                 </p>
@@ -475,32 +506,32 @@ function Detail({
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <ChartCard
-                    title={t("Requests per second")}
+                    title={t('Requests per second')}
                     legend={statusLines}
                 >
-                    {chart(statusLines, t("Requests per second"))}
+                    {chart(statusLines, t('Requests per second'))}
                 </ChartCard>
-                <ChartCard title={t("Traffic per second")}>
+                <ChartCard title={t('Traffic per second')}>
                     {chart(
-                        [line("bytes", t("Sent"), COLORS.traffic, true)],
-                        t("Traffic per second"),
+                        [line('bytes', t('Sent'), COLORS.traffic, true)],
+                        t('Traffic per second'),
                         {
                             format: (value: number) => formatBytes(value),
                         } as Intl.NumberFormat,
                     )}
                 </ChartCard>
                 {totals.time_avg !== null && (
-                    <ChartCard title={`${t("Response time")} (s)`}>
+                    <ChartCard title={`${t('Response time')} (s)`}>
                         {chart(
                             [
                                 line(
-                                    "time_avg",
-                                    t("Average"),
+                                    'time_avg',
+                                    t('Average'),
                                     COLORS.redirect,
                                     true,
                                 ),
                             ],
-                            t("Response time"),
+                            t('Response time'),
                             new Intl.NumberFormat(locale, {
                                 maximumFractionDigits: 3,
                             }),
@@ -508,70 +539,70 @@ function Detail({
                     </ChartCard>
                 )}
                 {points.some((point) => point.connections !== null) && (
-                    <ChartCard title={t("Open connections")}>
+                    <ChartCard title={t('Open connections')}>
                         {chart(
                             [
                                 line(
-                                    "connections",
-                                    t("Open connections"),
+                                    'connections',
+                                    t('Open connections'),
                                     COLORS.ok,
                                     true,
                                 ),
                             ],
-                            t("Open connections"),
+                            t('Open connections'),
                         )}
                     </ChartCard>
                 )}
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <TopList title={t("Pages")} rows={tops.url} number={number} />
+                <TopList title={t('Pages')} rows={tops.url} number={number} />
                 <TopList
-                    title={t("Visitor addresses")}
+                    title={t('Visitor addresses')}
                     rows={tops.ip}
                     number={number}
                 />
                 <TopList
-                    title={t("Browsers and bots")}
+                    title={t('Browsers and bots')}
                     rows={tops.agent}
                     number={number}
                 />
                 <TopList
-                    title={t("Server errors (5xx)")}
+                    title={t('Server errors (5xx)')}
                     rows={tops.servererror}
                     number={number}
                 />
                 <TopList
-                    title={t("Not found (404)")}
+                    title={t('Not found (404)')}
                     rows={tops.notfound}
                     number={number}
                 />
                 {totals.timed_requests > 0 && (
                     <TopList
-                        title={t("Slow pages (1 s and more)")}
+                        title={t('Slow pages (1 s and more)')}
                         rows={tops.slow}
                         number={number}
                     />
                 )}
                 <TopList
-                    title={t("Referrers")}
+                    title={t('Referrers')}
                     rows={tops.referrer}
                     number={number}
                 />
                 <TopList
-                    title={t("Response codes")}
+                    title={t('Response codes')}
                     rows={tops.code}
                     number={number}
                 />
                 <TopList
-                    title={t("Methods")}
+                    title={t('Methods')}
                     rows={tops.method}
                     number={number}
                 />
             </div>
 
             {!!server.info?.errors.length && (
-                <ChartCard title={t("Latest nginx errors")}>
+                <ChartCard title={t('Latest nginx errors')}>
                     <ul className="space-y-1 text-xs">
                         {server.info.errors.map((error, i) => (
                             <li key={i} className="flex gap-2">
@@ -609,7 +640,7 @@ function TopList({
         <ChartCard title={title}>
             {rows.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                    {t("Nothing in this range")}
+                    {t('Nothing in this range')}
                 </p>
             ) : (
                 <ul className="space-y-0.5 text-xs">
@@ -641,5 +672,5 @@ function TopList({
 }
 
 Nginx.layout = {
-    breadcrumbs: [{ title: "Nginx", href: index() }],
+    breadcrumbs: [{ title: 'Nginx', href: index() }],
 };

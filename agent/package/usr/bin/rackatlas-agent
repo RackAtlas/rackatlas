@@ -713,6 +713,8 @@ NGINX_LAST="$STATE_DIR/nginx-last"
 NGINX_MAX_BYTES=8388608
 NGINX_TOTAL_BYTES=33554432
 NGINX_TOP=30
+# Where hosting panels (aaPanel) keep the logs, next to the usual /var/log/nginx.
+NGINX_PANEL_DIR="${RACKATLAS_PANEL_LOGS:-/www/wwwlogs}"
 
 # Appends the bytes <from>..<to> of a log to the chunk, without the line that is still being written.
 # Sets NG_END to the position up to which the log was taken.
@@ -891,10 +893,11 @@ nginx_section() {
   : > "$TMP.nginx-tops"
   readable=0
   found=0
+  panel_readable=0
   index=0
   # The configured globs, split into words and expanded here.
   # shellcheck disable=SC2086
-  set -- ${NGINX_LOGS:-/var/log/nginx/*.log}
+  set -- ${NGINX_LOGS:-/var/log/nginx/*.log "$NGINX_PANEL_DIR"/*.log}
   files=""
   nl='
 '
@@ -903,12 +906,13 @@ nginx_section() {
     found=1
     [ -r "$log" ] || continue
     readable=1
+    case "$log" in "$NGINX_PANEL_DIR"/*) panel_readable=1 ;; esac
     name="${log##*/}"
     case "$name" in
       *error*) nginx_read "$log" "$TMP.nginx-errors"; continue ;;
     esac
+    [ "$index" -lt 40 ] || continue
     index=$((index + 1))
-    [ "$index" -le 40 ] || break
     name="$(printf '%s\n' "${name%.log}" | sed 's/[._-]*access[._-]*//' | tr -c 'A-Za-z0-9._\n-' '_')"
     : > "$TMP.nginx-chunk$index"
     nginx_read "$log" "$TMP.nginx-chunk$index"
@@ -935,12 +939,27 @@ EOF
     nginx_errors "$TMP.nginx-errors"
   fi
 
-  if [ "$readable" = 0 ]; then
+  # On a server with a panel the websites log there, so a readable /var/log/nginx alone is not enough.
+  blocked=0
+  if [ -z "$NGINX_LOGS" ] && [ "$panel_readable" = 0 ] && [ -d "$NGINX_PANEL_DIR" ]; then
+    if [ ! -r "$NGINX_PANEL_DIR" ] || [ ! -x "$NGINX_PANEL_DIR" ]; then
+      blocked=1
+    else
+      for log in "$NGINX_PANEL_DIR"/*.log; do
+        [ -e "$log" ] && blocked=1
+      done
+    fi
+  fi
+
+  if [ "$blocked" = 1 ]; then
+    echo '###NGINX_ERROR'
+    echo "The agent may not read the nginx logs in $NGINX_PANEL_DIR. Run on the server: sudo setfacl -R -m u:rackatlas-agent:rX $NGINX_PANEL_DIR"
+  elif [ "$readable" = 0 ]; then
     echo '###NGINX_ERROR'
     if [ "$found" = 1 ] || { [ -d /var/log/nginx ] && [ ! -r /var/log/nginx ]; }; then
       echo 'The agent may not read the nginx logs. Run on the server: sudo usermod -aG adm rackatlas-agent'
     else
-      echo 'No nginx logs found in /var/log/nginx (set NGINX_LOGS in agent.conf if they are elsewhere).'
+      echo 'No nginx logs found in /var/log/nginx or /www/wwwlogs (set NGINX_LOGS in agent.conf if they are elsewhere).'
     fi
   fi
 }

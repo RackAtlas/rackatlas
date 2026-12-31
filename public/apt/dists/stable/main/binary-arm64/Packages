@@ -1,4 +1,21 @@
 Package: rackatlas-agent
+Version: 1.16.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: curl, systemd, coreutils, adduser
+Maintainer: RackAtlas <noreply@localhost>
+Description: RackAtlas monitoring agent
+ Sends CPU, memory and disk usage, the busiest processes and serious log entries to RackAtlas once
+ a minute over HTTPS. Nothing connects into the server.
+Installed-Size: 45
+Filename: pool/main/r/rackatlas-agent/rackatlas-agent_1.16.0_all.deb
+Size: 17248
+MD5sum: 67fd0c5c6d3259045d602ed66ce32215
+SHA1: 7b3b2bc61fc5fea6a7367991143d12d47be6ff5f
+SHA256: f3a9ab78257408d6b9a2031e533059fbd7635ba6e02cd849b53c47fe41fd87f8
+
+Package: rackatlas-agent
 Version: 1.15.0
 Section: admin
 Priority: optional

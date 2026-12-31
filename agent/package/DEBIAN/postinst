@@ -24,7 +24,7 @@ case "$1" in
 # REDIS_TLS=1
 #
 # Optional, for Nginx switched on in RackAtlas (needs: sudo usermod -aG adm rackatlas-agent).
-# NGINX_LOGS=/var/log/nginx/*.log
+# NGINX_LOGS=/var/log/nginx/*.log /www/wwwlogs/*.log
 # NGINX_STATUS=http://127.0.0.1/nginx_status
 CONF
     fi
