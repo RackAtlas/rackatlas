@@ -10,6 +10,8 @@ export type NginxPoint = {
     time_avg: number | null;
     time_max: number | null;
     connections: number | null;
+    peak: number | null;
+    ips: number | null;
 };
 
 export type NginxTopRow = {
@@ -44,6 +46,8 @@ export type NginxReport = {
         slow: number;
         time_avg: number | null;
         time_max: number | null;
+        peak: number | null;
+        ips: number | null;
     };
     sites: NginxSite[];
     tops: Record<
@@ -55,7 +59,8 @@ export type NginxReport = {
         | 'code'
         | 'notfound'
         | 'servererror'
-        | 'slow',
+        | 'slow'
+        | 'country',
         NginxTopRow[]
     >;
     has_data: boolean;
@@ -94,4 +99,23 @@ export type NginxOverviewRow = {
     bytes: number;
     status_4xx: number;
     status_5xx: number;
+};
+
+export type NginxLoad = {
+    now_rps: number | null;
+    usual_rps: number | null;
+    address: { ip: string; requests: number; share: number } | null;
+    alerts: {
+        key: string;
+        context: Record<string, string | number> | null;
+        opened_at: string;
+    }[];
+    tcp: {
+        t: number;
+        new_connections: number | null;
+        syn_recv: number | null;
+        conntrack_pct: number | null;
+    }[];
+    packets: { t: number; value: number }[];
+    cpu: { t: number; value: number | null }[];
 };

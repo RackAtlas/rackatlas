@@ -12,6 +12,7 @@ enum AlertType: string
     case Redis = 'redis';
     case Anomaly = 'anomaly';
     case Files = 'files';
+    case Web = 'web';
 
     /**
      * The column of the notification preferences that switches this kind of alert on or off.
@@ -21,7 +22,7 @@ enum AlertType: string
         return match ($this) {
             self::Offline => 'notify_offline',
             self::Resource => 'notify_resources',
-            self::Service => 'notify_services',
+            self::Service, self::Web => 'notify_services',
             self::Log => 'notify_logs',
             self::Database => 'notify_database',
             self::Redis => 'notify_redis',

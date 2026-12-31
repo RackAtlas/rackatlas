@@ -58,9 +58,12 @@ class NginxReport
     {
         $epoch = MetricsReport::epoch('collected_at');
 
+        // For one site its own values, otherwise those of the whole server.
+        [$peak, $ips] = $this->site === null ? ['total_peak', 'total_ips'] : ['peak', 'ips'];
+
         $moments = $this->samples($since)
             ->groupBy('collected_at')
-            ->selectRaw("({$epoch}) AS moment, MAX(seconds) AS seconds, MAX(connections) AS connections, MAX(time_max) AS time_max");
+            ->selectRaw("({$epoch}) AS moment, MAX(seconds) AS seconds, MAX(connections) AS connections, MAX(time_max) AS time_max, MAX({$peak}) AS peak, MAX({$ips}) AS ips");
 
         foreach (self::SUMS as $column) {
             $moments->selectRaw("SUM({$column}) AS {$column}");
@@ -69,7 +72,7 @@ class NginxReport
         $query = DB::query()
             ->fromSub($moments, 'm')
             ->selectRaw("moment - (moment % {$bucket}) AS slot")
-            ->selectRaw('SUM(seconds) AS seconds, MAX(connections) AS connections, MAX(time_max) AS time_max')
+            ->selectRaw('SUM(seconds) AS seconds, MAX(connections) AS connections, MAX(time_max) AS time_max, MAX(peak) AS peak, MAX(ips) AS ips')
             ->groupByRaw('slot')
             ->orderBy('slot');
 
@@ -93,6 +96,8 @@ class NginxReport
                 'time_avg' => $row->timed_requests > 0 ? round((float) $row->time_sum / $row->timed_requests, 3) : null,
                 'time_max' => $row->timed_requests > 0 ? round((float) $row->time_max, 3) : null,
                 'connections' => $row->connections === null ? null : (int) $row->connections,
+                'peak' => $row->peak === null ? null : (int) $row->peak,
+                'ips' => $row->ips === null ? null : (int) $row->ips,
             ];
         })->all();
     }
@@ -102,7 +107,8 @@ class NginxReport
      */
     private function totals(CarbonInterface $since): array
     {
-        $query = $this->samples($since)->selectRaw('MAX(time_max) AS time_max');
+        [$peak, $ips] = $this->site === null ? ['total_peak', 'total_ips'] : ['peak', 'ips'];
+        $query = $this->samples($since)->selectRaw("MAX(time_max) AS time_max, MAX({$peak}) AS peak, MAX({$ips}) AS ips");
 
         foreach (self::SUMS as $column) {
             $query->selectRaw("SUM({$column}) AS {$column}");
@@ -119,6 +125,8 @@ class NginxReport
 
         return [
             ...$totals,
+            'peak' => $row->peak === null ? null : (int) $row->peak,
+            'ips' => $row->ips === null ? null : (int) $row->ips,
             'time_avg' => $timed > 0 ? round((float) $row->time_sum / $timed, 3) : null,
             'time_max' => $timed > 0 ? round((float) $row->time_max, 3) : null,
         ];

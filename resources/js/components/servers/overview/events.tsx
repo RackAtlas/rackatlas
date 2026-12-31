@@ -54,6 +54,22 @@ export default function ServerEvents({
             return t('High memory usage');
         }
 
+        if (alert.key === 'web:down') {
+            return t('nginx is not running');
+        }
+
+        if (alert.key === 'web:spike') {
+            return t('Unusually high web traffic');
+        }
+
+        if (alert.key === 'web:errors') {
+            return t('The website returns server errors');
+        }
+
+        if (alert.key === 'web:address') {
+            return t('One address makes much of the traffic');
+        }
+
         if (alert.key.startsWith('forecast:disk:')) {
             return t('Disk :mount will be full in about :days days', {
                 mount: alert.key.slice(14),

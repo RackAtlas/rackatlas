@@ -78,7 +78,7 @@ class Server extends Model
     ];
 
     /** The sources of warnings a server can be told to stay quiet about. */
-    public const IGNORABLE_ALERTS = ['cpu', 'ram', 'disk', 'services', 'logs', 'files'];
+    public const IGNORABLE_ALERTS = ['cpu', 'ram', 'disk', 'services', 'logs', 'files', 'web'];
 
     /** The choices for how often a server reports, in seconds: 10 s up to 12 h. */
     public const REPORT_INTERVALS = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200];

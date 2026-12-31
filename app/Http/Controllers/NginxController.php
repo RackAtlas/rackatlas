@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Server;
 use App\Models\Team;
 use App\Services\Metrics\MetricsReport;
+use App\Services\Nginx\NginxLoadReport;
 use App\Services\Nginx\NginxReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class NginxController extends Controller
         $validated = $request->validate([
             'server' => ['nullable', 'integer'],
             'site' => ['nullable', 'string', 'max:100'],
+            'view' => ['nullable', 'in:traffic,load'],
             'range' => ['nullable', 'in:'.implode(',', array_keys(MetricsReport::RANGES))],
         ]);
 
@@ -39,6 +41,7 @@ class NginxController extends Controller
         $server = isset($validated['server']) ? $servers->firstWhere('id', (int) $validated['server']) : null;
 
         abort_if(isset($validated['server']) && $server === null, 404);
+        $view = $validated['view'] ?? 'traffic';
 
         return Inertia::render('nginx/index', [
             'team' => $team->only('id', 'name'),
@@ -46,6 +49,7 @@ class NginxController extends Controller
             'range' => $range,
             'ranges' => array_keys(MetricsReport::RANGES),
             'site' => $site,
+            'view' => $view,
             'server' => $server === null ? null : [
                 'id' => $server->id,
                 'name' => $server->name,
@@ -56,6 +60,7 @@ class NginxController extends Controller
             ],
             'servers' => $server === null ? $this->overview($team, $range) : [],
             'report' => $server?->has_nginx ? Inertia::defer(fn () => (new NginxReport($server, $range, $site))->build()) : null,
+            'load' => $server?->has_nginx && $view === 'load' ? Inertia::defer(fn () => (new NginxLoadReport($server, $range))->build()) : null,
         ]);
     }
 

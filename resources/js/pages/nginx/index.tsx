@@ -5,6 +5,7 @@ import ChartSkeleton from '@/components/metrics/chart-skeleton';
 import LineChart from '@/components/metrics/line-chart';
 import type { ChartSeries } from '@/components/metrics/line-chart';
 import RangePicker from '@/components/metrics/range-picker';
+import LoadView from '@/components/nginx/load-view';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatBytes, timeAgo } from '@/lib/dashboard';
@@ -13,6 +14,7 @@ import { index, update } from '@/routes/nginx';
 import { show as agentShow } from '@/routes/servers/agent';
 import type {
     MetricsRange,
+    NginxLoad,
     NginxOverviewRow,
     NginxReport,
     NginxServer,
@@ -28,7 +30,11 @@ type Props = {
     server?: NginxServer | null;
     servers?: NginxOverviewRow[];
     report?: NginxReport | null;
+    view?: View;
+    load?: NginxLoad | null;
 };
+
+type View = 'traffic' | 'load';
 
 const RANGE_SECONDS: Record<MetricsRange, number> = {
     '1h': 3600,
@@ -59,9 +65,11 @@ export default function Nginx({
     server = null,
     servers = [],
     report,
+    view = 'traffic',
+    load,
 }: Props) {
     const { t, locale } = useTranslation();
-    usePoll(30000, { only: ['report', 'server', 'servers'] });
+    usePoll(30000, { only: ['report', 'load', 'server', 'servers'] });
 
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const percent = (value: number) => `${number.format(value)} %`;
@@ -76,8 +84,10 @@ export default function Nginx({
         server?: number;
         range?: MetricsRange;
         site?: string | null;
+        view?: View;
     }) => {
         const nextSite = next.site === undefined ? site : next.site;
+        const nextView = next.view ?? view;
 
         router.get(
             index(),
@@ -87,6 +97,7 @@ export default function Nginx({
                     : {}),
                 range: next.range ?? range,
                 ...(nextSite !== null ? { site: nextSite } : {}),
+                ...(nextView !== 'traffic' ? { view: nextView } : {}),
             },
             { preserveState: true, preserveScroll: true, replace: true },
         );
@@ -169,7 +180,34 @@ export default function Nginx({
                                 <AccessCommands />
                             </div>
                         )}
-                        {!report ? (
+                        <div className="flex gap-1.5" role="group">
+                            {(['traffic', 'load'] as const).map((item) => (
+                                <Button
+                                    key={item}
+                                    size="sm"
+                                    variant={
+                                        item === view ? 'secondary' : 'ghost'
+                                    }
+                                    aria-pressed={item === view}
+                                    onClick={() => go({ view: item })}
+                                >
+                                    {item === 'traffic'
+                                        ? t('Web traffic')
+                                        : t('Load and attacks')}
+                                </Button>
+                            ))}
+                        </div>
+                        {view === 'load' ? (
+                            report && load ? (
+                                <LoadView
+                                    report={report}
+                                    load={load}
+                                    range={range}
+                                />
+                            ) : (
+                                <ChartSkeleton />
+                            )
+                        ) : !report ? (
                             <ChartSkeleton />
                         ) : !report.has_data ? (
                             <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -281,6 +319,15 @@ function Overview({
     );
 }
 
+/** Cloudflare also uses codes that are no country (XX unknown, T1 Tor). */
+function countryName(code: string, locale: string): string {
+    if (!/^[A-Z]{2}$/.test(code)) {
+        return code === 'T1' ? 'Tor' : code;
+    }
+
+    return new Intl.DisplayNames(locale, { type: 'region' }).of(code) ?? code;
+}
+
 const ADM_COMMANDS = 'sudo usermod -aG adm rackatlas-agent';
 
 const PANEL_COMMANDS = `sudo apt install -y acl
@@ -338,13 +385,13 @@ function Setup({
             <AccessCommands />
             <p>
                 {t(
-                    '2. Optional: add rt=$request_time and host=$host to the end of log_format to see response times and domains.',
+                    '2. Optional: add rt=$request_time, host=$host and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times, domains and countries.',
                 )}
             </p>
             <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
                 {`log_format rackatlas '$remote_addr - $remote_user [$time_local] "$request" '
     '$status $body_bytes_sent "$http_referer" "$http_user_agent" '
-    'rt=$request_time host=$host';
+    'rt=$request_time host=$host cc=$http_cf_ipcountry';
 access_log /var/log/nginx/access.log rackatlas;`}
             </pre>
             <p className="text-muted-foreground">
@@ -447,11 +494,26 @@ function Detail({
                 </div>
             )}
 
-            <TileStrip className="sm:grid-cols-3 xl:grid-cols-6">
+            <TileStrip className="sm:grid-cols-4 2xl:grid-cols-8">
                 <Tile
                     title={t('Requests')}
                     value={number.format(totals.requests)}
                     detail={`${number.format(totals.requests / RANGE_SECONDS[range])} /s`}
+                />
+                <Tile
+                    title={t('Busiest second')}
+                    value={
+                        totals.peak === null
+                            ? '–'
+                            : `${number.format(totals.peak)} /s`
+                    }
+                />
+                <Tile
+                    title={t('Unique addresses')}
+                    value={
+                        totals.ips === null ? '–' : number.format(totals.ips)
+                    }
+                    detail={t('most in one report')}
                 />
                 <Tile
                     title={t('Transferred')}
@@ -520,6 +582,29 @@ function Detail({
                         } as Intl.NumberFormat,
                     )}
                 </ChartCard>
+                {totals.peak !== null && (
+                    <ChartCard title={t('Busiest second')}>
+                        {chart(
+                            [line('peak', t('Requests'), COLORS.client, true)],
+                            t('Busiest second'),
+                        )}
+                    </ChartCard>
+                )}
+                {totals.ips !== null && (
+                    <ChartCard title={t('Unique addresses')}>
+                        {chart(
+                            [
+                                line(
+                                    'ips',
+                                    t('Unique addresses'),
+                                    COLORS.redirect,
+                                    true,
+                                ),
+                            ],
+                            t('Unique addresses'),
+                        )}
+                    </ChartCard>
+                )}
                 {totals.time_avg !== null && (
                     <ChartCard title={`${t('Response time')} (s)`}>
                         {chart(
@@ -562,6 +647,14 @@ function Detail({
                     rows={tops.ip}
                     number={number}
                 />
+                {tops.country.length > 0 && (
+                    <TopList
+                        title={t('Countries')}
+                        rows={tops.country}
+                        number={number}
+                        label={(code) => countryName(code, locale)}
+                    />
+                )}
                 <TopList
                     title={t('Browsers and bots')}
                     rows={tops.agent}
@@ -628,10 +721,12 @@ function TopList({
     title,
     rows,
     number,
+    label = (value) => value,
 }: {
     title: string;
     rows: NginxTopRow[];
     number: Intl.NumberFormat;
+    label?: (value: string) => string;
 }) {
     const { t } = useTranslation();
     const peak = rows[0]?.requests ?? 1;
@@ -658,7 +753,7 @@ function TopList({
                                 aria-hidden
                             />
                             <span className="relative truncate font-mono">
-                                {row.value}
+                                {label(row.value)}
                             </span>
                             <span className="relative shrink-0 tabular-nums">
                                 {number.format(row.requests)}

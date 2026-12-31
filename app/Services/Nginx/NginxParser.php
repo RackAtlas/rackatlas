@@ -9,16 +9,19 @@ namespace App\Services\Nginx;
  */
 class NginxParser
 {
-    public const KINDS = ['url', 'ip', 'agent', 'referrer', 'method', 'code', 'notfound', 'servererror', 'slow'];
+    public const KINDS = ['url', 'ip', 'agent', 'referrer', 'method', 'code', 'notfound', 'servererror', 'slow', 'country'];
 
     private const MAX_SITES = 40;
 
     private const MAX_TOPS = 400;
 
+    /** The keys of peaks and unique addresses of the whole server. */
+    public const TOTAL = '';
+
     private const MAX_ERRORS = 20;
 
     /**
-     * @return array{info: array{state: string|null, version: string|null, stub: array{active: int, reading: int, writing: int, waiting: int}|null, skipped: int, errors: list<array{level: string, count: int, message: string}>}, seconds: int|null, sites: list<array<string, int|float|string>>, tops: list<array{kind: string, site: string, value: string, requests: int, bytes: int}>}
+     * @return array{info: array{state: string|null, version: string|null, stub: array{active: int, reading: int, writing: int, waiting: int}|null, skipped: int, errors: list<array{level: string, count: int, message: string}>}, seconds: int|null, peaks: array<string, int>, unique: array<string, int>, sites: list<array<string, int|float|string>>, tops: list<array{kind: string, site: string, value: string, requests: int, bytes: int}>}
      */
     public function parse(string $section): array
     {
@@ -26,6 +29,8 @@ class NginxParser
         $seconds = null;
         $sites = [];
         $tops = [];
+        $peaks = [];
+        $unique = [];
 
         foreach (explode("\n", $section) as $line) {
             $parts = explode("\t", mb_scrub(rtrim($line, "\r")));
@@ -41,6 +46,14 @@ class NginxParser
                 $seconds = min(max((int) $parts[0], 1), 4294967295);
             } elseif ($kind === 'skipped' && count($parts) === 1 && $this->numbers($parts)) {
                 $info['skipped'] = (int) $parts[0];
+            } elseif (($kind === 'peak' || $kind === 'unique') && count($parts) === 2 && $this->numbers([$parts[1]]) && count($peaks) + count($unique) < self::MAX_SITES * 4) {
+                $value = min((int) $parts[1], 4294967295);
+
+                if ($kind === 'peak') {
+                    $peaks[mb_substr($parts[0], 0, 100)] = $value;
+                } else {
+                    $unique[mb_substr($parts[0], 0, 100)] = $value;
+                }
             } elseif ($kind === 'site' && count($parts) === 12 && count($sites) < self::MAX_SITES) {
                 $site = $this->site($parts);
 
@@ -62,7 +75,7 @@ class NginxParser
             }
         }
 
-        return ['info' => $info, 'seconds' => $seconds, 'sites' => $sites, 'tops' => $tops];
+        return ['info' => $info, 'seconds' => $seconds, 'peaks' => $peaks, 'unique' => $unique, 'sites' => $sites, 'tops' => $tops];
     }
 
     /**

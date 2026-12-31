@@ -68,6 +68,7 @@ const ignorableAlerts: [string, string][] = [
     ["services", "Failed services"],
     ["logs", "Critical log entries"],
     ["files", "Changed files"],
+    ["web", "Web server"],
 ];
 
 /** The choices for how often a server reports, in seconds (the same list as Server::REPORT_INTERVALS). */

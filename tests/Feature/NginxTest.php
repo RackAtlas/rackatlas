@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\NginxTop;
 use App\Models\Server;
 use App\Models\Team;
+use App\Services\Nginx\NginxLoadReport;
 use App\Services\Nginx\NginxReport;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -100,5 +101,52 @@ class NginxTest extends TestCase
         $this->actingAs($owner)->get(route('nginx.index'))->assertOk();
         $this->actingAs($owner)->get(route('nginx.index', ['server' => $server->id]))->assertOk();
         $this->actingAs($stranger)->get(route('nginx.index', ['server' => $server->id]))->assertNotFound();
+    }
+
+    public function test_peaks_unique_addresses_and_countries_are_stored(): void
+    {
+        $server = $this->agentServer();
+
+        $this->send($server, "###NGINX\nseconds\t60\nsite\tshop.sk\t120\t6000\t120\t0\t0\t0\t0\t0\t0.000\t0.000\t0\n"
+            ."peak\tshop.sk\t9\nunique\tshop.sk\t30\npeak\t\t11\nunique\t\t34\ntop\tcountry\t5\t50\tshop.sk\tSK\n")->assertOk();
+
+        $report = (new NginxReport($server, '1h'))->build();
+        $this->assertSame(11, $report['totals']['peak']);
+        $this->assertSame(34, $report['totals']['ips']);
+        $this->assertSame('SK', $report['tops']['country'][0]['value']);
+        $this->assertSame(30, (new NginxReport($server, '1h', 'shop.sk'))->build()['totals']['ips']);
+        $this->assertSame(9, (new NginxReport($server, '1h', 'shop.sk'))->build()['points'][0]['peak']);
+    }
+
+    public function test_a_spike_server_errors_and_a_stopped_nginx_raise_alerts(): void
+    {
+        $this->travelTo(now()->startOfHour()->addMinutes(30));
+        $server = $this->agentServer();
+
+        foreach (range(1, 4) as $day) {
+            $server->nginxSamples()->create(['site' => 'shop.sk', 'seconds' => 60, 'requests' => 60, 'collected_at' => now()->subDays($day)]);
+        }
+
+        $this->send($server, "###NGINX\nstate\tfailed\nseconds\t60\nsite\tshop.sk\t1200\t1\t1000\t0\t0\t200\t0\t0\t0.000\t0.000\t0\n"
+            ."top\tip\t900\t1\tshop.sk\t203.0.113.7\n")->assertOk();
+
+        $keys = $server->alerts()->whereNull('resolved_at')->pluck('key')->sort()->values()->all();
+        $this->assertSame(['web:down', 'web:errors', 'web:spike'], $keys);
+
+        $this->travel(10)->minutes();
+        $this->send($server, "###NGINX\nstate\tactive\nseconds\t60\nsite\tshop.sk\t60\t1\t60\t0\t0\t0\t0\t0\t0.000\t0.000\t0\n")->assertOk();
+
+        $this->assertSame(0, $server->alerts()->whereNull('resolved_at')->count());
+    }
+
+    public function test_ignored_web_warnings_stay_quiet_and_the_load_view_opens(): void
+    {
+        $server = $this->agentServer(['ignored_alerts' => ['web']]);
+
+        $this->send($server, "###NGINX\nstate\tfailed\n")->assertOk();
+        $this->assertSame(0, $server->alerts()->count());
+
+        $this->actingAs($server->team->owner)->get(route('nginx.index', ['server' => $server->id, 'view' => 'load']))->assertOk();
+        $this->assertSame([], (new NginxLoadReport($server, '24h'))->build()['alerts']);
     }
 }

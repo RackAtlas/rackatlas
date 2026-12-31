@@ -12,6 +12,7 @@ use App\Models\ServerAlert;
 use App\Models\User;
 use App\Notifications\ServerAlertNotification;
 use App\Services\Ai\AiClient;
+use App\Services\Nginx\NginxAlerts;
 use App\Services\Watch\BaselineDetector;
 use App\Support\DashboardSettings;
 use Illuminate\Support\Collection;
@@ -54,6 +55,7 @@ class AlertEvaluator
     public function __construct(
         private readonly BaselineDetector $baseline,
         private readonly AiClient $ai,
+        private readonly NginxAlerts $nginx,
     ) {}
 
     /**
@@ -172,7 +174,7 @@ class AlertEvaluator
             $alert->update(['resolved_at' => now()]);
 
             // A source that was switched off meanwhile is closed without a message.
-            if (! $server->ignoresAlert($this->source($key))) {
+            if (! $server->ignoresAlert($this->source($key)) && ($server->has_nginx || ! str_starts_with($key, 'web:'))) {
                 $this->notify($server, $alert->type, $key, $alert->context ?? [], true, $alert->notified_user_ids);
             }
         }
@@ -254,7 +256,7 @@ class AlertEvaluator
 
         $watched = $server->watch_enabled ? $this->baseline->detect($server, $openKeys) : [];
 
-        return $found + $watched + $this->detectDatabase($server, $openKeys) + $this->detectRedis($server, $openKeys);
+        return $found + $watched + $this->detectDatabase($server, $openKeys) + $this->detectRedis($server, $openKeys) + $this->nginx->detect($server, $openKeys);
     }
 
     /**
@@ -340,6 +342,11 @@ class AlertEvaluator
     {
         $since = now()->subMinutes(self::FRESH_MINUTES);
 
+        // Switched off: the alert is closed. Otherwise only a recent report proves that the problem is gone.
+        if (str_starts_with($key, 'web:')) {
+            return ! $server->has_nginx || $this->nginx->isFresh($server);
+        }
+
         if (str_starts_with($key, 'db:')) {
             return $server->databaseMetrics()->where('collected_at', '>=', $since)->exists();
         }
@@ -363,6 +370,7 @@ class AlertEvaluator
         return match (true) {
             str_starts_with($key, 'disk:') => 'disk',
             str_starts_with($key, 'unit:') => 'services',
+            str_starts_with($key, 'web:') => 'web',
             str_starts_with($key, 'forecast:disk:') => 'disk',
             str_starts_with($key, 'anomaly:') => match ($key) {
                 'anomaly:cpu', 'anomaly:load' => 'cpu',

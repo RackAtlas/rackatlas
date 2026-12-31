@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'server_id', 'collected_at', 'site', 'seconds', 'requests', 'bytes', 'status_2xx', 'status_3xx', 'status_4xx',
-    'status_5xx', 'bots', 'timed_requests', 'time_sum', 'time_max', 'slow', 'connections',
+    'status_5xx', 'bots', 'peak', 'ips', 'total_peak', 'total_ips', 'timed_requests', 'time_sum', 'time_max', 'slow', 'connections',
 ])]
 class NginxSample extends Model
 {

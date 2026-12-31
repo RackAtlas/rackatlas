@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\NginxController::index
-* @see app/Http/Controllers/NginxController.php:22
+* @see app/Http/Controllers/NginxController.php:23
 * @route '/app/nginx'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\NginxController::update
-* @see app/Http/Controllers/NginxController.php:65
+* @see app/Http/Controllers/NginxController.php:70
 * @route '/app/nginx/{server}'
 */
 export const update = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -97,7 +97,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\NginxController::update
-* @see app/Http/Controllers/NginxController.php:65
+* @see app/Http/Controllers/NginxController.php:70
 * @route '/app/nginx/{server}'
 */
 update.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -130,7 +130,7 @@ update.url = (args: { server: number | { id: number } } | [server: number | { id
 
 /**
 * @see \App\Http\Controllers\NginxController::update
-* @see app/Http/Controllers/NginxController.php:65
+* @see app/Http/Controllers/NginxController.php:70
 * @route '/app/nginx/{server}'
 */
 update.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -140,7 +140,7 @@ update.put = (args: { server: number | { id: number } } | [server: number | { id
 
 /**
 * @see \App\Http\Controllers\NginxController::update
-* @see app/Http/Controllers/NginxController.php:65
+* @see app/Http/Controllers/NginxController.php:70
 * @route '/app/nginx/{server}'
 */
 const updateForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -155,7 +155,7 @@ const updateForm = (args: { server: number | { id: number } } | [server: number 
 
 /**
 * @see \App\Http\Controllers\NginxController::update
-* @see app/Http/Controllers/NginxController.php:65
+* @see app/Http/Controllers/NginxController.php:70
 * @route '/app/nginx/{server}'
 */
 updateForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

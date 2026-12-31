@@ -41,7 +41,7 @@ class NginxStore
     }
 
     /**
-     * @param  array{info: array{stub: array{active: int}|null}, seconds: int, sites: list<array<string, int|float|string>>}  $data
+     * @param  array{info: array{stub: array{active: int}|null}, seconds: int, peaks: array<string, int>, unique: array<string, int>, sites: list<array<string, int|float|string>>}  $data
      */
     private function storeSamples(Server $server, array $data): void
     {
@@ -53,6 +53,10 @@ class NginxStore
             $server->nginxSamples()->create([
                 ...$site,
                 'seconds' => $data['seconds'],
+                'peak' => $data['peaks'][$site['site']] ?? null,
+                'ips' => $data['unique'][$site['site']] ?? null,
+                'total_peak' => $data['peaks'][NginxParser::TOTAL] ?? null,
+                'total_ips' => $data['unique'][NginxParser::TOTAL] ?? null,
                 'connections' => $data['info']['stub']['active'] ?? null,
                 'collected_at' => $now,
             ]);

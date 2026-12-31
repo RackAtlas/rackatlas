@@ -95,7 +95,8 @@ everything readable, `ProtectHome=yes` hides `/home` and `/root`).
 A server with `servers.has_nginx` gets `"nginx":true` in every answer (the key is missing otherwise). The agent keeps the
 flag in `$STATE_DIR/nginx-enabled` and from the next run on adds the sections `NGINX` (tab separated, format in
 `App\Services\Nginx\NginxParser`) and `NGINX_ERROR`. It reads only the new lines of the access and error logs; the
-positions (`nginx-offsets`) move on after 2xx. Only counts and the most frequent values are sent, never log lines, and
+positions (`nginx-offsets`) move on after 2xx. The lines `peak` (most requests in one second) and `unique` (different addresses in the report) have a site,
+empty for the whole server; countries come from `cc=$http_cf_ipcountry` in the log format. Only counts and the most frequent values are sent, never log lines, and
 URLs are cut at `?`. The agent user needs `sudo usermod -aG adm rackatlas-agent` (the admin's decision, not the
 package's). Logs of aaPanel in `/www/wwwlogs` are found too; they belong to `www`, so they need an ACL (`setfacl`)
 instead of the group. `NGINX_LOGS` and `NGINX_STATUS` (stub_status) are optional keys of `agent.conf`. The section is capped at
