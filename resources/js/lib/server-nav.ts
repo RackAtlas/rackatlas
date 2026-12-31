@@ -7,6 +7,7 @@ import {
     Database,
     DatabaseBackup,
     FolderTree,
+    Globe,
     KeyRound,
     LayoutGrid,
     Layers,
@@ -37,6 +38,7 @@ import { index as firewallIndex } from '@/routes/firewall';
 import { index as logsIndex } from '@/routes/logs';
 import { index as metricsIndex } from '@/routes/metrics';
 import { index as networkIndex } from '@/routes/network';
+import { index as nginxIndex } from '@/routes/nginx';
 import { index as redisIndex } from '@/routes/redis';
 import { index as serverUsersIndex } from '@/routes/server-users';
 import {
@@ -112,6 +114,7 @@ export function useNavServers(): NavServer[] {
 const SERVER_TOOL_PATHS = [
     '/app/metrics',
     '/app/network',
+    '/app/nginx',
     '/app/logs',
     '/app/applications',
     '/app/docker',
@@ -229,6 +232,12 @@ export function serverSections(
             title: 'Monitoring',
             icon: Activity,
             tabs: [
+                ...tab('metrics.view', server.agent, {
+                    id: 'nginx',
+                    title: 'Nginx',
+                    icon: Globe,
+                    href: toUrl(nginxIndex(query)),
+                }),
                 ...tab('logs.view', true, {
                     id: 'logs',
                     title: 'Logs',
@@ -380,6 +389,12 @@ export function teamSections(
                     title: 'Network',
                     icon: Network,
                     href: toUrl(networkIndex()),
+                }),
+                ...item('metrics.view', {
+                    id: 'nginx',
+                    title: 'Nginx',
+                    icon: Globe,
+                    href: toUrl(nginxIndex()),
                 }),
                 ...item('logs.view', {
                     id: 'logs',

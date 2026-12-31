@@ -25,6 +25,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\MetricsProcessesController;
 use App\Http\Controllers\NetworkController;
+use App\Http\Controllers\NginxController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\RedisController;
 use App\Http\Controllers\RedisKeyController;
@@ -225,6 +226,9 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
         ->name('metrics.processes');
 
     Route::get('network', [NetworkController::class, 'index'])->middleware('permission:metrics.view')->name('network.index');
+
+    Route::get('nginx', [NginxController::class, 'index'])->middleware('permission:metrics.view')->name('nginx.index');
+    Route::put('nginx/{server}', [NginxController::class, 'update'])->middleware('throttle:30,1')->name('nginx.update')->whereNumber('server');
 
     Route::get('logs', [LogController::class, 'index'])->middleware('permission:logs.view')->name('logs.index');
     Route::post('logs/resolve-all', [LogController::class, 'resolveAll'])->name('logs.resolve-all');

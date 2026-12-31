@@ -22,6 +22,10 @@ case "$1" in
 # REDIS_USER=
 # REDIS_PASSWORD=
 # REDIS_TLS=1
+#
+# Optional, for Nginx switched on in RackAtlas (needs: sudo usermod -aG adm rackatlas-agent).
+# NGINX_LOGS=/var/log/nginx/*.log
+# NGINX_STATUS=http://127.0.0.1/nginx_status
 CONF
     fi
     chown root:rackatlas-agent /etc/rackatlas-agent /etc/rackatlas-agent/agent.conf

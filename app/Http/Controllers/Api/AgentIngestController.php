@@ -47,13 +47,14 @@ class AgentIngestController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        // Actions go over SSH, so the agent has nothing to do but report. It learns whether to report Docker,
+        // Actions go over SSH, so the agent has nothing to do but report. It learns whether to report Docker and nginx,
         // how often to report and which directories to watch (base64, so no JSON escaping matters to the shell).
         return response()->json([
             'ok' => true,
             'docker' => $server->has_docker,
             'interval' => $server->reportEvery(),
             'files_watch' => base64_encode($files->config($server)),
+            ...($server->has_nginx ? ['nginx' => true] : []),
         ]);
     }
 }

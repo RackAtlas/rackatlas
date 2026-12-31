@@ -33,6 +33,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property ServerAuthType $auth_type How the app logs in over SSH. Agent means there is no SSH access at all.
  * @property bool $uses_agent Whether the data comes from the agent although the server also has SSH access
  * @property bool $has_docker Whether Docker runs on the machine, so its containers are collected and managed
+ * @property bool $has_nginx Whether the agent reads the nginx logs of the machine
+ * @property array<string, mixed>|null $nginx_info State of nginx, its latest errors and why the logs cannot be read
  * @property string|null $docker_error Why the containers could not be read, until they can
  * @property Carbon|null $docker_checked_at
  * @property string|null $password
@@ -62,7 +64,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int|null $file_watch_count Files in the watched directories at the last scan
  * @property array<int, string>|null $file_watch_missing Watched directories that were not there at the last scan
  */
-#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'password', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_password', 'jump_ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])]
+#[Fillable(['team_id', 'type', 'server_category_id', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_docker', 'has_nginx', 'password', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_password', 'jump_ssh_key_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])]
 #[Hidden(['password', 'jump_password', 'agent_token_hash'])]
 class Server extends Model
 {
@@ -90,6 +92,8 @@ class Server extends Model
             'auth_type' => ServerAuthType::class,
             'uses_agent' => 'boolean',
             'has_docker' => 'boolean',
+            'has_nginx' => 'boolean',
+            'nginx_info' => 'array',
             'docker_checked_at' => 'datetime',
             'password' => 'encrypted',
             'jump_auth_type' => ServerAuthType::class,
@@ -264,6 +268,14 @@ class Server extends Model
         return $this->hasMany(ServerNetworkSample::class);
     }
 
+    /**
+     * @return HasMany<NginxSample, $this>
+     */
+    public function nginxSamples(): HasMany
+    {
+        return $this->hasMany(NginxSample::class);
+    }
+
     public function databaseMetrics(): HasMany
     {
         return $this->hasMany(DatabaseMetric::class);
@@ -361,7 +373,7 @@ class Server extends Model
     {
         return LogOptions::defaults()
             ->useLogName('server')
-            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'server_category_id', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])
+            ->logOnly(['type', 'name', 'provider', 'country', 'host', 'port', 'username', 'auth_type', 'uses_agent', 'has_nginx', 'server_category_id', 'ssh_key_id', 'jump_host', 'jump_port', 'jump_username', 'jump_auth_type', 'jump_ssh_key_id', 'team_id', 'ignored_alerts', 'in_maintenance', 'watch_enabled', 'report_interval', 'file_watch_paths', 'file_watch_excludes'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

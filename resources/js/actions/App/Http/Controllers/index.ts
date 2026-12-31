@@ -24,6 +24,7 @@ import ServerUserController from './ServerUserController'
 import MetricsController from './MetricsController'
 import MetricsProcessesController from './MetricsProcessesController'
 import NetworkController from './NetworkController'
+import NginxController from './NginxController'
 import BackupController from './BackupController'
 import DocumentController from './DocumentController'
 import Admin from './Admin'
@@ -55,6 +56,7 @@ const Controllers = {
     MetricsController: Object.assign(MetricsController, MetricsController),
     MetricsProcessesController: Object.assign(MetricsProcessesController, MetricsProcessesController),
     NetworkController: Object.assign(NetworkController, NetworkController),
+    NginxController: Object.assign(NginxController, NginxController),
     BackupController: Object.assign(BackupController, BackupController),
     DocumentController: Object.assign(DocumentController, DocumentController),
     Admin: Object.assign(Admin, Admin),

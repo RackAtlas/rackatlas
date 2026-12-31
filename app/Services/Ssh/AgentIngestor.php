@@ -9,6 +9,7 @@ use App\Services\Alerts\AlertEvaluator;
 use App\Services\Docker\DockerSync;
 use App\Services\Files\FileWatch;
 use App\Services\Network\NetworkParser;
+use App\Services\Nginx\NginxStore;
 use App\Services\Redis\RedisParser;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +25,7 @@ class AgentIngestor
         private readonly DockerSync $docker,
         private readonly NetworkParser $network,
         private readonly FileWatch $files,
+        private readonly NginxStore $nginx,
     ) {}
 
     /**
@@ -89,6 +91,10 @@ class AgentIngestor
 
             if ($server->has_docker) {
                 $this->docker->sync($server, $sections);
+            }
+
+            if ($server->has_nginx) {
+                $this->nginx->store($server, $sections);
             }
 
             if (isset($sections['SERVICES'])) {

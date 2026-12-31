@@ -2,7 +2,7 @@
 #
 # RackAtlas agent
 #
-# Collects CPU, memory and disk usage, changes of files in watched directories, network traffic and its detail (interfaces, errors, TCP retransmits, connections, listening ports), system facts (OS, kernel, pending updates), the busiest processes, the systemd services, plus serious log entries (journal errors, failed systemd units) and sends them to RackAtlas over HTTPS. Meant to be started every
+# Collects CPU, memory and disk usage, changes of files in watched directories, network traffic and its detail (interfaces, errors, TCP retransmits, connections, listening ports), system facts (OS, kernel, pending updates), the busiest processes, the systemd services, the traffic of nginx from its logs, plus serious log entries (journal errors, failed systemd units) and sends them to RackAtlas over HTTPS. Meant to be started every
 # minute by the systemd timer; how often it really reports is set per server in RackAtlas (10 s to 12 h). Nothing connects into the server.
 #
 # Usage: rackatlas-agent [--dry-run] [--version]
@@ -83,6 +83,8 @@ REDIS_PORT=""
 REDIS_USER=""
 REDIS_PASSWORD=""
 REDIS_TLS=""
+NGINX_LOGS=""
+NGINX_STATUS=""
 if [ -r "$CONF" ]; then
   # Only the known keys are read. The file is never executed.
   while IFS='=' read -r key value; do
@@ -94,6 +96,8 @@ if [ -r "$CONF" ]; then
       REDIS_USER) REDIS_USER="$value" ;;
       REDIS_PASSWORD) REDIS_PASSWORD="$value" ;;
       REDIS_TLS) REDIS_TLS="$value" ;;
+      NGINX_LOGS) NGINX_LOGS="$value" ;;
+      NGINX_STATUS) NGINX_STATUS="$value" ;;
     esac
   done < "$CONF"
 fi
@@ -160,7 +164,7 @@ fi
 
 mkdir -p "$STATE_DIR" 2>/dev/null || true
 TMP="$(mktemp)" || exit 1
-trap 'rm -f "$TMP" "$TMP.out" "$TMP.netdetail" "$TMP.proc" "$TMP.proc-base" "$TMP.states" "$TMP.journal" "$TMP.dlog" "$TMP.units" "$TMP".cursor-* "$TMP".files-*' EXIT
+trap 'rm -f "$TMP" "$TMP.out" "$TMP.netdetail" "$TMP.proc" "$TMP.proc-base" "$TMP.states" "$TMP.journal" "$TMP.dlog" "$TMP.units" "$TMP".cursor-* "$TMP".files-* "$TMP".nginx-*' EXIT
 
 export LC_ALL=C
 
@@ -699,6 +703,256 @@ handle_files() {
   fi
 }
 
+# Nginx is reported only after RackAtlas said (in its last answer) that it is switched on for this server. The access
+# logs are read from where the last accepted report ended and summed up here: only counts and the most frequent
+# values leave the server, never the log lines, and URLs are cut before the "?" so that no parameters are sent.
+# The logs belong to the group adm: `sudo usermod -aG adm rackatlas-agent` is a decision of the admin, like Docker.
+NGINX_FLAG="$STATE_DIR/nginx-enabled"
+NGINX_OFFSETS="$STATE_DIR/nginx-offsets"
+NGINX_LAST="$STATE_DIR/nginx-last"
+NGINX_MAX_BYTES=8388608
+NGINX_TOTAL_BYTES=33554432
+NGINX_TOP=30
+
+# Appends the bytes <from>..<to> of a log to the chunk, without the line that is still being written.
+# Sets NG_END to the position up to which the log was taken.
+nginx_take() {
+  NG_END="$3"
+  [ "$3" -gt "$2" ] || return 0
+  tail -c +"$(($2 + 1))" "$1" 2>/dev/null | head -c "$(($3 - $2))" > "$TMP.nginx-part"
+  len="$(wc -c < "$TMP.nginx-part" | tr -d ' ')"
+  if [ -n "$(tail -c 1 "$TMP.nginx-part")" ]; then
+    partial="$(tail -n 1 "$TMP.nginx-part" | wc -c | tr -d ' ')"
+    len=$((len - partial))
+    NG_END=$(($3 - partial))
+  fi
+  head -c "$len" "$TMP.nginx-part" >> "$4"
+}
+
+# The new lines of one log, following a rotation (<log>.1) and a truncation. A log seen for the first time
+# is only remembered: its history is not traffic of the last minute.
+nginx_read() {
+  log="$1"; chunk="$2"
+  inode="$(ls -di "$log" 2>/dev/null | awk '{ print $1 }')"
+  size="$(wc -c < "$log" 2>/dev/null | tr -d ' ')"
+  [ -n "$inode" ] && [ -n "$size" ] || return 0
+
+  known="$(F="$log" awk -F'\t' '$3 == ENVIRON["F"] { print $1 " " $2; exit }' "$NGINX_OFFSETS" 2>/dev/null)"
+  if [ -z "$known" ]; then
+    printf '%s\t%s\t%s\n' "$inode" "$size" "$log" >> "$TMP.nginx-offsets"
+    return 0
+  fi
+  old_inode="${known% *}"
+  offset="${known#* }"
+
+  if [ "$old_inode" != "$inode" ]; then
+    if [ -r "$log.1" ] && [ "$(ls -di "$log.1" 2>/dev/null | awk '{ print $1 }')" = "$old_inode" ]; then
+      rotated="$(wc -c < "$log.1" | tr -d ' ')"
+      [ $((rotated - offset)) -le "$NGINX_MAX_BYTES" ] || offset=$((rotated - NGINX_MAX_BYTES))
+      nginx_take "$log.1" "$offset" "$rotated" "$chunk"
+    fi
+    offset=0
+  elif [ "$size" -lt "$offset" ]; then
+    offset=0
+  fi
+
+  limit="$NGINX_MAX_BYTES"
+  [ "$limit" -le "$NG_LEFT" ] || limit="$NG_LEFT"
+  if [ $((size - offset)) -gt "$limit" ]; then
+    NG_SKIPPED=$((NG_SKIPPED + size - offset - limit))
+    offset=$((size - limit))
+  fi
+  NG_LEFT=$((NG_LEFT - (size - offset)))
+  nginx_take "$log" "$offset" "$size" "$chunk"
+  printf '%s\t%s\t%s\n' "$inode" "$NG_END" "$log" >> "$TMP.nginx-offsets"
+}
+
+# Sums up the access logs (format "combined", optionally followed by rt=$request_time and host=$host).
+# Arguments are pairs of site=<name> and the file with its new lines. Writes "site" lines to stdout and
+# every counted value to the file given as tops.
+nginx_sum() {
+  tops="$1"; shift
+  awk -v tops="$tops" '
+    function clean(s, max) { gsub(/[\001-\037\177]/, " ", s); return substr(s, 1, max) }
+    function count(kind, host, value, size,   k) { k = kind "\t" host "\t" value; n[k]++; b[k] += size }
+    function family(ua,   l) {
+      l = tolower(ua)
+      if (ua == "-" || ua == "") return "(none)"
+      if (index(l, "googlebot")) return "Googlebot"
+      if (index(l, "bingbot")) return "Bingbot"
+      if (index(l, "yandex")) return "YandexBot"
+      if (index(l, "baiduspider")) return "Baiduspider"
+      if (index(l, "duckduckbot")) return "DuckDuckBot"
+      if (index(l, "ahrefs")) return "AhrefsBot"
+      if (index(l, "semrush")) return "SemrushBot"
+      if (index(l, "gptbot") || index(l, "chatgpt")) return "GPTBot"
+      if (index(l, "claudebot") || index(l, "claude-")) return "ClaudeBot"
+      if (index(l, "facebookexternalhit") || index(l, "meta-external")) return "Facebook"
+      if (index(l, "curl/")) return "curl"
+      if (index(l, "wget/")) return "Wget"
+      if (index(l, "python")) return "Python"
+      if (index(l, "go-http-client")) return "Go"
+      if (index(l, "uptime") || index(l, "monitor") || index(l, "pingdom")) return "Monitoring"
+      if (index(l, "bot") || index(l, "crawl") || index(l, "spider") || index(l, "scan") || index(l, "headless")) return "Other bot"
+      if (index(l, "edg/") || index(l, "edga/") || index(l, "edgios")) return "Edge"
+      if (index(l, "opr/")) return "Opera"
+      if (index(l, "firefox") || index(l, "fxios")) return "Firefox"
+      if (index(l, "chrome") || index(l, "crios")) return "Chrome"
+      if (index(l, "safari")) return "Safari"
+      return "Other"
+    }
+    function isbot(name) { return name !~ /^(Edge|Opera|Firefox|Chrome|Safari|Other)$/ }
+    {
+      if (split($0, p, "\"") < 7) next
+      split(p[1], head, " ")
+      split(p[3], res, " ")
+      status = res[1]; size = res[2] + 0
+      if (status !~ /^[1-5][0-9][0-9]$/) next
+
+      host = site
+      if (match(p[7], /host=[A-Za-z0-9._-]+/)) host = substr(p[7], RSTART + 5, RLENGTH - 5)
+      rt = -1
+      if (match(p[7], /rt=[0-9]+(\.[0-9]+)?/)) rt = substr(p[7], RSTART + 3, RLENGTH - 3) + 0
+      host = clean(host, 100)
+
+      parts = split(p[2], req, " ")
+      method = (parts >= 2 && req[1] ~ /^[A-Z]+$/) ? substr(req[1], 1, 10) : "INVALID"
+      url = parts >= 2 ? req[2] : p[2]
+      sub(/[?#].*$/, "", url)
+      url = clean(url, 160)
+      if (url == "") url = "-"
+      ua = family(p[6])
+
+      req_n[host]++; req_b[host] += size
+      class[host, substr(status, 1, 1)]++
+      if (isbot(ua)) bots[host]++
+      if (rt >= 0) {
+        rt_n[host]++; rt_s[host] += rt
+        if (rt > rt_m[host]) rt_m[host] = rt
+        if (rt >= 1) { slow[host]++; count("slow", host, url, size) }
+      }
+
+      count("url", host, url, size)
+      count("ip", host, clean(head[1], 45), size)
+      count("agent", host, ua, size)
+      count("method", host, method, size)
+      count("code", host, status, size)
+      if (status == "404") count("notfound", host, url, size)
+      if (status >= 500) count("servererror", host, url, size)
+      ref = p[4]
+      if (ref != "-" && ref != "") {
+        sub(/^[A-Za-z][A-Za-z0-9+.-]*:\/\//, "", ref)
+        sub(/[\/?#].*$/, "", ref)
+        if (ref != "" && ref != host) count("referrer", host, clean(ref, 100), size)
+      }
+    }
+    END {
+      for (h in req_n) printf "site\t%s\t%d\t%.0f\t%d\t%d\t%d\t%d\t%d\t%d\t%.3f\t%.3f\t%d\n", h, req_n[h], req_b[h], class[h, "2"], class[h, "3"], class[h, "4"], class[h, "5"], bots[h], rt_n[h], rt_s[h], rt_m[h], slow[h]
+      for (k in n) { split(k, f, "\t"); printf "%s\t%d\t%.0f\t%s\t%s\n", f[1], n[k], b[k], f[2], substr(k, length(f[1]) + length(f[2]) + 3) > tops }
+    }
+  ' "$@"
+}
+
+# Problems nginx itself logged (upstream timeouts, missing files, ...), the same message counted once.
+nginx_errors() {
+  awk '
+    match($0, /\[(warn|error|crit|alert|emerg)\] /) {
+      level = substr($0, RSTART + 1, RLENGTH - 3)
+      message = substr($0, RSTART + RLENGTH)
+      sub(/^[0-9]+#[0-9]+: /, "", message)
+      sub(/^\*[0-9]+ /, "", message)
+      sub(/, client: .*$/, "", message)
+      gsub(/[\001-\037\177]/, " ", message)
+      seen[level "\t" substr(message, 1, 240)]++
+    }
+    END { for (k in seen) { split(k, f, "\t"); printf "error\t%s\t%d\t%s\n", f[1], seen[k], substr(k, length(f[1]) + 2) } }
+  ' "$1" | sort -t"$(printf '\t')" -k3,3nr | head -n 20
+}
+
+nginx_section() {
+  [ -e "$NGINX_FLAG" ] || return 0
+  echo '###NGINX'
+  if command -v systemctl >/dev/null 2>&1; then
+    printf 'state\t%s\n' "$(systemctl is-active nginx 2>/dev/null)"
+  fi
+  if command -v nginx >/dev/null 2>&1; then
+    printf 'version\t%s\n' "$(nginx -v 2>&1 | sed -n 's/^nginx version: //p' | head -n 1)"
+  fi
+  if [ -n "$NGINX_STATUS" ]; then
+    curl -sS --max-time 3 "$NGINX_STATUS" 2>/dev/null | awk '
+      /^Active connections:/ { active = $3 }
+      /^Reading:/ { printf "stub\t%d\t%d\t%d\t%d\n", active, $2, $4, $6 }'
+  fi
+
+  NG_LEFT="$NGINX_TOTAL_BYTES"
+  NG_SKIPPED=0
+  : > "$TMP.nginx-offsets"
+  : > "$TMP.nginx-errors"
+  : > "$TMP.nginx-tops"
+  readable=0
+  found=0
+  index=0
+  # The configured globs, split into words and expanded here.
+  # shellcheck disable=SC2086
+  set -- ${NGINX_LOGS:-/var/log/nginx/*.log}
+  files=""
+  nl='
+'
+  for log in "$@"; do
+    [ -e "$log" ] || continue
+    found=1
+    [ -r "$log" ] || continue
+    readable=1
+    name="${log##*/}"
+    case "$name" in
+      *error*) nginx_read "$log" "$TMP.nginx-errors"; continue ;;
+    esac
+    index=$((index + 1))
+    [ "$index" -le 40 ] || break
+    name="$(printf '%s\n' "${name%.log}" | sed 's/[._-]*access[._-]*//' | tr -c 'A-Za-z0-9._\n-' '_')"
+    : > "$TMP.nginx-chunk$index"
+    nginx_read "$log" "$TMP.nginx-chunk$index"
+    files="$files${name:-default}$nl$index$nl"
+  done
+
+  set --
+  while IFS= read -r name && IFS= read -r number; do
+    set -- "$@" "site=$name" "$TMP.nginx-chunk$number"
+  done <<EOF
+$files
+EOF
+
+  now="$(date +%s)"
+  last="$(head -n 1 "$NGINX_LAST" 2>/dev/null | tr -cd '0-9')"
+  if [ -n "$last" ] && [ "$now" -gt "$last" ]; then
+    printf 'seconds\t%s\n' "$((now - last))"
+    printf 'skipped\t%s\n' "$NG_SKIPPED"
+    if [ "$#" -gt 0 ]; then
+      nginx_sum "$TMP.nginx-tops" "$@"
+    fi
+    tab="$(printf '\t')"
+    sort -t"$tab" -k1,1 -k2,2nr "$TMP.nginx-tops" | awk -F'\t' -v max="$NGINX_TOP" 'seen[$1]++ < max { print "top\t" $0 }'
+    nginx_errors "$TMP.nginx-errors"
+  fi
+
+  if [ "$readable" = 0 ]; then
+    echo '###NGINX_ERROR'
+    if [ "$found" = 1 ] || { [ -d /var/log/nginx ] && [ ! -r /var/log/nginx ]; }; then
+      echo 'The agent may not read the nginx logs. Run on the server: sudo usermod -aG adm rackatlas-agent'
+    else
+      echo 'No nginx logs found in /var/log/nginx (set NGINX_LOGS in agent.conf if they are elsewhere).'
+    fi
+  fi
+}
+
+handle_nginx() {
+  if grep -q '"nginx":true' "$TMP.out" 2>/dev/null; then
+    : > "$NGINX_FLAG" 2>/dev/null
+  else
+    rm -f "$NGINX_FLAG" "$NGINX_OFFSETS" "$NGINX_LAST"
+  fi
+}
+
 CPU_PREV_FILE="$STATE_DIR/cpu-prev"
 CPU_NOW="$(head -n1 "$PROC_DIR/stat")"
 CPU_FIRST=""
@@ -754,6 +1008,7 @@ proc_scan full > "$TMP.proc"
   fi
 
   docker_section
+  nginx_section | head -c 70000
 
   if command -v systemctl >/dev/null 2>&1; then
     SERVICES="$(services_section)"
@@ -798,6 +1053,10 @@ case "$status" in
       mv "$file" "$STATE_DIR/cursor-$kind"
     done
     rm -f "$DOCKER_RESULT"
+    # The logs count as read only now, so nothing is lost when the report does not arrive.
+    if [ -e "$TMP.nginx-offsets" ]; then
+      mv "$TMP.nginx-offsets" "$NGINX_OFFSETS" && date +%s > "$NGINX_LAST" 2>/dev/null
+    fi
     if [ -e "$TMP.files-new" ]; then
       mv "$TMP.files-new" "$FILES_LIST" && date +%s > "$FILES_LAST" 2>/dev/null
     fi
@@ -809,6 +1068,7 @@ case "$status" in
     fi
     send_requested_journals
     handle_docker
+    handle_nginx
     handle_files
     ;;
   401)

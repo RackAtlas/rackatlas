@@ -9,6 +9,7 @@ import {
     LayoutGrid,
     MemoryStick,
     Network,
+    Globe,
     Plus,
     ScrollText,
     Search,
@@ -40,6 +41,7 @@ import { index as documentsIndex } from '@/routes/documents';
 import { index as logsIndex } from '@/routes/logs';
 import { index as metricsIndex } from '@/routes/metrics';
 import { index as networkIndex } from '@/routes/network';
+import { index as nginxIndex } from '@/routes/nginx';
 import { edit as editProfile } from '@/routes/profile';
 import { index as redisIndex } from '@/routes/redis';
 import { create as createServer } from '@/routes/servers';
@@ -181,6 +183,14 @@ export function CommandPalette() {
                 icon: Network,
                 href: toUrl(networkIndex()),
                 permission: 'metrics.view',
+            },
+            {
+                id: 'nginx',
+                label: 'Nginx',
+                icon: Globe,
+                href: toUrl(nginxIndex()),
+                permission: 'metrics.view',
+                keywords: 'web traffic requests access log',
             },
             {
                 id: 'mysql',
