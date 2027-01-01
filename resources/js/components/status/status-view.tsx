@@ -4,12 +4,19 @@ import {
     MinusCircle,
     XCircle,
 } from 'lucide-react';
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 
 export type StatusState = 'up' | 'down' | 'pending' | 'paused';
 
-export type StatusDay = { day: string; uptime: number | null };
+/** One bar: a single check, or a whole day with the number of its checks. */
+export type StatusDay = {
+    day: string;
+    uptime: number | null;
+    response_ms?: number | null;
+    checks?: number;
+    failed?: number;
+};
 
 export type StatusLook = {
     title: string;
@@ -67,6 +74,108 @@ function useSystemDark(): boolean {
         },
         () => window.matchMedia(DARK_QUERY).matches,
         () => false,
+    );
+}
+
+/** The bars of one service, each with a short note shown while the pointer is over it. */
+function HistoryBar({
+    bars,
+    single,
+    colors,
+    dayColor,
+}: {
+    bars: StatusDay[];
+    single: boolean;
+    colors: (typeof palettes)['light'];
+    dayColor: (uptime: number | null) => string;
+}) {
+    const { t, locale } = useTranslation();
+    const [hovered, setHovered] = useState<number | null>(null);
+    // Checks not made yet keep their place, as on the list of monitors.
+    const empty = single ? Math.max(40 - bars.length, 0) : 0;
+    const bar = hovered === null ? null : bars[hovered];
+    // The same percentage moves the note back, so it never sticks out of the row.
+    const position =
+        hovered === null
+            ? 0
+            : ((empty + hovered + 0.5) / (empty + bars.length)) * 100;
+
+    const lines = (item: StatusDay): string[] =>
+        single
+            ? [
+                  new Date(item.day).toLocaleString(locale),
+                  item.uptime ? t('Online') : t('Offline'),
+                  item.response_ms != null
+                      ? t('Response :ms ms', { ms: item.response_ms })
+                      : '',
+              ]
+            : [
+                  new Date(item.day).toLocaleDateString(locale),
+                  item.uptime === null
+                      ? t('No data')
+                      : t('Availability :percent %', { percent: item.uptime }),
+                  item.checks
+                      ? t('Failed checks: :failed of :checks', {
+                            failed: item.failed ?? 0,
+                            checks: item.checks,
+                        })
+                      : '',
+              ];
+
+    return (
+        <div className="relative" onMouseLeave={() => setHovered(null)}>
+            {bar && (
+                <div
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full z-10 mb-1 rounded-lg border px-2.5 py-1.5 text-xs whitespace-nowrap shadow-lg"
+                    style={{
+                        left: `${position}%`,
+                        transform: `translateX(-${position}%)`,
+                        background: colors.page,
+                        borderColor: colors.line,
+                    }}
+                >
+                    {lines(bar)
+                        .filter(Boolean)
+                        .map((line, i) => (
+                            <p
+                                key={i}
+                                className={i === 1 ? 'font-semibold' : ''}
+                                style={{
+                                    color:
+                                        i === 1
+                                            ? dayColor(bar.uptime)
+                                            : colors.muted,
+                                }}
+                            >
+                                {line}
+                            </p>
+                        ))}
+                </div>
+            )}
+            <div className="flex h-8 gap-px" aria-hidden>
+                {Array.from({ length: empty }, (_, i) => (
+                    <span
+                        key={`empty-${i}`}
+                        className="flex-1 rounded-[2px]"
+                        style={{ background: colors.empty }}
+                    />
+                ))}
+                {bars.map((item, i) => (
+                    <span
+                        key={`${item.day}-${i}`}
+                        className="flex-1 rounded-[2px]"
+                        style={{
+                            background: dayColor(item.uptime),
+                            opacity: hovered === i ? 0.7 : 1,
+                        }}
+                        onMouseEnter={() => setHovered(i)}
+                        // A finger does not hover, a tap shows the note.
+                        onClick={() => setHovered(i)}
+                    />
+                ))}
+            </div>
+        </div>
     );
 }
 
@@ -194,7 +303,7 @@ export function StatusView({
                             <h2 className="text-sm font-semibold">{section}</h2>
                         )}
                         <ul
-                            className="overflow-hidden rounded-2xl border"
+                            className="rounded-2xl border"
                             style={{
                                 background: colors.card,
                                 borderColor: colors.line,
@@ -252,23 +361,12 @@ export function StatusView({
                                                 {states[row.status].label}
                                             </span>
                                         </div>
-                                        <div
-                                            className="flex h-8 gap-px"
-                                            aria-hidden
-                                        >
-                                            {row.days.map((day) => (
-                                                <span
-                                                    key={day.day}
-                                                    className="flex-1 rounded-[2px]"
-                                                    style={{
-                                                        background: dayColor(
-                                                            day.uptime,
-                                                        ),
-                                                    }}
-                                                    title={`${new Date(day.day).toLocaleDateString(locale)} · ${day.uptime === null ? t('No data') : `${day.uptime} %`}`}
-                                                />
-                                            ))}
-                                        </div>
+                                        <HistoryBar
+                                            bars={row.days}
+                                            single={page.history_days === 0}
+                                            colors={colors}
+                                            dayColor={dayColor}
+                                        />
                                     </li>
                                 ))}
                         </ul>
@@ -281,7 +379,11 @@ export function StatusView({
                 >
                     <span>
                         {page.footer ||
-                            t('Last :days days', { days: page.history_days })}
+                            (page.history_days === 0
+                                ? t('Last 40 checks')
+                                : t('Last :days days', {
+                                      days: page.history_days,
+                                  }))}
                     </span>
                     <span>{t('Powered by :name', { name: 'RackAtlas' })}</span>
                 </footer>

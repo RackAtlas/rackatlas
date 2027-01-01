@@ -2601,5 +2601,9 @@
     "No data": "Bez dat",
     "Powered by :name": "Běží na :name",
     "Open page": "Otevřít stránku",
-    "Colour mode": "Režim"
+    "Colour mode": "Režim",
+    "Last 40 checks": "Posledních 40 kontrol",
+    "Response :ms ms": "Odezva :ms ms",
+    "Availability :percent %": "Dostupnost :percent %",
+    "Failed checks: :failed of :checks": "Neúspěšné kontroly: :failed z :checks"
 }

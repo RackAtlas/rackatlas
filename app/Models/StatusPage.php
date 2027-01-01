@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $logo_path
  * @property string $accent
  * @property string $theme auto, light or dark
- * @property int $history_days
+ * @property int $history_days days drawn one bar each, 0 for the last single checks
  * @property bool $show_uptime
  * @property bool $show_response_time
  * @property bool $is_published
@@ -37,7 +37,7 @@ class StatusPage extends Model
     protected $attributes = [
         'accent' => '#10b981',
         'theme' => 'auto',
-        'history_days' => 30,
+        'history_days' => 0,
         'show_uptime' => true,
         'show_response_time' => false,
         'is_published' => false,

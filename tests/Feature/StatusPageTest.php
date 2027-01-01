@@ -78,7 +78,7 @@ class StatusPageTest extends TestCase
 
     public function test_anyone_sees_a_published_page_without_targets_or_errors(): void
     {
-        $page = StatusPage::factory()->create();
+        $page = StatusPage::factory()->create(['history_days' => 30]);
         $monitor = Monitor::factory()->create(['team_id' => $page->team_id, 'name' => 'internal-name', 'target' => 'https://secret.example']);
         $monitor->forceFill(['status' => 'down', 'message' => 'secret error'])->save();
         MonitorDay::count($monitor->id, true);
@@ -93,6 +93,26 @@ class StatusPageTest extends TestCase
             ->has('monitors.0.days', 30));
 
         $response->assertDontSee('secret')->assertDontSee('internal-name')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function test_by_default_it_draws_the_single_checks_like_the_list_of_monitors(): void
+    {
+        $page = StatusPage::factory()->create();
+        $monitor = Monitor::factory()->create(['team_id' => $page->team_id]);
+
+        foreach (range(1, 45) as $minute) {
+            $monitor->checks()->create(['is_up' => $minute !== 45, 'checked_at' => now()->subMinutes(46 - $minute)]);
+        }
+
+        $page->monitors()->attach($monitor);
+
+        $this->get(route('status.show', $page->slug))->assertInertia(fn ($view) => $view
+            ->has('monitors.0.days', 40)
+            ->where('monitors.0.days.0.uptime', 100)
+            ->where('monitors.0.days.39.uptime', 0)
+            // The response times are switched off for this page.
+            ->missing('monitors.0.days.0.response_ms')
+            ->where('monitors.0.uptime', 97.5));
     }
 
     public function test_a_draft_is_not_public(): void

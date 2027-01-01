@@ -40,6 +40,8 @@ type Monitor = {
     uptime_30: number | null;
     response_ms: number | null;
     days: StatusDay[];
+    uptime_recent: number | null;
+    recent: StatusDay[];
 };
 
 const ACCENTS = [
@@ -116,12 +118,22 @@ export default function EditStatusPage({
             section: entry.section || null,
             status: monitor.status,
             uptime: data.show_uptime
-                ? data.history_days === 30
-                    ? monitor.uptime_30
-                    : monitor.uptime
+                ? {
+                      0: monitor.uptime_recent,
+                      30: monitor.uptime_30,
+                      90: monitor.uptime,
+                  }[data.history_days as 0 | 30 | 90]
                 : null,
             response_ms: data.show_response_time ? monitor.response_ms : null,
-            days: monitor.days.slice(-data.history_days),
+            days:
+                data.history_days === 0
+                    ? monitor.recent.map((check) => ({
+                          ...check,
+                          response_ms: data.show_response_time
+                              ? check.response_ms
+                              : null,
+                      }))
+                    : monitor.days.slice(-data.history_days),
         };
     });
 
@@ -358,6 +370,9 @@ export default function EditStatusPage({
                                             )
                                         }
                                     >
+                                        <option value={0}>
+                                            {t('Last 40 checks')}
+                                        </option>
                                         {[30, 90].map((days) => (
                                             <option key={days} value={days}>
                                                 {t('Last :days days', {

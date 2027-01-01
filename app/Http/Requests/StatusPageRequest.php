@@ -27,7 +27,7 @@ class StatusPageRequest extends FormRequest
             'website_url' => ['nullable', 'string', 'max:200', 'url:http,https'],
             'accent' => ['required', 'hex_color', 'size:7'],
             'theme' => ['required', Rule::in(['auto', 'light', 'dark'])],
-            'history_days' => ['required', 'integer', Rule::in([30, 90])],
+            'history_days' => ['required', 'integer', Rule::in([0, 30, 90])],
             'show_uptime' => ['required', 'boolean'],
             'show_response_time' => ['required', 'boolean'],
             'is_published' => ['required', 'boolean'],

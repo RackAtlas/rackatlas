@@ -3,7 +3,9 @@
 namespace App\Services\Monitoring;
 
 use App\Models\Monitor;
+use App\Models\MonitorCheck;
 use App\Models\MonitorDay;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -11,11 +13,14 @@ use Illuminate\Support\Collection;
  */
 class StatusPageData
 {
+    /** Single checks drawn in the bar of one monitor, as on the list of monitors. */
+    public const RECENT = 40;
+
     /**
-     * @param  Collection<int, Monitor>  $monitors
-     * @return array<int, array{id: int, name: string, status: string, uptime: float|null, uptime_30: float|null, response_ms: int|null, days: array<int, array{day: string, uptime: float|null}>}>
+     * @param  EloquentCollection<int, Monitor>  $monitors
+     * @return array<int, array{id: int, name: string, status: string, uptime: float|null, uptime_30: float|null, response_ms: int|null, days: array<int, array{day: string, uptime: float|null, checks: int, failed: int}>, uptime_recent: float|null, recent: array<int, array{day: string, uptime: int, response_ms: int|null}>}>
      */
-    public function monitors(Collection $monitors): array
+    public function monitors(EloquentCollection $monitors): array
     {
         $dates = collect(range(MonitorDay::KEEP_DAYS - 1, 0))->map(fn (int $ago) => now()->subDays($ago)->toDateString());
         $history = MonitorDay::query()
@@ -24,6 +29,8 @@ class StatusPageData
             ->toBase()
             ->get()
             ->groupBy('monitor_id');
+
+        $monitors->load(['checks' => fn ($query) => $query->latest('checked_at')->latest('id')->limit(self::RECENT)]);
 
         return $monitors->map(function (Monitor $monitor) use ($dates, $history) {
             // A date may come back from the database with a time.
@@ -40,6 +47,15 @@ class StatusPageData
                 'days' => $dates->map(fn (string $date) => [
                     'day' => $date,
                     'uptime' => $this->share($days->only($date)),
+                    'checks' => (int) ($days->get($date)?->checks ?? 0),
+                    'failed' => (int) (($days->get($date)?->checks ?? 0) - ($days->get($date)?->up ?? 0)),
+                ])->all(),
+                'uptime_recent' => $monitor->checks->isEmpty() ? null : round($monitor->checks->where('is_up', true)->count() / $monitor->checks->count() * 100, 2),
+                // Oldest first, as the bar is read.
+                'recent' => $monitor->checks->reverse()->values()->map(fn (MonitorCheck $check) => [
+                    'day' => $check->checked_at->toIso8601String(),
+                    'uptime' => $check->is_up ? 100 : 0,
+                    'response_ms' => $check->response_ms,
                 ])->all(),
             ];
         })->values()->all();

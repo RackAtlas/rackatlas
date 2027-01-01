@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\StatusPage;
 use App\Services\Monitoring\StatusPageData;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,16 +26,21 @@ class PublicStatusPageController extends Controller
             ],
             'monitors' => $monitors->map(function ($monitor) use ($page, $states) {
                 $state = $states[$monitor->id];
-                $days = array_slice($state['days'], -$page->history_days);
+                [$days, $uptime] = match ($page->history_days) {
+                    0 => [$state['recent'], $state['uptime_recent']],
+                    30 => [array_slice($state['days'], -30), $state['uptime_30']],
+                    default => [$state['days'], $state['uptime']],
+                };
 
                 return [
                     'id' => $monitor->id,
                     'name' => $monitor->pivot->label ?: $monitor->name,
                     'section' => $monitor->pivot->section,
                     'status' => $state['status'],
-                    'uptime' => $page->show_uptime ? ($page->history_days === 30 ? $state['uptime_30'] : $state['uptime']) : null,
+                    'uptime' => $page->show_uptime ? $uptime : null,
                     'response_ms' => $page->show_response_time ? $state['response_ms'] : null,
-                    'days' => $days,
+                    // The response time of single checks stays private together with the current one.
+                    'days' => $page->show_response_time ? $days : array_map(fn (array $day) => Arr::except($day, 'response_ms'), $days),
                 ];
             }),
         ]);
