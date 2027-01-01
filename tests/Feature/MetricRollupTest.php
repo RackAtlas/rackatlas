@@ -6,6 +6,7 @@ use App\Enums\ServerAuthType;
 use App\Models\RedisMetric;
 use App\Models\Server;
 use App\Models\Team;
+use App\Services\Api\MetricSeries;
 use App\Services\Metrics\FleetReport;
 use App\Services\Metrics\HourlyRollup;
 use App\Services\Metrics\MetricsReport;
@@ -104,6 +105,39 @@ class MetricRollupTest extends TestCase
     public static function longRanges(): array
     {
         return ['week' => ['7d'], 'month' => ['30d']];
+    }
+
+    #[DataProvider('summedIntervals')]
+    public function test_the_metric_series_is_the_same_with_and_without_the_hourly_summaries(int $interval): void
+    {
+        $server = $this->serverWithHistory();
+        // Neither end on a whole hour, so both ends are read from the samples.
+        $from = now()->subHours(50)->subMinutes(11);
+        $to = now()->subHours(2)->subMinutes(7);
+        $series = fn (): array => [
+            (new MetricSeries)->points($server, $from->copy(), $to->copy(), $interval),
+            (new MetricSeries)->disks($server, $from->copy(), $to->copy(), $interval),
+        ];
+        $fromSamples = $series();
+
+        $this->artisan('servers:roll-up-metrics')->assertSuccessful();
+
+        $this->assertNotEmpty($fromSamples[0]);
+        $this->assertNotEmpty($fromSamples[1]);
+        $this->assertEquals($fromSamples, $series());
+
+        // Without the samples in the middle the numbers stay, so they come from the summaries.
+        $server->metrics()->whereBetween('collected_at', [$from->copy()->addHour()->startOfHour(), $to->copy()->startOfHour()->subSecond()])->delete();
+
+        $this->assertEquals($fromSamples, $series());
+    }
+
+    /**
+     * @return array<string, array{0: int}>
+     */
+    public static function summedIntervals(): array
+    {
+        return ['hours' => [3600], 'days' => [86400]];
     }
 
     public function test_only_finished_hours_are_summed_up_and_only_once(): void

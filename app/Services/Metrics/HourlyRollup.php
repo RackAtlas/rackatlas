@@ -75,6 +75,43 @@ class HourlyRollup
     }
 
     /**
+     * Like {@see source()} in whole hours, but for a range with any start and end (both included): the
+     * hours that lie whole in the range come from the summaries, the rest at both ends from the samples.
+     *
+     * @param  array<int, int|string>  $serverIds
+     */
+    public static function between(string $table, array $serverIds, CarbonInterface $from, CarbonInterface $to): Builder
+    {
+        [, $time, $server] = self::definition($table);
+
+        $samples = fn (): Builder => self::aggregate($table, self::HOUR)->whereIn($server, $serverIds);
+        $last = DB::table($table)->max('bucket');
+
+        // The first whole hour of the range and the end of the last one that is summed up.
+        $start = intdiv(self::shifted($from) + self::HOUR - 1, self::HOUR) * self::HOUR;
+        $end = $last === null ? $start : min(intdiv(self::shifted($to) + 1, self::HOUR) * self::HOUR, (int) $last + self::HOUR);
+
+        if ($end <= $start) {
+            return $samples()->whereBetween($time, [$from->toDateTimeString(), $to->toDateTimeString()]);
+        }
+
+        $head = $samples()
+            ->where($time, '>=', $from->toDateTimeString())
+            ->where($time, '<', self::dateTime($start));
+
+        $tail = $samples()
+            ->where($time, '>=', self::dateTime($end))
+            ->where($time, '<=', $to->toDateTimeString());
+
+        return DB::table($table)
+            ->select(self::columns($table))
+            ->whereIn('server_id', $serverIds)
+            ->whereBetween('bucket', [$start, $end - self::HOUR])
+            ->unionAll($head)
+            ->unionAll($tail);
+    }
+
+    /**
      * Sum up every finished hour that is not summed up yet and forget the hours older than the samples.
      *
      * @return int Number of rows written.
@@ -218,6 +255,7 @@ class HourlyRollup
             self::DISKS => ['server_metrics', 'm.collected_at', 'm.server_id', 'd.mount', [
                 'pct_sum' => 'SUM(d.used_bytes * 100.0 / NULLIF(d.total_bytes, 0))',
                 'pct_count' => 'COUNT(NULLIF(d.total_bytes, 0))',
+                'used_sum' => 'SUM(d.used_bytes)',
                 'used_max' => 'MAX(d.used_bytes)',
                 'total_max' => 'MAX(d.total_bytes)',
             ]],
@@ -253,6 +291,7 @@ class HourlyRollup
             'ram_sum' => "SUM({$ram})",
             'ram_count' => "COUNT({$ram})",
             'ram_max' => "MAX({$ram})",
+            'ram_bytes_sum' => 'SUM(memory_used)',
             'swap_sum' => "SUM({$swap})",
             'swap_count' => "COUNT({$swap})",
             'net_rx_sum' => 'SUM(net_rx_bps)',
