@@ -834,3 +834,84 @@ dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 })
 
 dashboard.form = dashboardForm
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+export const otherTeamServers = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: otherTeamServers.url(options),
+    method: 'get',
+})
+
+otherTeamServers.definition = {
+    methods: ["get","head"],
+    url: '/app/other-team-servers',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+otherTeamServers.url = (options?: RouteQueryOptions) => {
+    return otherTeamServers.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+otherTeamServers.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: otherTeamServers.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+otherTeamServers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: otherTeamServers.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+const otherTeamServersForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: otherTeamServers.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+otherTeamServersForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: otherTeamServers.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OtherTeamServersController::__invoke
+* @see app/Http/Controllers/OtherTeamServersController.php:17
+* @route '/app/other-team-servers'
+*/
+otherTeamServersForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: otherTeamServers.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+otherTeamServers.form = otherTeamServersForm

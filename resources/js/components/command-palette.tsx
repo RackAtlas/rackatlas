@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Activity,
     BookOpen,
@@ -24,7 +24,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { usePermissions } from '@/hooks/use-permissions';
+import { permissionChecker, usePermissions } from '@/hooks/use-permissions';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     navLevelDot,
@@ -32,9 +32,10 @@ import {
     useCurrentServer,
     useNavServers,
 } from '@/lib/server-nav';
-import type { NavLevel } from '@/lib/server-nav';
+import type { NavLevel, NavServer } from '@/lib/server-nav';
+import { selectTeam } from '@/lib/team';
 import { cn, toUrl } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { dashboard, otherTeamServers } from '@/routes';
 import { index as backupsIndex } from '@/routes/backups';
 import { index as databasesIndex } from '@/routes/databases';
 import { index as documentsIndex } from '@/routes/documents';
@@ -46,6 +47,7 @@ import { edit as editProfile } from '@/routes/profile';
 import { index as redisIndex } from '@/routes/redis';
 import { create as createServer } from '@/routes/servers';
 import { index as sshKeysIndex } from '@/routes/ssh-keys';
+import type { PermissionLevel, SharedTeam } from '@/types';
 
 const OPEN_EVENT = 'rackatlas:command-palette';
 
@@ -66,9 +68,50 @@ type Command = {
     keywords: string;
     /** Only listed once something is typed, so the empty list stays short. */
     onlyWhenSearching?: boolean;
+    /** Set for a server of another team, which is switched to before going there. */
+    teamId?: number;
+};
+
+type OtherTeam = {
+    id: number;
+    name: string;
+    permissions: Record<string, PermissionLevel>;
+    servers: NavServer[];
 };
 
 const LIMIT = 60;
+
+/** A server itself and one command for each of its further tools. */
+function commandsOfServer(
+    server: NavServer,
+    can: (ability: string) => boolean,
+    t: (key: string) => string,
+    groups: { server: string; tools: string },
+): Command[] {
+    const tabs = serverSections(server, can).flatMap((section) => section.tabs);
+    const words = `${server.host ?? ''} ${server.category?.name ?? ''} ${server.type}`;
+
+    return [
+        {
+            id: `server-${server.id}`,
+            group: groups.server,
+            label: server.name,
+            hint: server.host ?? undefined,
+            icon: Server,
+            level: server.level,
+            href: tabs[0]?.href ?? '#',
+            keywords: words,
+        },
+        ...tabs.slice(1).map((tab) => ({
+            id: `server-${server.id}-${tab.id}`,
+            group: groups.tools,
+            label: `${server.name} › ${t(tab.title)}`,
+            icon: tab.icon,
+            href: tab.href,
+            keywords: `${words} ${tab.id} ${tab.title}`,
+        })),
+    ];
+}
 
 function normalize(text: string): string {
     return text
@@ -111,6 +154,11 @@ export function CommandPalette() {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(0);
+    const [otherTeams, setOtherTeams] = useState<OtherTeam[]>([]);
+    const { teams, currentTeam } = usePage<{
+        teams: SharedTeam[];
+        currentTeam: SharedTeam | null;
+    }>().props;
     const listRef = useRef<HTMLUListElement>(null);
 
     useEffect(() => {
@@ -148,6 +196,31 @@ export function CommandPalette() {
             setSelected(0);
         }
     }, [open]);
+
+    const hasOtherTeams = teams.length > 1;
+
+    useEffect(() => {
+        if (!open || !hasOtherTeams) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        fetch(otherTeamServers.url(), {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal,
+        })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data: { teams: OtherTeam[] } | null) => {
+                if (data) {
+                    setOtherTeams(data.teams);
+                }
+            })
+            // Without them the palette still searches the current team.
+            .catch(() => {});
+
+        return () => controller.abort();
+    }, [open, hasOtherTeams, currentTeam?.id]);
 
     const commands = useMemo<Command[]>(() => {
         const pages: (Omit<Command, 'group' | 'keywords'> & {
@@ -258,33 +331,15 @@ export function CommandPalette() {
             : servers;
 
         const serverCommands: Command[] = ordered.flatMap((server) => {
-            const tabs = serverSections(server, can).flatMap(
-                (section) => section.tabs,
-            );
             const isCurrent = server.id === current?.id;
-            const words = `${server.host ?? ''} ${server.category?.name ?? ''} ${server.type}`;
 
-            return [
-                {
-                    id: `server-${server.id}`,
-                    group: t('Servers'),
-                    label: server.name,
-                    hint: server.host ?? undefined,
-                    icon: Server,
-                    level: server.level,
-                    href: tabs[0]?.href ?? '#',
-                    keywords: words,
-                },
-                ...tabs.slice(1).map((tab) => ({
-                    id: `server-${server.id}-${tab.id}`,
-                    group: isCurrent ? server.name : t('Server tools'),
-                    label: `${server.name} › ${t(tab.title)}`,
-                    icon: tab.icon,
-                    href: tab.href,
-                    keywords: `${words} ${tab.id} ${tab.title}`,
-                    onlyWhenSearching: !isCurrent,
-                })),
-            ];
+            return commandsOfServer(server, can, t, {
+                server: t('Servers'),
+                tools: isCurrent ? server.name : t('Server tools'),
+            }).map((command, index) => ({
+                ...command,
+                onlyWhenSearching: index > 0 && !isCurrent,
+            }));
         });
 
         return current
@@ -298,6 +353,30 @@ export function CommandPalette() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [servers, current, can]);
 
+    // Servers of the other teams turn up only when searched for, under the name of their team.
+    const otherCommands = useMemo<Command[]>(
+        () =>
+            otherTeams
+                .filter((team) => team.id !== currentTeam?.id)
+                .flatMap((team) =>
+                    team.servers.flatMap((server) =>
+                        commandsOfServer(
+                            server,
+                            permissionChecker(team.permissions),
+                            t,
+                            { server: team.name, tools: team.name },
+                        ).map((command) => ({
+                            ...command,
+                            keywords: `${command.keywords} ${team.name}`,
+                            onlyWhenSearching: true,
+                            teamId: team.id,
+                        })),
+                    ),
+                ),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [otherTeams, currentTeam?.id],
+    );
+
     const results = useMemo(() => {
         const tokens = normalize(query).split(/\s+/).filter(Boolean);
 
@@ -307,7 +386,7 @@ export function CommandPalette() {
                 .slice(0, LIMIT);
         }
 
-        return commands
+        return [...commands, ...otherCommands]
             .map((command, index) => ({
                 command,
                 index,
@@ -317,7 +396,7 @@ export function CommandPalette() {
             .sort((a, b) => b.score - a.score || a.index - b.index)
             .slice(0, LIMIT)
             .map((item) => item.command);
-    }, [commands, query]);
+    }, [commands, otherCommands, query]);
 
     useEffect(() => setSelected(0), [query]);
 
@@ -334,7 +413,18 @@ export function CommandPalette() {
 
         setOpen(false);
 
-        if (newTab) {
+        if (command.teamId !== undefined) {
+            if (newTab) {
+                // Opened right away, a tab opened after the request would be blocked as a popup.
+                const tab = window.open('', '_blank');
+
+                selectTeam(command.teamId, {
+                    onSuccess: () => tab?.location.replace(command.href),
+                });
+            } else {
+                selectTeam(command.teamId, { redirect: command.href });
+            }
+        } else if (newTab) {
             window.open(command.href, '_blank');
         } else {
             router.visit(command.href);
@@ -372,7 +462,9 @@ export function CommandPalette() {
                         autoFocus
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
-                        placeholder={t('Server, tool or page… e.g. "web docker"')}
+                        placeholder={t(
+                            'Server, tool or page… e.g. "web docker"',
+                        )}
                         className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                         aria-label={t('Search')}
                         data-test="command-palette-input"
@@ -453,8 +545,7 @@ export function CommandPalette() {
                         <kbd className="font-mono">↵</kbd> {t('open')}
                     </span>
                     <span>
-                        <kbd className="font-mono">Ctrl ↵</kbd>{' '}
-                        {t('new tab')}
+                        <kbd className="font-mono">Ctrl ↵</kbd> {t('new tab')}
                     </span>
                     <span className="ml-auto">
                         <kbd className="font-mono">Esc</kbd> {t('close')}

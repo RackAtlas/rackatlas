@@ -26,6 +26,7 @@ use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\MetricsProcessesController;
 use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\NginxController;
+use App\Http\Controllers\OtherTeamServersController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\RedisController;
 use App\Http\Controllers\RedisKeyController;
@@ -63,6 +64,7 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
     Route::delete('dashboard/settings', [DashboardController::class, 'reset'])->name('dashboard.settings.reset');
     Route::post('dashboard/settings/copy', [DashboardController::class, 'copy'])->name('dashboard.settings.copy');
     Route::put('current-team', [CurrentTeamController::class, 'update'])->name('current-team.update');
+    Route::get('other-team-servers', OtherTeamServersController::class)->name('other-team-servers');
     Route::post('feedback', AppFeedbackController::class)->middleware('throttle:5,60')->name('app.feedback.store');
     Route::post('widget-token', WidgetTokenController::class)->middleware(['throttle:12,60', 'not.impersonating'])->name('widget-token.store');
 

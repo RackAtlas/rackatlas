@@ -3,10 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Enums\PermissionLevel;
-use App\Enums\ServerStatus;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\CurrentTeamController;
-use App\Models\Server;
+use App\Services\NavServerList;
 use App\Services\TurnstileVerifier;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -89,38 +88,7 @@ class HandleInertiaRequests extends Middleware
             return [];
         }
 
-        return $team->servers()
-            ->with('category:id,name,color')
-            ->orderBy('name')
-            ->get(['id', 'team_id', 'server_category_id', 'name', 'type', 'host', 'auth_type', 'uses_agent', 'has_docker', 'status', 'failed_units', 'in_maintenance'])
-            ->map(fn (Server $server) => [
-                'id' => $server->id,
-                'name' => $server->name,
-                'type' => $server->type->value,
-                'host' => $server->host,
-                'level' => $this->navLevel($server),
-                'problems' => count($server->failed_units ?? []) + ($server->status === ServerStatus::Offline ? 1 : 0),
-                'category' => $server->category?->only('id', 'name', 'color'),
-                'ssh' => $server->hasSshAccess(),
-                'agent' => $server->collectsViaAgent(),
-                'docker' => (bool) $server->has_docker,
-            ])
-            ->values()
-            ->all();
-    }
-
-    /**
-     * A rough state for the status dot; the overview refines it with the metric thresholds.
-     */
-    private function navLevel(Server $server): string
-    {
-        return match (true) {
-            $server->in_maintenance => 'maintenance',
-            $server->status === ServerStatus::Offline => 'offline',
-            ! empty($server->failed_units) => 'warning',
-            $server->status === ServerStatus::Online => 'ok',
-            default => 'unknown',
-        };
+        return app(NavServerList::class)->for($team);
     }
 
     /**

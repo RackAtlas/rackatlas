@@ -16,12 +16,14 @@ class CurrentTeamController extends Controller
     {
         $validated = $request->validate([
             'team_id' => ['required', 'integer'],
+            // Only a page of this app, never another site.
+            'redirect' => ['nullable', 'string', 'regex:#^/app([/?]|$)#'],
         ]);
 
         $team = $request->user()->teams()->whereKey($validated['team_id'])->firstOrFail();
 
         $request->session()->put(self::SESSION_KEY, $team->id);
 
-        return back();
+        return isset($validated['redirect']) ? redirect($validated['redirect']) : back();
     }
 }

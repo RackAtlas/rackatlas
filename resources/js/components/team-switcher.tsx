@@ -1,7 +1,6 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { Check, ChevronsUpDown, Plus, Settings2, Users } from 'lucide-react';
-import CurrentTeamController from '@/actions/App/Http/Controllers/CurrentTeamController';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -14,34 +13,7 @@ import {
 import { index } from '@/routes/teams';
 import type { SharedTeam } from '@/types';
 import { useTranslation } from '@/hooks/use-translation';
-
-const STORAGE_KEY = 'current-team-id';
-
-function readStoredTeamId(): number | null {
-    try {
-        const value = window.localStorage.getItem(STORAGE_KEY);
-
-        return value ? Number(value) : null;
-    } catch {
-        return null;
-    }
-}
-
-function storeTeamId(id: number): void {
-    try {
-        window.localStorage.setItem(STORAGE_KEY, String(id));
-    } catch {
-        // Storage can be blocked; the server session still remembers the choice.
-    }
-}
-
-function selectTeam(id: number): void {
-    router.put(
-        CurrentTeamController.update.url(),
-        { team_id: id },
-        { preserveScroll: true, preserveState: true },
-    );
-}
+import { readStoredTeamId, selectTeam, storeTeamId } from '@/lib/team';
 
 export function TeamSwitcher() {
     const { t } = useTranslation();
@@ -80,7 +52,6 @@ export function TeamSwitcher() {
             return;
         }
 
-        storeTeamId(team.id);
         selectTeam(team.id);
     };
 
