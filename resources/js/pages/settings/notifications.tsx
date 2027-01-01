@@ -24,6 +24,7 @@ type Preferences = {
     notify_database: boolean;
     notify_redis: boolean;
     notify_files: boolean;
+    notify_web: boolean;
     notify_recovery: boolean;
     quiet_hours_enabled: boolean;
     quiet_from: string;
@@ -299,6 +300,15 @@ export default function Notifications({
                             )}
                             checked={form.data.notify_files}
                             onChange={set("notify_files")}
+                        />
+                        <Row
+                            id="notify_web"
+                            title={t("Web server monitoring")}
+                            description={t(
+                                "nginx is not running, the website returns server errors, or the traffic is unusually high or comes mostly from one address.",
+                            )}
+                            checked={form.data.notify_web}
+                            onChange={set("notify_web")}
                         />
                         <Row
                             id="notify_recovery"

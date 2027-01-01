@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AlertType;
 use App\Models\NginxTop;
+use App\Models\NotificationPreference;
 use App\Models\Server;
 use App\Models\Team;
 use App\Services\Nginx\NginxLoadReport;
@@ -148,5 +150,22 @@ class NginxTest extends TestCase
 
         $this->actingAs($server->team->owner)->get(route('nginx.index', ['server' => $server->id, 'view' => 'load']))->assertOk();
         $this->assertSame([], (new NginxLoadReport($server, '24h'))->build()['alerts']);
+    }
+
+    public function test_web_server_warnings_have_their_own_switch(): void
+    {
+        $server = $this->agentServer();
+        $owner = $server->team->owner;
+
+        $this->actingAs($owner)->put(route('notifications.update'), [
+            ...array_fill_keys(NotificationPreference::FLAGS, true),
+            'notify_web' => false,
+            'quiet_hours_enabled' => false, 'quiet_from' => '22:00', 'quiet_until' => '07:00',
+        ])->assertSessionHasNoErrors();
+
+        $preference = NotificationPreference::for($owner->refresh());
+
+        $this->assertFalse($preference->wants(AlertType::Web, false));
+        $this->assertTrue($preference->wants(AlertType::Service, false));
     }
 }

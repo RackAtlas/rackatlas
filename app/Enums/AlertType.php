@@ -22,12 +22,13 @@ enum AlertType: string
         return match ($this) {
             self::Offline => 'notify_offline',
             self::Resource => 'notify_resources',
-            self::Service, self::Web => 'notify_services',
+            self::Service => 'notify_services',
             self::Log => 'notify_logs',
             self::Database => 'notify_database',
             self::Redis => 'notify_redis',
             self::Anomaly => 'notify_resources',
             self::Files => 'notify_files',
+            self::Web => 'notify_web',
         };
     }
 }

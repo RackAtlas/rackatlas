@@ -2512,5 +2512,7 @@
     "Web server": "Webový server",
     "Web traffic": "Návštěvnost",
     "2. Optional: add rt=$request_time and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times and countries.": "2. Volitelné: přidejte na konec log_format rt=$request_time a za Cloudflare i cc=$http_cf_ipcountry, aby byly vidět časy odezvy a země.",
-    "Each site is named after its log file. Only if all sites write into one access.log, add host=$host as well.": "Každý web se jmenuje podle svého log souboru. Jen pokud všechny weby zapisují do jednoho access.log, přidejte i host=$host."
+    "Each site is named after its log file. Only if all sites write into one access.log, add host=$host as well.": "Každý web se jmenuje podle svého log souboru. Jen pokud všechny weby zapisují do jednoho access.log, přidejte i host=$host.",
+    "Web server monitoring": "Monitorování webového serveru",
+    "nginx is not running, the website returns server errors, or the traffic is unusually high or comes mostly from one address.": "nginx neběží, web vrací chyby serveru nebo je návštěvnost neobvykle vysoká či převážně z jedné adresy."
 }
