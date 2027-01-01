@@ -770,7 +770,8 @@ nginx_read() {
 }
 
 # Sums up the access logs (format "combined", optionally followed by rt=$request_time, host=$host and
-# cc=$http_cf_ipcountry). Also the busiest second and the number of different addresses, per site and in total.
+# cc=$http_cf_ipcountry). The site is the name of the log file. host= counts only in a log shared by all sites
+# (access.log), because its value is whatever the client sent. Also the busiest second and the number of different addresses, per site and in total.
 # Arguments are pairs of site=<name> and the file with its new lines. Writes "site" lines to stdout and
 # every counted value to the file given as tops.
 nginx_sum() {
@@ -813,7 +814,9 @@ nginx_sum() {
       if (status !~ /^[1-5][0-9][0-9]$/) next
 
       host = site
-      if (match(p[7], /host=[A-Za-z0-9._-]+/)) host = substr(p[7], RSTART + 5, RLENGTH - 5)
+      asked = ""
+      if (match(p[7], /host=[A-Za-z0-9._-]+/)) asked = substr(p[7], RSTART + 5, RLENGTH - 5)
+      if (site == "default" && asked != "") host = asked
       rt = -1
       if (match(p[7], /rt=[0-9]+(\.[0-9]+)?/)) rt = substr(p[7], RSTART + 3, RLENGTH - 3) + 0
       host = clean(host, 100)
@@ -854,7 +857,7 @@ nginx_sum() {
       if (ref != "-" && ref != "") {
         sub(/^[A-Za-z][A-Za-z0-9+.-]*:\/\//, "", ref)
         sub(/[\/?#].*$/, "", ref)
-        if (ref != "" && ref != host) count("referrer", host, clean(ref, 100), size)
+        if (ref != "" && ref != host && ref != asked) count("referrer", host, clean(ref, 100), size)
       }
     }
     END {

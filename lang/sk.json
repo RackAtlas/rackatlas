@@ -2487,7 +2487,6 @@
     "Busiest second": "Najrušnejšia sekunda",
     "Unique addresses": "Unikátne adresy",
     "most in one report": "najviac v jednom hlásení",
-    "2. Optional: add rt=$request_time, host=$host and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times, domains and countries.": "2. Voliteľné: pridajte na koniec log_format rt=$request_time, host=$host a za Cloudflare aj cc=$http_cf_ipcountry, aby bolo vidno časy odozvy, domény a krajiny.",
     "Server errors per second (5xx)": "Chyby servera za sekundu (5xx)",
     "New TCP connections per second": "Nové TCP spojenia za sekundu",
     "Half-open connections (SYN_RECV)": "Polootvorené spojenia (SYN_RECV)",
@@ -2511,5 +2510,7 @@
     ":value% of the requests of the last minutes ended with a 5xx error (:count).": ":value % požiadaviek za posledné minúty skončilo chybou 5xx (:count).",
     "The address :ip made :value% of all requests in the last hours.": "Adresa :ip urobila :value % všetkých požiadaviek za posledné hodiny.",
     "Web server": "Webový server",
-    "Web traffic": "Návštevnosť"
+    "Web traffic": "Návštevnosť",
+    "2. Optional: add rt=$request_time and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times and countries.": "2. Voliteľné: pridajte na koniec log_format rt=$request_time a za Cloudflare aj cc=$http_cf_ipcountry, aby bolo vidno časy odozvy a krajiny.",
+    "Each site is named after its log file. Only if all sites write into one access.log, add host=$host as well.": "Každý web sa volá podľa svojho log súboru. Iba ak všetky weby píšu do jedného access.log, pridajte aj host=$host."
 }

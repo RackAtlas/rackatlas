@@ -2,34 +2,34 @@ Origin: RackAtlas
 Label: RackAtlas
 Suite: stable
 Codename: stable
-Date: Thu, 31 Dec 2026 15:51:30 UTC
+Date: Fri, 01 Jan 2027 12:05:23 UTC
 Architectures: amd64 arm64 armhf i386
 Components: main
 Description: RackAtlas monitoring agent
 MD5Sum:
- bccb93c7883e124f79be87ecb41e0933            16286 main/binary-amd64/Packages
- 4e1fd6f3edde344b00662a970b62b52b             2937 main/binary-amd64/Packages.gz
- bccb93c7883e124f79be87ecb41e0933            16286 main/binary-arm64/Packages
- 4e1fd6f3edde344b00662a970b62b52b             2937 main/binary-arm64/Packages.gz
- bccb93c7883e124f79be87ecb41e0933            16286 main/binary-armhf/Packages
- 4e1fd6f3edde344b00662a970b62b52b             2937 main/binary-armhf/Packages.gz
- bccb93c7883e124f79be87ecb41e0933            16286 main/binary-i386/Packages
- 4e1fd6f3edde344b00662a970b62b52b             2937 main/binary-i386/Packages.gz
+ c5c032c17e5e4c5184026108ffe7bb84            16921 main/binary-amd64/Packages
+ f6cc5955938a1822986769296d6c3fb1             3034 main/binary-amd64/Packages.gz
+ c5c032c17e5e4c5184026108ffe7bb84            16921 main/binary-arm64/Packages
+ f6cc5955938a1822986769296d6c3fb1             3034 main/binary-arm64/Packages.gz
+ c5c032c17e5e4c5184026108ffe7bb84            16921 main/binary-armhf/Packages
+ f6cc5955938a1822986769296d6c3fb1             3034 main/binary-armhf/Packages.gz
+ c5c032c17e5e4c5184026108ffe7bb84            16921 main/binary-i386/Packages
+ f6cc5955938a1822986769296d6c3fb1             3034 main/binary-i386/Packages.gz
 SHA1:
- 9f218911080ab336940ed3cab474b54d6e4bbcdb            16286 main/binary-amd64/Packages
- 43f6007d9bcc427287416ac95f157930f93397de             2937 main/binary-amd64/Packages.gz
- 9f218911080ab336940ed3cab474b54d6e4bbcdb            16286 main/binary-arm64/Packages
- 43f6007d9bcc427287416ac95f157930f93397de             2937 main/binary-arm64/Packages.gz
- 9f218911080ab336940ed3cab474b54d6e4bbcdb            16286 main/binary-armhf/Packages
- 43f6007d9bcc427287416ac95f157930f93397de             2937 main/binary-armhf/Packages.gz
- 9f218911080ab336940ed3cab474b54d6e4bbcdb            16286 main/binary-i386/Packages
- 43f6007d9bcc427287416ac95f157930f93397de             2937 main/binary-i386/Packages.gz
+ 9512eab3908d42425dd5355153b546206710ba10            16921 main/binary-amd64/Packages
+ dc8d4a14783a96c546b26b09a7460c3a091536d0             3034 main/binary-amd64/Packages.gz
+ 9512eab3908d42425dd5355153b546206710ba10            16921 main/binary-arm64/Packages
+ dc8d4a14783a96c546b26b09a7460c3a091536d0             3034 main/binary-arm64/Packages.gz
+ 9512eab3908d42425dd5355153b546206710ba10            16921 main/binary-armhf/Packages
+ dc8d4a14783a96c546b26b09a7460c3a091536d0             3034 main/binary-armhf/Packages.gz
+ 9512eab3908d42425dd5355153b546206710ba10            16921 main/binary-i386/Packages
+ dc8d4a14783a96c546b26b09a7460c3a091536d0             3034 main/binary-i386/Packages.gz
 SHA256:
- 50039a7ab2d079e260d3ef676f661f5aea79f01f6b833c4801ac7e99b01b935f            16286 main/binary-amd64/Packages
- a2da6ddf5738214a60cfd0d719157f79367b92620cdc3d3b5ca32406ecfd2125             2937 main/binary-amd64/Packages.gz
- 50039a7ab2d079e260d3ef676f661f5aea79f01f6b833c4801ac7e99b01b935f            16286 main/binary-arm64/Packages
- a2da6ddf5738214a60cfd0d719157f79367b92620cdc3d3b5ca32406ecfd2125             2937 main/binary-arm64/Packages.gz
- 50039a7ab2d079e260d3ef676f661f5aea79f01f6b833c4801ac7e99b01b935f            16286 main/binary-armhf/Packages
- a2da6ddf5738214a60cfd0d719157f79367b92620cdc3d3b5ca32406ecfd2125             2937 main/binary-armhf/Packages.gz
- 50039a7ab2d079e260d3ef676f661f5aea79f01f6b833c4801ac7e99b01b935f            16286 main/binary-i386/Packages
- a2da6ddf5738214a60cfd0d719157f79367b92620cdc3d3b5ca32406ecfd2125             2937 main/binary-i386/Packages.gz
+ 277a205eff4862d50656f4a9a63c64c24efafde33da55ab76af557b257963cf0            16921 main/binary-amd64/Packages
+ 9815e984743cc368944b9f8421888572ac4366a3314110b29e7b8cb4a172d059             3034 main/binary-amd64/Packages.gz
+ 277a205eff4862d50656f4a9a63c64c24efafde33da55ab76af557b257963cf0            16921 main/binary-arm64/Packages
+ 9815e984743cc368944b9f8421888572ac4366a3314110b29e7b8cb4a172d059             3034 main/binary-arm64/Packages.gz
+ 277a205eff4862d50656f4a9a63c64c24efafde33da55ab76af557b257963cf0            16921 main/binary-armhf/Packages
+ 9815e984743cc368944b9f8421888572ac4366a3314110b29e7b8cb4a172d059             3034 main/binary-armhf/Packages.gz
+ 277a205eff4862d50656f4a9a63c64c24efafde33da55ab76af557b257963cf0            16921 main/binary-i386/Packages
+ 9815e984743cc368944b9f8421888572ac4366a3314110b29e7b8cb4a172d059             3034 main/binary-i386/Packages.gz

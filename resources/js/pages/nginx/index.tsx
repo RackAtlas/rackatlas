@@ -385,15 +385,20 @@ function Setup({
             <AccessCommands />
             <p>
                 {t(
-                    '2. Optional: add rt=$request_time, host=$host and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times, domains and countries.',
+                    '2. Optional: add rt=$request_time and, behind Cloudflare, cc=$http_cf_ipcountry to the end of log_format to see response times and countries.',
                 )}
             </p>
             <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
                 {`log_format rackatlas '$remote_addr - $remote_user [$time_local] "$request" '
     '$status $body_bytes_sent "$http_referer" "$http_user_agent" '
-    'rt=$request_time host=$host cc=$http_cf_ipcountry';
+    'rt=$request_time cc=$http_cf_ipcountry';
 access_log /var/log/nginx/access.log rackatlas;`}
             </pre>
+            <p className="text-muted-foreground">
+                {t(
+                    'Each site is named after its log file. Only if all sites write into one access.log, add host=$host as well.',
+                )}
+            </p>
             <p className="text-muted-foreground">
                 {t(
                     'Optional: set NGINX_STATUS in /etc/rackatlas-agent/agent.conf to the address of stub_status to see open connections.',
