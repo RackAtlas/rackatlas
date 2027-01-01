@@ -915,3 +915,84 @@ otherTeamServersForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'
 })
 
 otherTeamServers.form = otherTeamServersForm
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+export const ipInfo = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ipInfo.url(options),
+    method: 'get',
+})
+
+ipInfo.definition = {
+    methods: ["get","head"],
+    url: '/app/ip-info',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+ipInfo.url = (options?: RouteQueryOptions) => {
+    return ipInfo.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+ipInfo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ipInfo.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+ipInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: ipInfo.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+const ipInfoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ipInfo.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+ipInfoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ipInfo.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\IpInfoController::__invoke
+* @see app/Http/Controllers/IpInfoController.php:20
+* @route '/app/ip-info'
+*/
+ipInfoForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ipInfo.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+ipInfo.form = ipInfoForm

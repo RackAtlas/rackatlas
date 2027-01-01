@@ -22,6 +22,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\FileManagerController;
 use App\Http\Controllers\FirewallController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IpInfoController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\MetricsProcessesController;
 use App\Http\Controllers\NetworkController;
@@ -228,6 +229,10 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
         ->name('metrics.processes');
 
     Route::get('network', [NetworkController::class, 'index'])->middleware('permission:metrics.view')->name('network.index');
+
+    Route::get('ip-info', IpInfoController::class)
+        ->middleware(['throttle:60,1', 'permission:metrics.view'])
+        ->name('ip-info');
 
     Route::get('nginx', [NginxController::class, 'index'])->middleware('permission:metrics.view')->name('nginx.index');
     Route::put('nginx/{server}', [NginxController::class, 'update'])->middleware('throttle:30,1')->name('nginx.update')->whereNumber('server');

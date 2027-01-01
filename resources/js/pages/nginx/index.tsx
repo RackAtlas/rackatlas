@@ -1,10 +1,12 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { Globe } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
 import ChartSkeleton from '@/components/metrics/chart-skeleton';
 import LineChart from '@/components/metrics/line-chart';
 import type { ChartSeries } from '@/components/metrics/line-chart';
 import RangePicker from '@/components/metrics/range-picker';
+import { IpAddress, IpInfoDialog, TextWithIps } from '@/components/nginx/ip-info';
 import LoadView from '@/components/nginx/load-view';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -109,6 +111,7 @@ export default function Nginx({
 
     return (
         <>
+            <IpInfoDialog />
             <Head title="Nginx" />
 
             <div className="mx-auto w-full max-w-[100rem] min-w-0 space-y-4 p-4 md:p-6">
@@ -651,6 +654,7 @@ function Detail({
                     title={t('Visitor addresses')}
                     rows={tops.ip}
                     number={number}
+                    label={(ip) => <IpAddress ip={ip} />}
                 />
                 {tops.country.length > 0 && (
                     <TopList
@@ -711,7 +715,7 @@ function Detail({
                                     {error.level}
                                 </span>
                                 <span className="min-w-0 font-mono break-all">
-                                    {error.message}
+                                    <TextWithIps text={error.message} />
                                 </span>
                             </li>
                         ))}
@@ -731,7 +735,7 @@ function TopList({
     title: string;
     rows: NginxTopRow[];
     number: Intl.NumberFormat;
-    label?: (value: string) => string;
+    label?: (value: string) => ReactNode;
 }) {
     const { t } = useTranslation();
     const peak = rows[0]?.requests ?? 1;

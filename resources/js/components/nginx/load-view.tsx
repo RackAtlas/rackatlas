@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { ChartCard, Tile, TileStrip } from '@/components/metrics/cards';
 import LineChart from '@/components/metrics/line-chart';
+import { IpAddress } from '@/components/nginx/ip-info';
 import { useTranslation } from '@/hooks/use-translation';
 import { timeAgo } from '@/lib/dashboard';
 import type { MetricsRange, NginxLoad, NginxReport } from '@/types';
@@ -124,7 +125,9 @@ export default function LoadView({
                             ? `${number.format(load.address.share)} %`
                             : '–'
                     }
-                    detail={load.address?.ip}
+                    detail={
+                        load.address && <IpAddress ip={load.address.ip} />
+                    }
                     level={
                         load.address && load.address.share >= 40
                             ? 'warning'
