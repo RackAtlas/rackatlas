@@ -29,11 +29,15 @@ class RedisController extends Controller
             ->get();
 
         // The latest reading of every Redis instance: a server can run more of them on different ports.
+        // The ids are read first: with them as a subquery MySQL scans the whole table.
+        $newest = RedisMetric::query()
+            ->selectRaw('max(id) as id')
+            ->whereIn('server_id', $servers->modelKeys())
+            ->groupBy('server_id', 'port')
+            ->pluck('id');
+
         $latest = RedisMetric::query()
-            ->whereIn('id', RedisMetric::query()
-                ->selectRaw('max(id)')
-                ->whereIn('server_id', $servers->modelKeys())
-                ->groupBy('server_id', 'port'))
+            ->whereIn('id', $newest)
             ->orderBy('port')
             ->get()
             ->groupBy('server_id');

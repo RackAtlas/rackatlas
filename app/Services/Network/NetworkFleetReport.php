@@ -202,10 +202,12 @@ class NetworkFleetReport
      */
     private function latest(): array
     {
+        // The ids are read first: with them as a subquery MySQL scans the whole table.
         $newest = DB::table('server_network_samples')
             ->whereIn('server_id', $this->servers->modelKeys())
             ->groupBy('server_id')
-            ->selectRaw('MAX(id)');
+            ->selectRaw('MAX(id) as id')
+            ->pluck('id');
 
         return ServerNetworkSample::query()
             ->whereIn('id', $newest)
