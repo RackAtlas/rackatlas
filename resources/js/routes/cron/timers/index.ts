@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 * @see app/Http/Controllers/CronController.php:143
 * @route '/app/cron/{server}/timers/{action}'
 */
-export const act = (args: { server: number | { id: number }, action: string | number } | [server: number | { id: number }, action: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const act = (args: { server: string | number | { id: string | number }, action: string | number } | [server: string | number | { id: string | number }, action: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: act.url(args, options),
     method: 'post',
 })
@@ -19,7 +19,7 @@ act.definition = {
 * @see app/Http/Controllers/CronController.php:143
 * @route '/app/cron/{server}/timers/{action}'
 */
-act.url = (args: { server: number | { id: number }, action: string | number } | [server: number | { id: number }, action: string | number ], options?: RouteQueryOptions) => {
+act.url = (args: { server: string | number | { id: string | number }, action: string | number } | [server: string | number | { id: string | number }, action: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -47,7 +47,7 @@ act.url = (args: { server: number | { id: number }, action: string | number } | 
 * @see app/Http/Controllers/CronController.php:143
 * @route '/app/cron/{server}/timers/{action}'
 */
-act.post = (args: { server: number | { id: number }, action: string | number } | [server: number | { id: number }, action: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+act.post = (args: { server: string | number | { id: string | number }, action: string | number } | [server: string | number | { id: string | number }, action: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: act.url(args, options),
     method: 'post',
 })
@@ -57,7 +57,7 @@ act.post = (args: { server: number | { id: number }, action: string | number } |
 * @see app/Http/Controllers/CronController.php:143
 * @route '/app/cron/{server}/timers/{action}'
 */
-const actForm = (args: { server: number | { id: number }, action: string | number } | [server: number | { id: number }, action: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const actForm = (args: { server: string | number | { id: string | number }, action: string | number } | [server: string | number | { id: string | number }, action: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: act.url(args, options),
     method: 'post',
 })
@@ -67,7 +67,7 @@ const actForm = (args: { server: number | { id: number }, action: string | numbe
 * @see app/Http/Controllers/CronController.php:143
 * @route '/app/cron/{server}/timers/{action}'
 */
-actForm.post = (args: { server: number | { id: number }, action: string | number } | [server: number | { id: number }, action: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+actForm.post = (args: { server: string | number | { id: string | number }, action: string | number } | [server: string | number | { id: string | number }, action: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: act.url(args, options),
     method: 'post',
 })

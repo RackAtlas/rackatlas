@@ -85,7 +85,7 @@ index.form = indexForm
 * @see app/Http/Controllers/ServerUserController.php:41
 * @route '/app/server-users/{server}'
 */
-export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const show = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -100,7 +100,7 @@ show.definition = {
 * @see app/Http/Controllers/ServerUserController.php:41
 * @route '/app/server-users/{server}'
 */
-show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -133,7 +133,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/ServerUserController.php:41
 * @route '/app/server-users/{server}'
 */
-show.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+show.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -143,7 +143,7 @@ show.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/ServerUserController.php:41
 * @route '/app/server-users/{server}'
 */
-const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const showForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -153,7 +153,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/ServerUserController.php:41
 * @route '/app/server-users/{server}'
 */
-showForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+showForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -165,7 +165,7 @@ show.form = showForm
 * @see app/Http/Controllers/ServerUserController.php:48
 * @route '/app/server-users/{server}/users'
 */
-export const store = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -180,7 +180,7 @@ store.definition = {
 * @see app/Http/Controllers/ServerUserController.php:48
 * @route '/app/server-users/{server}/users'
 */
-store.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+store.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -213,7 +213,7 @@ store.url = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/ServerUserController.php:48
 * @route '/app/server-users/{server}/users'
 */
-store.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -223,7 +223,7 @@ store.post = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/ServerUserController.php:48
 * @route '/app/server-users/{server}/users'
 */
-const storeForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
@@ -233,7 +233,7 @@ const storeForm = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/ServerUserController.php:48
 * @route '/app/server-users/{server}/users'
 */
-storeForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
@@ -245,7 +245,7 @@ store.form = storeForm
 * @see app/Http/Controllers/ServerUserController.php:88
 * @route '/app/server-users/{server}/users/{user}'
 */
-export const update = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -260,7 +260,7 @@ update.definition = {
 * @see app/Http/Controllers/ServerUserController.php:88
 * @route '/app/server-users/{server}/users/{user}'
 */
-update.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+update.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -288,7 +288,7 @@ update.url = (args: { server: number | { id: number }, user: string | number } |
 * @see app/Http/Controllers/ServerUserController.php:88
 * @route '/app/server-users/{server}/users/{user}'
 */
-update.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -298,7 +298,7 @@ update.put = (args: { server: number | { id: number }, user: string | number } |
 * @see app/Http/Controllers/ServerUserController.php:88
 * @route '/app/server-users/{server}/users/{user}'
 */
-const updateForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const updateForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -313,7 +313,7 @@ const updateForm = (args: { server: number | { id: number }, user: string | numb
 * @see app/Http/Controllers/ServerUserController.php:88
 * @route '/app/server-users/{server}/users/{user}'
 */
-updateForm.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -330,7 +330,7 @@ update.form = updateForm
 * @see app/Http/Controllers/ServerUserController.php:115
 * @route '/app/server-users/{server}/users/{user}'
 */
-export const destroy = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -345,7 +345,7 @@ destroy.definition = {
 * @see app/Http/Controllers/ServerUserController.php:115
 * @route '/app/server-users/{server}/users/{user}'
 */
-destroy.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+destroy.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -373,7 +373,7 @@ destroy.url = (args: { server: number | { id: number }, user: string | number } 
 * @see app/Http/Controllers/ServerUserController.php:115
 * @route '/app/server-users/{server}/users/{user}'
 */
-destroy.delete = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -383,7 +383,7 @@ destroy.delete = (args: { server: number | { id: number }, user: string | number
 * @see app/Http/Controllers/ServerUserController.php:115
 * @route '/app/server-users/{server}/users/{user}'
 */
-const destroyForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -398,7 +398,7 @@ const destroyForm = (args: { server: number | { id: number }, user: string | num
 * @see app/Http/Controllers/ServerUserController.php:115
 * @route '/app/server-users/{server}/users/{user}'
 */
-destroyForm.delete = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyForm.delete = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -415,7 +415,7 @@ destroy.form = destroyForm
 * @see app/Http/Controllers/ServerUserController.php:131
 * @route '/app/server-users/{server}/users/{user}/enabled'
 */
-export const enabled = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const enabled = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: enabled.url(args, options),
     method: 'put',
 })
@@ -430,7 +430,7 @@ enabled.definition = {
 * @see app/Http/Controllers/ServerUserController.php:131
 * @route '/app/server-users/{server}/users/{user}/enabled'
 */
-enabled.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+enabled.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -458,7 +458,7 @@ enabled.url = (args: { server: number | { id: number }, user: string | number } 
 * @see app/Http/Controllers/ServerUserController.php:131
 * @route '/app/server-users/{server}/users/{user}/enabled'
 */
-enabled.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+enabled.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: enabled.url(args, options),
     method: 'put',
 })
@@ -468,7 +468,7 @@ enabled.put = (args: { server: number | { id: number }, user: string | number } 
 * @see app/Http/Controllers/ServerUserController.php:131
 * @route '/app/server-users/{server}/users/{user}/enabled'
 */
-const enabledForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const enabledForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: enabled.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -483,7 +483,7 @@ const enabledForm = (args: { server: number | { id: number }, user: string | num
 * @see app/Http/Controllers/ServerUserController.php:131
 * @route '/app/server-users/{server}/users/{user}/enabled'
 */
-enabledForm.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+enabledForm.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: enabled.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -500,7 +500,7 @@ enabled.form = enabledForm
 * @see app/Http/Controllers/ServerUserController.php:147
 * @route '/app/server-users/{server}/users/{user}/password'
 */
-export const password = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const password = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: password.url(args, options),
     method: 'put',
 })
@@ -515,7 +515,7 @@ password.definition = {
 * @see app/Http/Controllers/ServerUserController.php:147
 * @route '/app/server-users/{server}/users/{user}/password'
 */
-password.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+password.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -543,7 +543,7 @@ password.url = (args: { server: number | { id: number }, user: string | number }
 * @see app/Http/Controllers/ServerUserController.php:147
 * @route '/app/server-users/{server}/users/{user}/password'
 */
-password.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+password.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: password.url(args, options),
     method: 'put',
 })
@@ -553,7 +553,7 @@ password.put = (args: { server: number | { id: number }, user: string | number }
 * @see app/Http/Controllers/ServerUserController.php:147
 * @route '/app/server-users/{server}/users/{user}/password'
 */
-const passwordForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const passwordForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: password.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -568,7 +568,7 @@ const passwordForm = (args: { server: number | { id: number }, user: string | nu
 * @see app/Http/Controllers/ServerUserController.php:147
 * @route '/app/server-users/{server}/users/{user}/password'
 */
-passwordForm.put = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+passwordForm.put = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: password.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -585,7 +585,7 @@ password.form = passwordForm
 * @see app/Http/Controllers/ServerUserController.php:177
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-export const storeKey = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const storeKey = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeKey.url(args, options),
     method: 'post',
 })
@@ -600,7 +600,7 @@ storeKey.definition = {
 * @see app/Http/Controllers/ServerUserController.php:177
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-storeKey.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+storeKey.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -628,7 +628,7 @@ storeKey.url = (args: { server: number | { id: number }, user: string | number }
 * @see app/Http/Controllers/ServerUserController.php:177
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-storeKey.post = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeKey.post = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeKey.url(args, options),
     method: 'post',
 })
@@ -638,7 +638,7 @@ storeKey.post = (args: { server: number | { id: number }, user: string | number 
 * @see app/Http/Controllers/ServerUserController.php:177
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-const storeKeyForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeKeyForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeKey.url(args, options),
     method: 'post',
 })
@@ -648,7 +648,7 @@ const storeKeyForm = (args: { server: number | { id: number }, user: string | nu
 * @see app/Http/Controllers/ServerUserController.php:177
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-storeKeyForm.post = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeKeyForm.post = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeKey.url(args, options),
     method: 'post',
 })
@@ -660,7 +660,7 @@ storeKey.form = storeKeyForm
 * @see app/Http/Controllers/ServerUserController.php:196
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-export const destroyKey = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroyKey = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyKey.url(args, options),
     method: 'delete',
 })
@@ -675,7 +675,7 @@ destroyKey.definition = {
 * @see app/Http/Controllers/ServerUserController.php:196
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-destroyKey.url = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions) => {
+destroyKey.url = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -703,7 +703,7 @@ destroyKey.url = (args: { server: number | { id: number }, user: string | number
 * @see app/Http/Controllers/ServerUserController.php:196
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-destroyKey.delete = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroyKey.delete = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyKey.url(args, options),
     method: 'delete',
 })
@@ -713,7 +713,7 @@ destroyKey.delete = (args: { server: number | { id: number }, user: string | num
 * @see app/Http/Controllers/ServerUserController.php:196
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-const destroyKeyForm = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyKeyForm = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyKey.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -728,7 +728,7 @@ const destroyKeyForm = (args: { server: number | { id: number }, user: string | 
 * @see app/Http/Controllers/ServerUserController.php:196
 * @route '/app/server-users/{server}/users/{user}/keys'
 */
-destroyKeyForm.delete = (args: { server: number | { id: number }, user: string | number } | [server: number | { id: number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyKeyForm.delete = (args: { server: string | number | { id: string | number }, user: string | number } | [server: string | number | { id: string | number }, user: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyKey.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -745,7 +745,7 @@ destroyKey.form = destroyKeyForm
 * @see app/Http/Controllers/ServerUserController.php:212
 * @route '/app/server-users/{server}/groups'
 */
-export const storeGroup = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const storeGroup = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeGroup.url(args, options),
     method: 'post',
 })
@@ -760,7 +760,7 @@ storeGroup.definition = {
 * @see app/Http/Controllers/ServerUserController.php:212
 * @route '/app/server-users/{server}/groups'
 */
-storeGroup.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+storeGroup.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -793,7 +793,7 @@ storeGroup.url = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/ServerUserController.php:212
 * @route '/app/server-users/{server}/groups'
 */
-storeGroup.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeGroup.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeGroup.url(args, options),
     method: 'post',
 })
@@ -803,7 +803,7 @@ storeGroup.post = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/ServerUserController.php:212
 * @route '/app/server-users/{server}/groups'
 */
-const storeGroupForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeGroupForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeGroup.url(args, options),
     method: 'post',
 })
@@ -813,7 +813,7 @@ const storeGroupForm = (args: { server: number | { id: number } } | [server: num
 * @see app/Http/Controllers/ServerUserController.php:212
 * @route '/app/server-users/{server}/groups'
 */
-storeGroupForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeGroupForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeGroup.url(args, options),
     method: 'post',
 })
@@ -825,7 +825,7 @@ storeGroup.form = storeGroupForm
 * @see app/Http/Controllers/ServerUserController.php:226
 * @route '/app/server-users/{server}/groups/{group}'
 */
-export const destroyGroup = (args: { server: number | { id: number }, group: string | number } | [server: number | { id: number }, group: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroyGroup = (args: { server: string | number | { id: string | number }, group: string | number } | [server: string | number | { id: string | number }, group: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyGroup.url(args, options),
     method: 'delete',
 })
@@ -840,7 +840,7 @@ destroyGroup.definition = {
 * @see app/Http/Controllers/ServerUserController.php:226
 * @route '/app/server-users/{server}/groups/{group}'
 */
-destroyGroup.url = (args: { server: number | { id: number }, group: string | number } | [server: number | { id: number }, group: string | number ], options?: RouteQueryOptions) => {
+destroyGroup.url = (args: { server: string | number | { id: string | number }, group: string | number } | [server: string | number | { id: string | number }, group: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             server: args[0],
@@ -868,7 +868,7 @@ destroyGroup.url = (args: { server: number | { id: number }, group: string | num
 * @see app/Http/Controllers/ServerUserController.php:226
 * @route '/app/server-users/{server}/groups/{group}'
 */
-destroyGroup.delete = (args: { server: number | { id: number }, group: string | number } | [server: number | { id: number }, group: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroyGroup.delete = (args: { server: string | number | { id: string | number }, group: string | number } | [server: string | number | { id: string | number }, group: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyGroup.url(args, options),
     method: 'delete',
 })
@@ -878,7 +878,7 @@ destroyGroup.delete = (args: { server: number | { id: number }, group: string | 
 * @see app/Http/Controllers/ServerUserController.php:226
 * @route '/app/server-users/{server}/groups/{group}'
 */
-const destroyGroupForm = (args: { server: number | { id: number }, group: string | number } | [server: number | { id: number }, group: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyGroupForm = (args: { server: string | number | { id: string | number }, group: string | number } | [server: string | number | { id: string | number }, group: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyGroup.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -893,7 +893,7 @@ const destroyGroupForm = (args: { server: number | { id: number }, group: string
 * @see app/Http/Controllers/ServerUserController.php:226
 * @route '/app/server-users/{server}/groups/{group}'
 */
-destroyGroupForm.delete = (args: { server: number | { id: number }, group: string | number } | [server: number | { id: number }, group: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyGroupForm.delete = (args: { server: string | number | { id: string | number }, group: string | number } | [server: string | number | { id: string | number }, group: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyGroup.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -910,7 +910,7 @@ destroyGroup.form = destroyGroupForm
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-export const endSession = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const endSession = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: endSession.url(args, options),
     method: 'post',
 })
@@ -925,7 +925,7 @@ endSession.definition = {
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-endSession.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+endSession.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -958,7 +958,7 @@ endSession.url = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-endSession.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+endSession.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: endSession.url(args, options),
     method: 'post',
 })
@@ -968,7 +968,7 @@ endSession.post = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-const endSessionForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const endSessionForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: endSession.url(args, options),
     method: 'post',
 })
@@ -978,7 +978,7 @@ const endSessionForm = (args: { server: number | { id: number } } | [server: num
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-endSessionForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+endSessionForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: endSession.url(args, options),
     method: 'post',
 })
@@ -990,7 +990,7 @@ endSession.form = endSessionForm
 * @see app/Http/Controllers/ServerUserController.php:253
 * @route '/app/server-users/{server}/sshd'
 */
-export const sshd = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const sshd = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: sshd.url(args, options),
     method: 'put',
 })
@@ -1005,7 +1005,7 @@ sshd.definition = {
 * @see app/Http/Controllers/ServerUserController.php:253
 * @route '/app/server-users/{server}/sshd'
 */
-sshd.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+sshd.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -1038,7 +1038,7 @@ sshd.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/ServerUserController.php:253
 * @route '/app/server-users/{server}/sshd'
 */
-sshd.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+sshd.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: sshd.url(args, options),
     method: 'put',
 })
@@ -1048,7 +1048,7 @@ sshd.put = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/ServerUserController.php:253
 * @route '/app/server-users/{server}/sshd'
 */
-const sshdForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const sshdForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: sshd.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -1063,7 +1063,7 @@ const sshdForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/ServerUserController.php:253
 * @route '/app/server-users/{server}/sshd'
 */
-sshdForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+sshdForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: sshd.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',

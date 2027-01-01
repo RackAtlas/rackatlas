@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -19,7 +19,7 @@ show.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -52,7 +52,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-show.get = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -62,7 +62,7 @@ show.get = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-show.head = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
@@ -72,7 +72,7 @@ show.head = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+const showForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: show.url(args, options),
     method: 'get',
 })
@@ -82,7 +82,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-showForm.get = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+showForm.get = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: show.url(args, options),
     method: 'get',
 })
@@ -92,7 +92,7 @@ showForm.get = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/RedisKeyController.php:82
 * @route '/app/redis/{server}/key'
 */
-showForm.head = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+showForm.head = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: show.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
@@ -109,7 +109,7 @@ show.form = showForm
 * @see app/Http/Controllers/RedisKeyController.php:169
 * @route '/app/redis/{server}/key/rename'
 */
-export const rename = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const rename = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: rename.url(args, options),
     method: 'post',
 })
@@ -124,7 +124,7 @@ rename.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:169
 * @route '/app/redis/{server}/key/rename'
 */
-rename.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+rename.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -157,7 +157,7 @@ rename.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/RedisKeyController.php:169
 * @route '/app/redis/{server}/key/rename'
 */
-rename.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+rename.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: rename.url(args, options),
     method: 'post',
 })
@@ -167,7 +167,7 @@ rename.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/RedisKeyController.php:169
 * @route '/app/redis/{server}/key/rename'
 */
-const renameForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const renameForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: rename.url(args, options),
     method: 'post',
 })
@@ -177,7 +177,7 @@ const renameForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/RedisKeyController.php:169
 * @route '/app/redis/{server}/key/rename'
 */
-renameForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+renameForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: rename.url(args, options),
     method: 'post',
 })
@@ -189,7 +189,7 @@ rename.form = renameForm
 * @see app/Http/Controllers/RedisKeyController.php:190
 * @route '/app/redis/{server}/key/ttl'
 */
-export const ttl = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const ttl = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: ttl.url(args, options),
     method: 'put',
 })
@@ -204,7 +204,7 @@ ttl.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:190
 * @route '/app/redis/{server}/key/ttl'
 */
-ttl.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+ttl.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -237,7 +237,7 @@ ttl.url = (args: { server: number | { id: number } } | [server: number | { id: n
 * @see app/Http/Controllers/RedisKeyController.php:190
 * @route '/app/redis/{server}/key/ttl'
 */
-ttl.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+ttl.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: ttl.url(args, options),
     method: 'put',
 })
@@ -247,7 +247,7 @@ ttl.put = (args: { server: number | { id: number } } | [server: number | { id: n
 * @see app/Http/Controllers/RedisKeyController.php:190
 * @route '/app/redis/{server}/key/ttl'
 */
-const ttlForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const ttlForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: ttl.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -262,7 +262,7 @@ const ttlForm = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/RedisKeyController.php:190
 * @route '/app/redis/{server}/key/ttl'
 */
-ttlForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+ttlForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: ttl.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -279,7 +279,7 @@ ttl.form = ttlForm
 * @see app/Http/Controllers/RedisKeyController.php:102
 * @route '/app/redis/{server}/key'
 */
-export const store = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -294,7 +294,7 @@ store.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:102
 * @route '/app/redis/{server}/key'
 */
-store.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+store.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -327,7 +327,7 @@ store.url = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/RedisKeyController.php:102
 * @route '/app/redis/{server}/key'
 */
-store.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -337,7 +337,7 @@ store.post = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/RedisKeyController.php:102
 * @route '/app/redis/{server}/key'
 */
-const storeForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
@@ -347,7 +347,7 @@ const storeForm = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/RedisKeyController.php:102
 * @route '/app/redis/{server}/key'
 */
-storeForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
@@ -359,7 +359,7 @@ store.form = storeForm
 * @see app/Http/Controllers/RedisKeyController.php:123
 * @route '/app/redis/{server}/key'
 */
-export const update = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -374,7 +374,7 @@ update.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:123
 * @route '/app/redis/{server}/key'
 */
-update.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -407,7 +407,7 @@ update.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/RedisKeyController.php:123
 * @route '/app/redis/{server}/key'
 */
-update.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -417,7 +417,7 @@ update.put = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/RedisKeyController.php:123
 * @route '/app/redis/{server}/key'
 */
-const updateForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const updateForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -432,7 +432,7 @@ const updateForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/RedisKeyController.php:123
 * @route '/app/redis/{server}/key'
 */
-updateForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -449,7 +449,7 @@ update.form = updateForm
 * @see app/Http/Controllers/RedisKeyController.php:141
 * @route '/app/redis/{server}/key'
 */
-export const destroy = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -464,7 +464,7 @@ destroy.definition = {
 * @see app/Http/Controllers/RedisKeyController.php:141
 * @route '/app/redis/{server}/key'
 */
-destroy.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -497,7 +497,7 @@ destroy.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/RedisKeyController.php:141
 * @route '/app/redis/{server}/key'
 */
-destroy.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -507,7 +507,7 @@ destroy.delete = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/RedisKeyController.php:141
 * @route '/app/redis/{server}/key'
 */
-const destroyForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -522,7 +522,7 @@ const destroyForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/RedisKeyController.php:141
 * @route '/app/redis/{server}/key'
 */
-destroyForm.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyForm.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',

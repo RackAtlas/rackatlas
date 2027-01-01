@@ -4,6 +4,7 @@ import PrivacyController from './PrivacyController'
 import DemoController from './DemoController'
 import ApiDocsController from './ApiDocsController'
 import FeedbackController from './FeedbackController'
+import PublicStatusPageController from './PublicStatusPageController'
 import CrawlerController from './CrawlerController'
 import Settings from './Settings'
 import DashboardController from './DashboardController'
@@ -29,6 +30,8 @@ import IpInfoController from './IpInfoController'
 import NginxController from './NginxController'
 import BackupController from './BackupController'
 import MonitorController from './MonitorController'
+import StatusPageController from './StatusPageController'
+import StatusPageDomainController from './StatusPageDomainController'
 import DocumentController from './DocumentController'
 import Admin from './Admin'
 
@@ -39,6 +42,7 @@ const Controllers = {
     DemoController: Object.assign(DemoController, DemoController),
     ApiDocsController: Object.assign(ApiDocsController, ApiDocsController),
     FeedbackController: Object.assign(FeedbackController, FeedbackController),
+    PublicStatusPageController: Object.assign(PublicStatusPageController, PublicStatusPageController),
     CrawlerController: Object.assign(CrawlerController, CrawlerController),
     Settings: Object.assign(Settings, Settings),
     DashboardController: Object.assign(DashboardController, DashboardController),
@@ -64,6 +68,8 @@ const Controllers = {
     NginxController: Object.assign(NginxController, NginxController),
     BackupController: Object.assign(BackupController, BackupController),
     MonitorController: Object.assign(MonitorController, MonitorController),
+    StatusPageController: Object.assign(StatusPageController, StatusPageController),
+    StatusPageDomainController: Object.assign(StatusPageDomainController, StatusPageDomainController),
     DocumentController: Object.assign(DocumentController, DocumentController),
     Admin: Object.assign(Admin, Admin),
 }

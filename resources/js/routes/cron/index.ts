@@ -143,7 +143,7 @@ preview.form = previewForm
 * @see app/Http/Controllers/CronController.php:34
 * @route '/app/cron/{server}'
 */
-export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const show = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -158,7 +158,7 @@ show.definition = {
 * @see app/Http/Controllers/CronController.php:34
 * @route '/app/cron/{server}'
 */
-show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -191,7 +191,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/CronController.php:34
 * @route '/app/cron/{server}'
 */
-show.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+show.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -201,7 +201,7 @@ show.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/CronController.php:34
 * @route '/app/cron/{server}'
 */
-const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const showForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -211,7 +211,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/CronController.php:34
 * @route '/app/cron/{server}'
 */
-showForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+showForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -223,7 +223,7 @@ show.form = showForm
 * @see app/Http/Controllers/CronController.php:160
 * @route '/app/cron/{server}/journal'
 */
-export const journal = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const journal = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: journal.url(args, options),
     method: 'post',
 })
@@ -238,7 +238,7 @@ journal.definition = {
 * @see app/Http/Controllers/CronController.php:160
 * @route '/app/cron/{server}/journal'
 */
-journal.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+journal.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -271,7 +271,7 @@ journal.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/CronController.php:160
 * @route '/app/cron/{server}/journal'
 */
-journal.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+journal.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: journal.url(args, options),
     method: 'post',
 })
@@ -281,7 +281,7 @@ journal.post = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/CronController.php:160
 * @route '/app/cron/{server}/journal'
 */
-const journalForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const journalForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: journal.url(args, options),
     method: 'post',
 })
@@ -291,7 +291,7 @@ const journalForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/CronController.php:160
 * @route '/app/cron/{server}/journal'
 */
-journalForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+journalForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: journal.url(args, options),
     method: 'post',
 })

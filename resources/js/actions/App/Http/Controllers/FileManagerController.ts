@@ -85,7 +85,7 @@ index.form = indexForm
 * @see app/Http/Controllers/FileManagerController.php:47
 * @route '/app/files/{server}/list'
 */
-export const list = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const list = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: list.url(args, options),
     method: 'post',
 })
@@ -100,7 +100,7 @@ list.definition = {
 * @see app/Http/Controllers/FileManagerController.php:47
 * @route '/app/files/{server}/list'
 */
-list.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+list.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -133,7 +133,7 @@ list.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:47
 * @route '/app/files/{server}/list'
 */
-list.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+list.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: list.url(args, options),
     method: 'post',
 })
@@ -143,7 +143,7 @@ list.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/FileManagerController.php:47
 * @route '/app/files/{server}/list'
 */
-const listForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const listForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: list.url(args, options),
     method: 'post',
 })
@@ -153,7 +153,7 @@ const listForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:47
 * @route '/app/files/{server}/list'
 */
-listForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+listForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: list.url(args, options),
     method: 'post',
 })
@@ -165,7 +165,7 @@ list.form = listForm
 * @see app/Http/Controllers/FileManagerController.php:56
 * @route '/app/files/{server}/read'
 */
-export const read = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const read = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: read.url(args, options),
     method: 'post',
 })
@@ -180,7 +180,7 @@ read.definition = {
 * @see app/Http/Controllers/FileManagerController.php:56
 * @route '/app/files/{server}/read'
 */
-read.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+read.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -213,7 +213,7 @@ read.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:56
 * @route '/app/files/{server}/read'
 */
-read.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+read.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: read.url(args, options),
     method: 'post',
 })
@@ -223,7 +223,7 @@ read.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/FileManagerController.php:56
 * @route '/app/files/{server}/read'
 */
-const readForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const readForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: read.url(args, options),
     method: 'post',
 })
@@ -233,7 +233,7 @@ const readForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:56
 * @route '/app/files/{server}/read'
 */
-readForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+readForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: read.url(args, options),
     method: 'post',
 })
@@ -245,7 +245,7 @@ read.form = readForm
 * @see app/Http/Controllers/FileManagerController.php:225
 * @route '/app/files/{server}/size'
 */
-export const size = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const size = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: size.url(args, options),
     method: 'post',
 })
@@ -260,7 +260,7 @@ size.definition = {
 * @see app/Http/Controllers/FileManagerController.php:225
 * @route '/app/files/{server}/size'
 */
-size.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+size.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -293,7 +293,7 @@ size.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:225
 * @route '/app/files/{server}/size'
 */
-size.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+size.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: size.url(args, options),
     method: 'post',
 })
@@ -303,7 +303,7 @@ size.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/FileManagerController.php:225
 * @route '/app/files/{server}/size'
 */
-const sizeForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const sizeForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: size.url(args, options),
     method: 'post',
 })
@@ -313,7 +313,7 @@ const sizeForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:225
 * @route '/app/files/{server}/size'
 */
-sizeForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+sizeForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: size.url(args, options),
     method: 'post',
 })
@@ -325,7 +325,7 @@ size.form = sizeForm
 * @see app/Http/Controllers/FileManagerController.php:212
 * @route '/app/files/{server}/search'
 */
-export const search = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const search = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: search.url(args, options),
     method: 'post',
 })
@@ -340,7 +340,7 @@ search.definition = {
 * @see app/Http/Controllers/FileManagerController.php:212
 * @route '/app/files/{server}/search'
 */
-search.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+search.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -373,7 +373,7 @@ search.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FileManagerController.php:212
 * @route '/app/files/{server}/search'
 */
-search.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+search.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: search.url(args, options),
     method: 'post',
 })
@@ -383,7 +383,7 @@ search.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FileManagerController.php:212
 * @route '/app/files/{server}/search'
 */
-const searchForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const searchForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: search.url(args, options),
     method: 'post',
 })
@@ -393,7 +393,7 @@ const searchForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/FileManagerController.php:212
 * @route '/app/files/{server}/search'
 */
-searchForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+searchForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: search.url(args, options),
     method: 'post',
 })
@@ -405,7 +405,7 @@ search.form = searchForm
 * @see app/Http/Controllers/FileManagerController.php:234
 * @route '/app/files/{server}/validate'
 */
-export const validateConfig = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const validateConfig = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: validateConfig.url(args, options),
     method: 'post',
 })
@@ -420,7 +420,7 @@ validateConfig.definition = {
 * @see app/Http/Controllers/FileManagerController.php:234
 * @route '/app/files/{server}/validate'
 */
-validateConfig.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+validateConfig.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -453,7 +453,7 @@ validateConfig.url = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FileManagerController.php:234
 * @route '/app/files/{server}/validate'
 */
-validateConfig.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+validateConfig.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: validateConfig.url(args, options),
     method: 'post',
 })
@@ -463,7 +463,7 @@ validateConfig.post = (args: { server: number | { id: number } } | [server: numb
 * @see app/Http/Controllers/FileManagerController.php:234
 * @route '/app/files/{server}/validate'
 */
-const validateConfigForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const validateConfigForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: validateConfig.url(args, options),
     method: 'post',
 })
@@ -473,7 +473,7 @@ const validateConfigForm = (args: { server: number | { id: number } } | [server:
 * @see app/Http/Controllers/FileManagerController.php:234
 * @route '/app/files/{server}/validate'
 */
-validateConfigForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+validateConfigForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: validateConfig.url(args, options),
     method: 'post',
 })
@@ -485,7 +485,7 @@ validateConfig.form = validateConfigForm
 * @see app/Http/Controllers/FileManagerController.php:243
 * @route '/app/files/{server}/download'
 */
-export const download = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const download = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: download.url(args, options),
     method: 'post',
 })
@@ -500,7 +500,7 @@ download.definition = {
 * @see app/Http/Controllers/FileManagerController.php:243
 * @route '/app/files/{server}/download'
 */
-download.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+download.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -533,7 +533,7 @@ download.url = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FileManagerController.php:243
 * @route '/app/files/{server}/download'
 */
-download.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+download.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: download.url(args, options),
     method: 'post',
 })
@@ -543,7 +543,7 @@ download.post = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/FileManagerController.php:243
 * @route '/app/files/{server}/download'
 */
-const downloadForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const downloadForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: download.url(args, options),
     method: 'post',
 })
@@ -553,7 +553,7 @@ const downloadForm = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FileManagerController.php:243
 * @route '/app/files/{server}/download'
 */
-downloadForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+downloadForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: download.url(args, options),
     method: 'post',
 })
@@ -565,7 +565,7 @@ download.form = downloadForm
 * @see app/Http/Controllers/FileManagerController.php:65
 * @route '/app/files/{server}/save'
 */
-export const save = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const save = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: save.url(args, options),
     method: 'put',
 })
@@ -580,7 +580,7 @@ save.definition = {
 * @see app/Http/Controllers/FileManagerController.php:65
 * @route '/app/files/{server}/save'
 */
-save.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+save.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -613,7 +613,7 @@ save.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:65
 * @route '/app/files/{server}/save'
 */
-save.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+save.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: save.url(args, options),
     method: 'put',
 })
@@ -623,7 +623,7 @@ save.put = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:65
 * @route '/app/files/{server}/save'
 */
-const saveForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const saveForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: save.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -638,7 +638,7 @@ const saveForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:65
 * @route '/app/files/{server}/save'
 */
-saveForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+saveForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: save.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -655,7 +655,7 @@ save.form = saveForm
 * @see app/Http/Controllers/FileManagerController.php:90
 * @route '/app/files/{server}/create'
 */
-export const create = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const create = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: create.url(args, options),
     method: 'post',
 })
@@ -670,7 +670,7 @@ create.definition = {
 * @see app/Http/Controllers/FileManagerController.php:90
 * @route '/app/files/{server}/create'
 */
-create.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+create.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -703,7 +703,7 @@ create.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FileManagerController.php:90
 * @route '/app/files/{server}/create'
 */
-create.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+create.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: create.url(args, options),
     method: 'post',
 })
@@ -713,7 +713,7 @@ create.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FileManagerController.php:90
 * @route '/app/files/{server}/create'
 */
-const createForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const createForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: create.url(args, options),
     method: 'post',
 })
@@ -723,7 +723,7 @@ const createForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/FileManagerController.php:90
 * @route '/app/files/{server}/create'
 */
-createForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+createForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: create.url(args, options),
     method: 'post',
 })
@@ -735,7 +735,7 @@ create.form = createForm
 * @see app/Http/Controllers/FileManagerController.php:109
 * @route '/app/files/{server}/move'
 */
-export const move = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const move = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: move.url(args, options),
     method: 'post',
 })
@@ -750,7 +750,7 @@ move.definition = {
 * @see app/Http/Controllers/FileManagerController.php:109
 * @route '/app/files/{server}/move'
 */
-move.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+move.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -783,7 +783,7 @@ move.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FileManagerController.php:109
 * @route '/app/files/{server}/move'
 */
-move.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+move.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: move.url(args, options),
     method: 'post',
 })
@@ -793,7 +793,7 @@ move.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/FileManagerController.php:109
 * @route '/app/files/{server}/move'
 */
-const moveForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const moveForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: move.url(args, options),
     method: 'post',
 })
@@ -803,7 +803,7 @@ const moveForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:109
 * @route '/app/files/{server}/move'
 */
-moveForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+moveForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: move.url(args, options),
     method: 'post',
 })
@@ -815,7 +815,7 @@ move.form = moveForm
 * @see app/Http/Controllers/FileManagerController.php:127
 * @route '/app/files/{server}'
 */
-export const destroy = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -830,7 +830,7 @@ destroy.definition = {
 * @see app/Http/Controllers/FileManagerController.php:127
 * @route '/app/files/{server}'
 */
-destroy.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -863,7 +863,7 @@ destroy.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FileManagerController.php:127
 * @route '/app/files/{server}'
 */
-destroy.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -873,7 +873,7 @@ destroy.delete = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FileManagerController.php:127
 * @route '/app/files/{server}'
 */
-const destroyForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -888,7 +888,7 @@ const destroyForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/FileManagerController.php:127
 * @route '/app/files/{server}'
 */
-destroyForm.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyForm.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -905,7 +905,7 @@ destroy.form = destroyForm
 * @see app/Http/Controllers/FileManagerController.php:142
 * @route '/app/files/{server}/permissions'
 */
-export const permissions = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const permissions = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: permissions.url(args, options),
     method: 'put',
 })
@@ -920,7 +920,7 @@ permissions.definition = {
 * @see app/Http/Controllers/FileManagerController.php:142
 * @route '/app/files/{server}/permissions'
 */
-permissions.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+permissions.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -953,7 +953,7 @@ permissions.url = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/FileManagerController.php:142
 * @route '/app/files/{server}/permissions'
 */
-permissions.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+permissions.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: permissions.url(args, options),
     method: 'put',
 })
@@ -963,7 +963,7 @@ permissions.put = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/FileManagerController.php:142
 * @route '/app/files/{server}/permissions'
 */
-const permissionsForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const permissionsForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: permissions.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -978,7 +978,7 @@ const permissionsForm = (args: { server: number | { id: number } } | [server: nu
 * @see app/Http/Controllers/FileManagerController.php:142
 * @route '/app/files/{server}/permissions'
 */
-permissionsForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+permissionsForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: permissions.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -995,7 +995,7 @@ permissions.form = permissionsForm
 * @see app/Http/Controllers/FileManagerController.php:177
 * @route '/app/files/{server}/compress'
 */
-export const compress = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const compress = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: compress.url(args, options),
     method: 'post',
 })
@@ -1010,7 +1010,7 @@ compress.definition = {
 * @see app/Http/Controllers/FileManagerController.php:177
 * @route '/app/files/{server}/compress'
 */
-compress.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+compress.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -1043,7 +1043,7 @@ compress.url = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FileManagerController.php:177
 * @route '/app/files/{server}/compress'
 */
-compress.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+compress.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: compress.url(args, options),
     method: 'post',
 })
@@ -1053,7 +1053,7 @@ compress.post = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/FileManagerController.php:177
 * @route '/app/files/{server}/compress'
 */
-const compressForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const compressForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: compress.url(args, options),
     method: 'post',
 })
@@ -1063,7 +1063,7 @@ const compressForm = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FileManagerController.php:177
 * @route '/app/files/{server}/compress'
 */
-compressForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+compressForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: compress.url(args, options),
     method: 'post',
 })
@@ -1075,7 +1075,7 @@ compress.form = compressForm
 * @see app/Http/Controllers/FileManagerController.php:197
 * @route '/app/files/{server}/extract'
 */
-export const extract = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const extract = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: extract.url(args, options),
     method: 'post',
 })
@@ -1090,7 +1090,7 @@ extract.definition = {
 * @see app/Http/Controllers/FileManagerController.php:197
 * @route '/app/files/{server}/extract'
 */
-extract.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+extract.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -1123,7 +1123,7 @@ extract.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FileManagerController.php:197
 * @route '/app/files/{server}/extract'
 */
-extract.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+extract.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: extract.url(args, options),
     method: 'post',
 })
@@ -1133,7 +1133,7 @@ extract.post = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FileManagerController.php:197
 * @route '/app/files/{server}/extract'
 */
-const extractForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const extractForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: extract.url(args, options),
     method: 'post',
 })
@@ -1143,7 +1143,7 @@ const extractForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/FileManagerController.php:197
 * @route '/app/files/{server}/extract'
 */
-extractForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+extractForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: extract.url(args, options),
     method: 'post',
 })
@@ -1155,7 +1155,7 @@ extract.form = extractForm
 * @see app/Http/Controllers/FileManagerController.php:267
 * @route '/app/files/{server}/upload'
 */
-export const upload = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const upload = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: upload.url(args, options),
     method: 'post',
 })
@@ -1170,7 +1170,7 @@ upload.definition = {
 * @see app/Http/Controllers/FileManagerController.php:267
 * @route '/app/files/{server}/upload'
 */
-upload.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+upload.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -1203,7 +1203,7 @@ upload.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FileManagerController.php:267
 * @route '/app/files/{server}/upload'
 */
-upload.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+upload.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: upload.url(args, options),
     method: 'post',
 })
@@ -1213,7 +1213,7 @@ upload.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FileManagerController.php:267
 * @route '/app/files/{server}/upload'
 */
-const uploadForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const uploadForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: upload.url(args, options),
     method: 'post',
 })
@@ -1223,7 +1223,7 @@ const uploadForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/FileManagerController.php:267
 * @route '/app/files/{server}/upload'
 */
-uploadForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+uploadForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: upload.url(args, options),
     method: 'post',
 })

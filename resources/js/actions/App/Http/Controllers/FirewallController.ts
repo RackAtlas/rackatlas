@@ -85,7 +85,7 @@ index.form = indexForm
 * @see app/Http/Controllers/FirewallController.php:36
 * @route '/app/firewall/{server}'
 */
-export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const show = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -100,7 +100,7 @@ show.definition = {
 * @see app/Http/Controllers/FirewallController.php:36
 * @route '/app/firewall/{server}'
 */
-show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -133,7 +133,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/FirewallController.php:36
 * @route '/app/firewall/{server}'
 */
-show.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+show.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -143,7 +143,7 @@ show.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/FirewallController.php:36
 * @route '/app/firewall/{server}'
 */
-const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const showForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -153,7 +153,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FirewallController.php:36
 * @route '/app/firewall/{server}'
 */
-showForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+showForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -165,7 +165,7 @@ show.form = showForm
 * @see app/Http/Controllers/FirewallController.php:43
 * @route '/app/firewall/{server}/rules'
 */
-export const storeRule = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const storeRule = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeRule.url(args, options),
     method: 'post',
 })
@@ -180,7 +180,7 @@ storeRule.definition = {
 * @see app/Http/Controllers/FirewallController.php:43
 * @route '/app/firewall/{server}/rules'
 */
-storeRule.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+storeRule.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -213,7 +213,7 @@ storeRule.url = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/FirewallController.php:43
 * @route '/app/firewall/{server}/rules'
 */
-storeRule.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeRule.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeRule.url(args, options),
     method: 'post',
 })
@@ -223,7 +223,7 @@ storeRule.post = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/FirewallController.php:43
 * @route '/app/firewall/{server}/rules'
 */
-const storeRuleForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeRuleForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeRule.url(args, options),
     method: 'post',
 })
@@ -233,7 +233,7 @@ const storeRuleForm = (args: { server: number | { id: number } } | [server: numb
 * @see app/Http/Controllers/FirewallController.php:43
 * @route '/app/firewall/{server}/rules'
 */
-storeRuleForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeRuleForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: storeRule.url(args, options),
     method: 'post',
 })
@@ -245,7 +245,7 @@ storeRule.form = storeRuleForm
 * @see app/Http/Controllers/FirewallController.php:88
 * @route '/app/firewall/{server}/rules'
 */
-export const destroyRule = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroyRule = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyRule.url(args, options),
     method: 'delete',
 })
@@ -260,7 +260,7 @@ destroyRule.definition = {
 * @see app/Http/Controllers/FirewallController.php:88
 * @route '/app/firewall/{server}/rules'
 */
-destroyRule.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroyRule.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -293,7 +293,7 @@ destroyRule.url = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/FirewallController.php:88
 * @route '/app/firewall/{server}/rules'
 */
-destroyRule.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroyRule.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroyRule.url(args, options),
     method: 'delete',
 })
@@ -303,7 +303,7 @@ destroyRule.delete = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FirewallController.php:88
 * @route '/app/firewall/{server}/rules'
 */
-const destroyRuleForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyRuleForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyRule.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -318,7 +318,7 @@ const destroyRuleForm = (args: { server: number | { id: number } } | [server: nu
 * @see app/Http/Controllers/FirewallController.php:88
 * @route '/app/firewall/{server}/rules'
 */
-destroyRuleForm.delete = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyRuleForm.delete = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroyRule.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -335,7 +335,7 @@ destroyRule.form = destroyRuleForm
 * @see app/Http/Controllers/FirewallController.php:107
 * @route '/app/firewall/{server}/enabled'
 */
-export const toggle = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const toggle = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: toggle.url(args, options),
     method: 'put',
 })
@@ -350,7 +350,7 @@ toggle.definition = {
 * @see app/Http/Controllers/FirewallController.php:107
 * @route '/app/firewall/{server}/enabled'
 */
-toggle.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+toggle.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -383,7 +383,7 @@ toggle.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FirewallController.php:107
 * @route '/app/firewall/{server}/enabled'
 */
-toggle.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+toggle.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: toggle.url(args, options),
     method: 'put',
 })
@@ -393,7 +393,7 @@ toggle.put = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FirewallController.php:107
 * @route '/app/firewall/{server}/enabled'
 */
-const toggleForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const toggleForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: toggle.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -408,7 +408,7 @@ const toggleForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/FirewallController.php:107
 * @route '/app/firewall/{server}/enabled'
 */
-toggleForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+toggleForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: toggle.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -425,7 +425,7 @@ toggle.form = toggleForm
 * @see app/Http/Controllers/FirewallController.php:125
 * @route '/app/firewall/{server}/defaults'
 */
-export const defaults = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const defaults = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: defaults.url(args, options),
     method: 'put',
 })
@@ -440,7 +440,7 @@ defaults.definition = {
 * @see app/Http/Controllers/FirewallController.php:125
 * @route '/app/firewall/{server}/defaults'
 */
-defaults.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+defaults.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -473,7 +473,7 @@ defaults.url = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FirewallController.php:125
 * @route '/app/firewall/{server}/defaults'
 */
-defaults.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+defaults.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: defaults.url(args, options),
     method: 'put',
 })
@@ -483,7 +483,7 @@ defaults.put = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FirewallController.php:125
 * @route '/app/firewall/{server}/defaults'
 */
-const defaultsForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const defaultsForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: defaults.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -498,7 +498,7 @@ const defaultsForm = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FirewallController.php:125
 * @route '/app/firewall/{server}/defaults'
 */
-defaultsForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+defaultsForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: defaults.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -515,7 +515,7 @@ defaults.form = defaultsForm
 * @see app/Http/Controllers/FirewallController.php:144
 * @route '/app/firewall/{server}/logging'
 */
-export const logging = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const logging = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: logging.url(args, options),
     method: 'put',
 })
@@ -530,7 +530,7 @@ logging.definition = {
 * @see app/Http/Controllers/FirewallController.php:144
 * @route '/app/firewall/{server}/logging'
 */
-logging.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+logging.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -563,7 +563,7 @@ logging.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FirewallController.php:144
 * @route '/app/firewall/{server}/logging'
 */
-logging.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+logging.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: logging.url(args, options),
     method: 'put',
 })
@@ -573,7 +573,7 @@ logging.put = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FirewallController.php:144
 * @route '/app/firewall/{server}/logging'
 */
-const loggingForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const loggingForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: logging.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -588,7 +588,7 @@ const loggingForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/FirewallController.php:144
 * @route '/app/firewall/{server}/logging'
 */
-loggingForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+loggingForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: logging.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -605,7 +605,7 @@ logging.form = loggingForm
 * @see app/Http/Controllers/FirewallController.php:159
 * @route '/app/firewall/{server}/reload'
 */
-export const reload = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const reload = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reload.url(args, options),
     method: 'post',
 })
@@ -620,7 +620,7 @@ reload.definition = {
 * @see app/Http/Controllers/FirewallController.php:159
 * @route '/app/firewall/{server}/reload'
 */
-reload.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+reload.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -653,7 +653,7 @@ reload.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/FirewallController.php:159
 * @route '/app/firewall/{server}/reload'
 */
-reload.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+reload.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reload.url(args, options),
     method: 'post',
 })
@@ -663,7 +663,7 @@ reload.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FirewallController.php:159
 * @route '/app/firewall/{server}/reload'
 */
-const reloadForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const reloadForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: reload.url(args, options),
     method: 'post',
 })
@@ -673,7 +673,7 @@ const reloadForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/FirewallController.php:159
 * @route '/app/firewall/{server}/reload'
 */
-reloadForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+reloadForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: reload.url(args, options),
     method: 'post',
 })
@@ -685,7 +685,7 @@ reload.form = reloadForm
 * @see app/Http/Controllers/FirewallController.php:166
 * @route '/app/firewall/{server}/confirm'
 */
-export const confirm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const confirm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: confirm.url(args, options),
     method: 'post',
 })
@@ -700,7 +700,7 @@ confirm.definition = {
 * @see app/Http/Controllers/FirewallController.php:166
 * @route '/app/firewall/{server}/confirm'
 */
-confirm.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+confirm.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -733,7 +733,7 @@ confirm.url = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/FirewallController.php:166
 * @route '/app/firewall/{server}/confirm'
 */
-confirm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+confirm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: confirm.url(args, options),
     method: 'post',
 })
@@ -743,7 +743,7 @@ confirm.post = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FirewallController.php:166
 * @route '/app/firewall/{server}/confirm'
 */
-const confirmForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const confirmForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: confirm.url(args, options),
     method: 'post',
 })
@@ -753,7 +753,7 @@ const confirmForm = (args: { server: number | { id: number } } | [server: number
 * @see app/Http/Controllers/FirewallController.php:166
 * @route '/app/firewall/{server}/confirm'
 */
-confirmForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+confirmForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: confirm.url(args, options),
     method: 'post',
 })
@@ -765,7 +765,7 @@ confirm.form = confirmForm
 * @see app/Http/Controllers/FirewallController.php:179
 * @route '/app/firewall/{server}/rollback'
 */
-export const rollback = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const rollback = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: rollback.url(args, options),
     method: 'post',
 })
@@ -780,7 +780,7 @@ rollback.definition = {
 * @see app/Http/Controllers/FirewallController.php:179
 * @route '/app/firewall/{server}/rollback'
 */
-rollback.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+rollback.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -813,7 +813,7 @@ rollback.url = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FirewallController.php:179
 * @route '/app/firewall/{server}/rollback'
 */
-rollback.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+rollback.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: rollback.url(args, options),
     method: 'post',
 })
@@ -823,7 +823,7 @@ rollback.post = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/FirewallController.php:179
 * @route '/app/firewall/{server}/rollback'
 */
-const rollbackForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const rollbackForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: rollback.url(args, options),
     method: 'post',
 })
@@ -833,7 +833,7 @@ const rollbackForm = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FirewallController.php:179
 * @route '/app/firewall/{server}/rollback'
 */
-rollbackForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+rollbackForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: rollback.url(args, options),
     method: 'post',
 })
@@ -845,7 +845,7 @@ rollback.form = rollbackForm
 * @see app/Http/Controllers/FirewallController.php:192
 * @route '/app/firewall/{server}/fail2ban'
 */
-export const fail2ban = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const fail2ban = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: fail2ban.url(args, options),
     method: 'post',
 })
@@ -860,7 +860,7 @@ fail2ban.definition = {
 * @see app/Http/Controllers/FirewallController.php:192
 * @route '/app/firewall/{server}/fail2ban'
 */
-fail2ban.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+fail2ban.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -893,7 +893,7 @@ fail2ban.url = (args: { server: number | { id: number } } | [server: number | { 
 * @see app/Http/Controllers/FirewallController.php:192
 * @route '/app/firewall/{server}/fail2ban'
 */
-fail2ban.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+fail2ban.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: fail2ban.url(args, options),
     method: 'post',
 })
@@ -903,7 +903,7 @@ fail2ban.post = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/FirewallController.php:192
 * @route '/app/firewall/{server}/fail2ban'
 */
-const fail2banForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const fail2banForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: fail2ban.url(args, options),
     method: 'post',
 })
@@ -913,7 +913,7 @@ const fail2banForm = (args: { server: number | { id: number } } | [server: numbe
 * @see app/Http/Controllers/FirewallController.php:192
 * @route '/app/firewall/{server}/fail2ban'
 */
-fail2banForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+fail2banForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: fail2ban.url(args, options),
     method: 'post',
 })

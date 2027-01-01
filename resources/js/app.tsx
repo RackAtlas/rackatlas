@@ -15,6 +15,9 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
+            // Public, without anything of the app around it.
+            case name === 'status/show':
+                return null;
             case name === 'welcome' ||
                 name === 'privacy' ||
                 name === 'api-docs':

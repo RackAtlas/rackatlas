@@ -41,6 +41,7 @@ type Check = {
 type Monitor = {
     id: number;
     name: string;
+    tags: string[];
     type: MonitorType;
     target: string;
     port: number | null;
@@ -103,14 +104,17 @@ const fieldClass =
 
 function MonitorDialog({
     monitor,
+    allTags,
     onClose,
 }: {
     monitor: Monitor | null;
+    allTags: string[];
     onClose: () => void;
 }) {
     const { t } = useTranslation();
     const form = useForm({
         name: monitor?.name ?? '',
+        tags: monitor?.tags.join(', ') ?? '',
         type: monitor?.type ?? ('http' as MonitorType),
         target: monitor?.target ?? '',
         port: String(monitor?.port ?? ''),
@@ -120,11 +124,26 @@ function MonitorDialog({
         expected_status: String(monitor?.expected_status ?? ''),
     });
     const { type } = form.data;
+    const chosen = form.data.tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+
+    const toggleTag = (tag: string) =>
+        form.setData(
+            'tags',
+            (chosen.includes(tag)
+                ? chosen.filter((item) => item !== tag)
+                : [...chosen, tag]
+            ).join(', '),
+        );
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
         const options = { preserveScroll: true, onSuccess: onClose };
+        // Typed as one line, sent as a list.
+        form.transform((data) => ({ ...data, tags: data.tags.split(',') }));
 
         if (monitor) {
             form.put(MonitorController.update.url(monitor.id), options);
@@ -186,6 +205,39 @@ function MonitorDialog({
                         </select>
                     </div>
                     {field('name', t('Name'), { autoFocus: true })}
+                    <div className="space-y-1.5">
+                        {field('tags', t('Tags'), {
+                            placeholder: t('production, client'),
+                        })}
+                        {Object.entries(form.errors)
+                            .filter(([key]) => key.startsWith('tags.'))
+                            .slice(0, 1)
+                            .map(([key, message]) => (
+                                <InputError key={key} message={message} />
+                            ))}
+                        <p className="text-xs text-muted-foreground">
+                            {t('Separate tags with commas.')}
+                        </p>
+                        {allTags.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                                {allTags.map((tag) => (
+                                    <button
+                                        key={tag}
+                                        type="button"
+                                        onClick={() => toggleTag(tag)}
+                                        aria-pressed={chosen.includes(tag)}
+                                        className={cn(
+                                            'rounded-full border px-2 py-0.5 text-xs',
+                                            chosen.includes(tag) &&
+                                                'border-primary bg-primary/10',
+                                        )}
+                                    >
+                                        {tag}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                     {field(
                         'target',
                         type === 'http' ? 'URL' : t('IP address or host name'),
@@ -293,10 +345,12 @@ function MonitorRow({
     monitor,
     canManage,
     onEdit,
+    onTag,
 }: {
     monitor: Monitor;
     canManage: boolean;
     onEdit: () => void;
+    onTag: (tag: string) => void;
 }) {
     const { t, locale } = useTranslation();
     const state = stateOf(monitor);
@@ -337,7 +391,21 @@ function MonitorRow({
                     {t(styles[state].label)}
                 </span>
                 <div className="min-w-0">
-                    <p className="truncate font-medium">{monitor.name}</p>
+                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span className="max-w-full truncate font-medium">
+                            {monitor.name}
+                        </span>
+                        {monitor.tags.map((tag) => (
+                            <button
+                                key={tag}
+                                type="button"
+                                onClick={() => onTag(tag)}
+                                className="rounded-full bg-muted px-2 py-px text-[11px] text-muted-foreground hover:text-foreground"
+                            >
+                                {tag}
+                            </button>
+                        ))}
+                    </p>
                     <p className="truncate font-mono text-xs text-muted-foreground">
                         {t(typeLabels[monitor.type])} · {addressOf(monitor)}
                     </p>
@@ -425,6 +493,8 @@ export default function Monitors({ team, canManage, monitors }: Props) {
     const { t } = useTranslation();
     const [editing, setEditing] = useState<Monitor | 'new' | null>(null);
 
+    const [tag, setTag] = useState<string | null>(null);
+
     usePoll(30_000, { only: ['monitors'] });
 
     if (!team) {
@@ -443,9 +513,17 @@ export default function Monitors({ team, canManage, monitors }: Props) {
         );
     }
 
+    const allTags = [
+        ...new Set(monitors.flatMap((monitor) => monitor.tags)),
+    ].sort((a, b) => a.localeCompare(b));
+    // A tag whose last monitor went away stops filtering.
+    const current = tag !== null && allTags.includes(tag) ? tag : null;
+    const visible = monitors.filter(
+        (monitor) => current === null || monitor.tags.includes(current),
+    );
     const count = (state: State) =>
-        monitors.filter((monitor) => stateOf(monitor) === state).length;
-    const sorted = [...monitors].sort(
+        visible.filter((monitor) => stateOf(monitor) === state).length;
+    const sorted = [...visible].sort(
         (a, b) =>
             ORDER.indexOf(stateOf(a)) - ORDER.indexOf(stateOf(b)) ||
             a.name.localeCompare(b.name),
@@ -501,6 +579,35 @@ export default function Monitors({ team, canManage, monitors }: Props) {
                             />
                         </TileStrip>
 
+                        {allTags.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                                {[null, ...allTags].map((item) => (
+                                    <Button
+                                        key={item ?? ''}
+                                        size="sm"
+                                        variant={
+                                            current === item
+                                                ? 'default'
+                                                : 'outline'
+                                        }
+                                        aria-pressed={current === item}
+                                        onClick={() => setTag(item)}
+                                    >
+                                        {item ?? t('All')}
+                                        <span className="tabular-nums opacity-70">
+                                            {item === null
+                                                ? monitors.length
+                                                : monitors.filter((monitor) =>
+                                                      monitor.tags.includes(
+                                                          item,
+                                                      ),
+                                                  ).length}
+                                        </span>
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
+
                         <ul className="@container divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
                             {sorted.map((monitor) => (
                                 <MonitorRow
@@ -508,6 +615,7 @@ export default function Monitors({ team, canManage, monitors }: Props) {
                                     monitor={monitor}
                                     canManage={canManage}
                                     onEdit={() => setEditing(monitor)}
+                                    onTag={setTag}
                                 />
                             ))}
                         </ul>
@@ -519,6 +627,7 @@ export default function Monitors({ team, canManage, monitors }: Props) {
                 <MonitorDialog
                     key={editing === 'new' ? 'new' : editing.id}
                     monitor={editing === 'new' ? null : editing}
+                    allTags={allTags}
                     onClose={() => setEditing(null)}
                 />
             )}

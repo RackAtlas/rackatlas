@@ -85,7 +85,7 @@ index.form = indexForm
 * @see app/Http/Controllers/UpdateController.php:33
 * @route '/app/updates/{server}'
 */
-export const show = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const show = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -100,7 +100,7 @@ show.definition = {
 * @see app/Http/Controllers/UpdateController.php:33
 * @route '/app/updates/{server}'
 */
-show.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -133,7 +133,7 @@ show.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/UpdateController.php:33
 * @route '/app/updates/{server}'
 */
-show.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+show.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(args, options),
     method: 'post',
 })
@@ -143,7 +143,7 @@ show.post = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/UpdateController.php:33
 * @route '/app/updates/{server}'
 */
-const showForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const showForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -153,7 +153,7 @@ const showForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/UpdateController.php:33
 * @route '/app/updates/{server}'
 */
-showForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+showForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(args, options),
     method: 'post',
 })
@@ -165,7 +165,7 @@ show.form = showForm
 * @see app/Http/Controllers/UpdateController.php:59
 * @route '/app/updates/{server}/job'
 */
-export const job = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const job = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: job.url(args, options),
     method: 'post',
 })
@@ -180,7 +180,7 @@ job.definition = {
 * @see app/Http/Controllers/UpdateController.php:59
 * @route '/app/updates/{server}/job'
 */
-job.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+job.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -213,7 +213,7 @@ job.url = (args: { server: number | { id: number } } | [server: number | { id: n
 * @see app/Http/Controllers/UpdateController.php:59
 * @route '/app/updates/{server}/job'
 */
-job.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+job.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: job.url(args, options),
     method: 'post',
 })
@@ -223,7 +223,7 @@ job.post = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/UpdateController.php:59
 * @route '/app/updates/{server}/job'
 */
-const jobForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const jobForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: job.url(args, options),
     method: 'post',
 })
@@ -233,7 +233,7 @@ const jobForm = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/UpdateController.php:59
 * @route '/app/updates/{server}/job'
 */
-jobForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+jobForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: job.url(args, options),
     method: 'post',
 })
@@ -245,7 +245,7 @@ job.form = jobForm
 * @see app/Http/Controllers/UpdateController.php:40
 * @route '/app/updates/{server}/start'
 */
-export const start = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const start = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: start.url(args, options),
     method: 'post',
 })
@@ -260,7 +260,7 @@ start.definition = {
 * @see app/Http/Controllers/UpdateController.php:40
 * @route '/app/updates/{server}/start'
 */
-start.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+start.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -293,7 +293,7 @@ start.url = (args: { server: number | { id: number } } | [server: number | { id:
 * @see app/Http/Controllers/UpdateController.php:40
 * @route '/app/updates/{server}/start'
 */
-start.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+start.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: start.url(args, options),
     method: 'post',
 })
@@ -303,7 +303,7 @@ start.post = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/UpdateController.php:40
 * @route '/app/updates/{server}/start'
 */
-const startForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const startForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: start.url(args, options),
     method: 'post',
 })
@@ -313,7 +313,7 @@ const startForm = (args: { server: number | { id: number } } | [server: number |
 * @see app/Http/Controllers/UpdateController.php:40
 * @route '/app/updates/{server}/start'
 */
-startForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+startForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: start.url(args, options),
     method: 'post',
 })
@@ -325,7 +325,7 @@ start.form = startForm
 * @see app/Http/Controllers/UpdateController.php:66
 * @route '/app/updates/{server}/hold'
 */
-export const hold = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const hold = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: hold.url(args, options),
     method: 'put',
 })
@@ -340,7 +340,7 @@ hold.definition = {
 * @see app/Http/Controllers/UpdateController.php:66
 * @route '/app/updates/{server}/hold'
 */
-hold.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+hold.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -373,7 +373,7 @@ hold.url = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/UpdateController.php:66
 * @route '/app/updates/{server}/hold'
 */
-hold.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+hold.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: hold.url(args, options),
     method: 'put',
 })
@@ -383,7 +383,7 @@ hold.put = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/UpdateController.php:66
 * @route '/app/updates/{server}/hold'
 */
-const holdForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const holdForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: hold.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -398,7 +398,7 @@ const holdForm = (args: { server: number | { id: number } } | [server: number | 
 * @see app/Http/Controllers/UpdateController.php:66
 * @route '/app/updates/{server}/hold'
 */
-holdForm.put = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+holdForm.put = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: hold.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -415,7 +415,7 @@ hold.form = holdForm
 * @see app/Http/Controllers/UpdateController.php:85
 * @route '/app/updates/{server}/reboot'
 */
-export const reboot = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const reboot = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reboot.url(args, options),
     method: 'post',
 })
@@ -430,7 +430,7 @@ reboot.definition = {
 * @see app/Http/Controllers/UpdateController.php:85
 * @route '/app/updates/{server}/reboot'
 */
-reboot.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+reboot.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -463,7 +463,7 @@ reboot.url = (args: { server: number | { id: number } } | [server: number | { id
 * @see app/Http/Controllers/UpdateController.php:85
 * @route '/app/updates/{server}/reboot'
 */
-reboot.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+reboot.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reboot.url(args, options),
     method: 'post',
 })
@@ -473,7 +473,7 @@ reboot.post = (args: { server: number | { id: number } } | [server: number | { i
 * @see app/Http/Controllers/UpdateController.php:85
 * @route '/app/updates/{server}/reboot'
 */
-const rebootForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const rebootForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: reboot.url(args, options),
     method: 'post',
 })
@@ -483,7 +483,7 @@ const rebootForm = (args: { server: number | { id: number } } | [server: number 
 * @see app/Http/Controllers/UpdateController.php:85
 * @route '/app/updates/{server}/reboot'
 */
-rebootForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+rebootForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: reboot.url(args, options),
     method: 'post',
 })

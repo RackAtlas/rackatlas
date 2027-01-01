@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $team_id
  * @property string $name
+ * @property array<int, string>|null $tags
  * @property MonitorType $type
  * @property string $target
  * @property int|null $port
@@ -32,7 +33,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $last_checked_at
  * @property Carbon|null $status_changed_at
  */
-#[Fillable(['team_id', 'name', 'type', 'target', 'port', 'interval_minutes', 'timeout_seconds', 'retries', 'expected_status', 'is_active'])]
+#[Fillable(['team_id', 'name', 'tags', 'type', 'target', 'port', 'interval_minutes', 'timeout_seconds', 'retries', 'expected_status', 'is_active'])]
 class Monitor extends Model
 {
     /** @use HasFactory<MonitorFactory> */
@@ -51,6 +52,7 @@ class Monitor extends Model
     {
         return [
             'type' => MonitorType::class,
+            'tags' => 'array',
             'is_active' => 'boolean',
             'last_checked_at' => 'datetime',
             'status_changed_at' => 'datetime',

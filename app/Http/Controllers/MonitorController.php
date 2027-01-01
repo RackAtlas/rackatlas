@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MonitorRequest;
 use App\Models\Monitor;
 use App\Models\MonitorCheck;
+use App\Models\MonitorDay;
 use App\Services\Monitoring\MonitorRunner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class MonitorController extends Controller
         // A different target has no history of being up or down.
         if ($monitor->isDirty(['type', 'target', 'port', 'expected_status'])) {
             $monitor->checks()->delete();
+            MonitorDay::query()->where('monitor_id', $monitor->id)->delete();
             $monitor->forceFill(['status' => 'pending', 'failures' => 0, 'response_ms' => null, 'message' => null, 'last_checked_at' => null, 'status_changed_at' => null]);
         }
 
@@ -108,6 +110,7 @@ class MonitorController extends Controller
     {
         return [
             ...$monitor->only('id', 'name', 'type', 'target', 'port', 'interval_minutes', 'timeout_seconds', 'retries', 'expected_status', 'is_active', 'status', 'response_ms', 'message'),
+            'tags' => $monitor->tags ?? [],
             'last_checked_at' => $monitor->last_checked_at?->toIso8601String(),
             'status_changed_at' => $monitor->status_changed_at?->toIso8601String(),
             'uptime_day' => $monitor->checks_day ? round($monitor->up_day / $monitor->checks_day * 100, 2) : null,

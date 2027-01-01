@@ -32,7 +32,7 @@ class MonitorTest extends TestCase
     private function input(array $overrides = []): array
     {
         return [
-            'name' => 'Shop', 'type' => 'http', 'target' => 'https://93.184.216.34',
+            'name' => 'Shop', 'tags' => [], 'type' => 'http', 'target' => 'https://93.184.216.34',
             'interval_minutes' => 1, 'timeout_seconds' => 5, 'retries' => 1,
             ...$overrides,
         ];
@@ -62,6 +62,25 @@ class MonitorTest extends TestCase
 
         Http::assertSent(fn ($request) => str_starts_with($request->header('User-Agent')[0], 'Mozilla/5.0')
             && $request->hasHeader('Accept-Language'));
+    }
+
+    public function test_tags_are_tidied_up_and_listed(): void
+    {
+        Http::fake(['*' => Http::response('ok')]);
+        $team = Team::factory()->create();
+
+        $this->actingAs($team->owner)
+            ->post(route('monitors.store'), $this->input(['tags' => [' prod ', 'Prod', '', 'client']]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['prod', 'client'], Monitor::sole()->tags);
+        $this->actingAs($team->owner)->get(route('monitors.index'))
+            ->assertInertia(fn ($page) => $page->where('monitors.0.tags', ['prod', 'client']));
+
+        $this->actingAs($team->owner)
+            ->put(route('monitors.update', Monitor::sole()), $this->input(['tags' => []]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame([], Monitor::sole()->tags);
     }
 
     public function test_the_team_is_told_once_when_it_goes_down_and_once_when_it_is_back(): void

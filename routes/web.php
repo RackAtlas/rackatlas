@@ -30,6 +30,7 @@ use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\NginxController;
 use App\Http\Controllers\OtherTeamServersController;
 use App\Http\Controllers\PrivacyController;
+use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\RedisController;
 use App\Http\Controllers\RedisKeyController;
 use App\Http\Controllers\Servers\LogController;
@@ -41,6 +42,8 @@ use App\Http\Controllers\Servers\TestConnectionController;
 use App\Http\Controllers\ServerUserController;
 use App\Http\Controllers\Settings\LanguageController;
 use App\Http\Controllers\Settings\WidgetTokenController;
+use App\Http\Controllers\StatusPageController;
+use App\Http\Controllers\StatusPageDomainController;
 use App\Http\Controllers\UpdateController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +57,7 @@ Route::post('feedback', [FeedbackController::class, 'store'])->middleware('throt
 // One URL per language so every language can be indexed and linked with hreflang.
 Route::get('{locale}', HomeController::class)->whereIn('locale', ['sk', 'cs', 'en'])->name('home.localized');
 Route::get('{locale}/privacy', PrivacyController::class)->whereIn('locale', ['sk', 'cs', 'en'])->name('privacy.localized');
+Route::get('status/{slug}', PublicStatusPageController::class)->middleware('throttle:60,1')->name('status.show');
 Route::get('robots.txt', [CrawlerController::class, 'robots'])->name('robots');
 Route::get('sitemap.xml', [CrawlerController::class, 'sitemap'])->name('sitemap');
 
@@ -266,6 +270,14 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
     Route::post('monitors/{monitor}/toggle', [MonitorController::class, 'toggle'])->name('monitors.toggle');
     Route::post('monitors/{monitor}/check', [MonitorController::class, 'check'])->middleware('throttle:20,1')->name('monitors.check');
     Route::delete('monitors/{monitor}', [MonitorController::class, 'destroy'])->name('monitors.destroy');
+
+    Route::get('status-pages', [StatusPageController::class, 'index'])->middleware('permission:monitors.view')->name('status-pages.index');
+    Route::post('status-pages', [StatusPageController::class, 'store'])->middleware('throttle:20,1')->name('status-pages.store');
+    Route::get('status-pages/{statusPage}/edit', [StatusPageController::class, 'edit'])->name('status-pages.edit');
+    Route::put('status-pages/{statusPage}', [StatusPageController::class, 'update'])->middleware('throttle:30,1')->name('status-pages.update');
+    Route::put('status-pages/{statusPage}/domain', [StatusPageDomainController::class, 'update'])->middleware('throttle:20,1')->name('status-pages.domain.update');
+    Route::post('status-pages/{statusPage}/domain/verify', [StatusPageDomainController::class, 'verify'])->middleware('throttle:10,1')->name('status-pages.domain.verify');
+    Route::delete('status-pages/{statusPage}', [StatusPageController::class, 'destroy'])->name('status-pages.destroy');
 
     Route::get('documents', [DocumentController::class, 'index'])->middleware('permission:docs.view')->name('documents.index');
     Route::get('documents/create', [DocumentController::class, 'create'])->middleware('permission:docs.edit')->name('documents.create');

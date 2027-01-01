@@ -12,6 +12,7 @@ import {
     KeyRound,
     LayoutGrid,
     Layers,
+    Megaphone,
     MemoryStick,
     Network,
     PackageCheck,
@@ -50,6 +51,7 @@ import {
 } from '@/routes/servers';
 import { show as agentShow } from '@/routes/servers/agent';
 import { index as sshKeysIndex } from '@/routes/ssh-keys';
+import { index as statusPagesIndex } from '@/routes/status-pages';
 import { index as updatesIndex } from '@/routes/updates';
 
 export type NavLevel =
@@ -416,6 +418,12 @@ export function teamSections(
                     title: 'Monitors',
                     icon: HeartPulse,
                     href: toUrl(monitorsIndex()),
+                }),
+                ...item('monitors.view', {
+                    id: 'status-pages',
+                    title: 'Status pages',
+                    icon: Megaphone,
+                    href: toUrl(statusPagesIndex()),
                 }),
             ],
         },

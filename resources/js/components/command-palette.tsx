@@ -7,6 +7,7 @@ import {
     DatabaseBackup,
     KeyRound,
     LayoutGrid,
+    Megaphone,
     MemoryStick,
     Network,
     Globe,
@@ -48,6 +49,7 @@ import { index as nginxIndex } from '@/routes/nginx';
 import { edit as editProfile } from '@/routes/profile';
 import { index as redisIndex } from '@/routes/redis';
 import { create as createServer } from '@/routes/servers';
+import { index as statusPagesIndex } from '@/routes/status-pages';
 import { index as sshKeysIndex } from '@/routes/ssh-keys';
 import type { PermissionLevel, SharedTeam } from '@/types';
 
@@ -274,6 +276,14 @@ export function CommandPalette() {
                 href: toUrl(monitorsIndex()),
                 permission: 'monitors.view',
                 keywords: 'uptime availability ping port curl',
+            },
+            {
+                id: 'status-pages',
+                label: t('Status pages'),
+                icon: Megaphone,
+                href: toUrl(statusPagesIndex()),
+                permission: 'monitors.view',
+                keywords: 'public uptime',
             },
             {
                 id: 'mysql',

@@ -17,6 +17,19 @@ class MonitorRequest extends FormRequest
         return $team !== null && $this->user()->can('permit', [$team, 'monitors.edit']);
     }
 
+    /** The form sends the tags as typed, with spaces and doubles left in. */
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('tags'))) {
+            $this->merge(['tags' => collect($this->input('tags'))
+                ->map(fn (mixed $tag) => is_string($tag) ? trim($tag) : $tag)
+                ->filter()
+                ->unique(fn (mixed $tag) => is_string($tag) ? mb_strtolower($tag) : $tag)
+                ->values()
+                ->all()]);
+        }
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */
@@ -26,6 +39,8 @@ class MonitorRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
+            'tags' => ['present', 'array', 'max:10'],
+            'tags.*' => ['string', 'max:30', 'distinct:ignore_case'],
             'type' => ['required', Rule::enum(MonitorType::class)],
             'target' => [
                 'bail', 'required', 'string', 'max:500',

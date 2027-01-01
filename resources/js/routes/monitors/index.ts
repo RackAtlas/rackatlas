@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\MonitorController::index
-* @see app/Http/Controllers/MonitorController.php:19
+* @see app/Http/Controllers/MonitorController.php:20
 * @route '/app/monitors'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\MonitorController::store
-* @see app/Http/Controllers/MonitorController.php:41
+* @see app/Http/Controllers/MonitorController.php:42
 * @route '/app/monitors'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::store
-* @see app/Http/Controllers/MonitorController.php:41
+* @see app/Http/Controllers/MonitorController.php:42
 * @route '/app/monitors'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\MonitorController::store
-* @see app/Http/Controllers/MonitorController.php:41
+* @see app/Http/Controllers/MonitorController.php:42
 * @route '/app/monitors'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\MonitorController::store
-* @see app/Http/Controllers/MonitorController.php:41
+* @see app/Http/Controllers/MonitorController.php:42
 * @route '/app/monitors'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\MonitorController::store
-* @see app/Http/Controllers/MonitorController.php:41
+* @see app/Http/Controllers/MonitorController.php:42
 * @route '/app/monitors'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,10 +138,10 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\MonitorController::update
-* @see app/Http/Controllers/MonitorController.php:57
+* @see app/Http/Controllers/MonitorController.php:58
 * @route '/app/monitors/{monitor}'
 */
-export const update = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -153,10 +153,10 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::update
-* @see app/Http/Controllers/MonitorController.php:57
+* @see app/Http/Controllers/MonitorController.php:58
 * @route '/app/monitors/{monitor}'
 */
-update.url = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { monitor: args }
     }
@@ -186,20 +186,20 @@ update.url = (args: { monitor: number | { id: number } } | [monitor: number | { 
 
 /**
 * @see \App\Http\Controllers\MonitorController::update
-* @see app/Http/Controllers/MonitorController.php:57
+* @see app/Http/Controllers/MonitorController.php:58
 * @route '/app/monitors/{monitor}'
 */
-update.put = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::update
-* @see app/Http/Controllers/MonitorController.php:57
+* @see app/Http/Controllers/MonitorController.php:58
 * @route '/app/monitors/{monitor}'
 */
-const updateForm = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const updateForm = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -211,10 +211,10 @@ const updateForm = (args: { monitor: number | { id: number } } | [monitor: numbe
 
 /**
 * @see \App\Http\Controllers\MonitorController::update
-* @see app/Http/Controllers/MonitorController.php:57
+* @see app/Http/Controllers/MonitorController.php:58
 * @route '/app/monitors/{monitor}'
 */
-updateForm.put = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.put = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -228,10 +228,10 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\MonitorController::toggle
-* @see app/Http/Controllers/MonitorController.php:74
+* @see app/Http/Controllers/MonitorController.php:76
 * @route '/app/monitors/{monitor}/toggle'
 */
-export const toggle = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const toggle = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: toggle.url(args, options),
     method: 'post',
 })
@@ -243,10 +243,10 @@ toggle.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::toggle
-* @see app/Http/Controllers/MonitorController.php:74
+* @see app/Http/Controllers/MonitorController.php:76
 * @route '/app/monitors/{monitor}/toggle'
 */
-toggle.url = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+toggle.url = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { monitor: args }
     }
@@ -276,30 +276,30 @@ toggle.url = (args: { monitor: number | { id: number } } | [monitor: number | { 
 
 /**
 * @see \App\Http\Controllers\MonitorController::toggle
-* @see app/Http/Controllers/MonitorController.php:74
+* @see app/Http/Controllers/MonitorController.php:76
 * @route '/app/monitors/{monitor}/toggle'
 */
-toggle.post = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+toggle.post = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: toggle.url(args, options),
     method: 'post',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::toggle
-* @see app/Http/Controllers/MonitorController.php:74
+* @see app/Http/Controllers/MonitorController.php:76
 * @route '/app/monitors/{monitor}/toggle'
 */
-const toggleForm = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const toggleForm = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: toggle.url(args, options),
     method: 'post',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::toggle
-* @see app/Http/Controllers/MonitorController.php:74
+* @see app/Http/Controllers/MonitorController.php:76
 * @route '/app/monitors/{monitor}/toggle'
 */
-toggleForm.post = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+toggleForm.post = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: toggle.url(args, options),
     method: 'post',
 })
@@ -308,10 +308,10 @@ toggle.form = toggleForm
 
 /**
 * @see \App\Http\Controllers\MonitorController::check
-* @see app/Http/Controllers/MonitorController.php:84
+* @see app/Http/Controllers/MonitorController.php:86
 * @route '/app/monitors/{monitor}/check'
 */
-export const check = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const check = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: check.url(args, options),
     method: 'post',
 })
@@ -323,10 +323,10 @@ check.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::check
-* @see app/Http/Controllers/MonitorController.php:84
+* @see app/Http/Controllers/MonitorController.php:86
 * @route '/app/monitors/{monitor}/check'
 */
-check.url = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+check.url = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { monitor: args }
     }
@@ -356,30 +356,30 @@ check.url = (args: { monitor: number | { id: number } } | [monitor: number | { i
 
 /**
 * @see \App\Http\Controllers\MonitorController::check
-* @see app/Http/Controllers/MonitorController.php:84
+* @see app/Http/Controllers/MonitorController.php:86
 * @route '/app/monitors/{monitor}/check'
 */
-check.post = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+check.post = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: check.url(args, options),
     method: 'post',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::check
-* @see app/Http/Controllers/MonitorController.php:84
+* @see app/Http/Controllers/MonitorController.php:86
 * @route '/app/monitors/{monitor}/check'
 */
-const checkForm = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const checkForm = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: check.url(args, options),
     method: 'post',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::check
-* @see app/Http/Controllers/MonitorController.php:84
+* @see app/Http/Controllers/MonitorController.php:86
 * @route '/app/monitors/{monitor}/check'
 */
-checkForm.post = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+checkForm.post = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: check.url(args, options),
     method: 'post',
 })
@@ -388,10 +388,10 @@ check.form = checkForm
 
 /**
 * @see \App\Http\Controllers\MonitorController::destroy
-* @see app/Http/Controllers/MonitorController.php:93
+* @see app/Http/Controllers/MonitorController.php:95
 * @route '/app/monitors/{monitor}'
 */
-export const destroy = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -403,10 +403,10 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\MonitorController::destroy
-* @see app/Http/Controllers/MonitorController.php:93
+* @see app/Http/Controllers/MonitorController.php:95
 * @route '/app/monitors/{monitor}'
 */
-destroy.url = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { monitor: args }
     }
@@ -436,20 +436,20 @@ destroy.url = (args: { monitor: number | { id: number } } | [monitor: number | {
 
 /**
 * @see \App\Http\Controllers\MonitorController::destroy
-* @see app/Http/Controllers/MonitorController.php:93
+* @see app/Http/Controllers/MonitorController.php:95
 * @route '/app/monitors/{monitor}'
 */
-destroy.delete = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
 
 /**
 * @see \App\Http\Controllers\MonitorController::destroy
-* @see app/Http/Controllers/MonitorController.php:93
+* @see app/Http/Controllers/MonitorController.php:95
 * @route '/app/monitors/{monitor}'
 */
-const destroyForm = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const destroyForm = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -461,10 +461,10 @@ const destroyForm = (args: { monitor: number | { id: number } } | [monitor: numb
 
 /**
 * @see \App\Http\Controllers\MonitorController::destroy
-* @see app/Http/Controllers/MonitorController.php:93
+* @see app/Http/Controllers/MonitorController.php:95
 * @route '/app/monitors/{monitor}'
 */
-destroyForm.delete = (args: { monitor: number | { id: number } } | [monitor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+destroyForm.delete = (args: { monitor: string | number | { id: string | number } } | [monitor: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',

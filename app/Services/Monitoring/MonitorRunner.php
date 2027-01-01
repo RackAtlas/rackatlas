@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring;
 
 use App\Models\Monitor;
+use App\Models\MonitorDay;
 use App\Models\User;
 use App\Notifications\MonitorStatusNotification;
 use Throwable;
@@ -41,6 +42,8 @@ class MonitorRunner
             'message' => $result->message,
             'checked_at' => $now,
         ]);
+
+        MonitorDay::count($monitor->id, $result->isUp);
 
         $previous = $monitor->status;
         $failures = $result->isUp ? 0 : min($monitor->failures + 1, 60000);

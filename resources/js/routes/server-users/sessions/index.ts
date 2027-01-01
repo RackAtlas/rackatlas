@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-export const end = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const end = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: end.url(args, options),
     method: 'post',
 })
@@ -19,7 +19,7 @@ end.definition = {
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-end.url = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+end.url = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { server: args }
     }
@@ -52,7 +52,7 @@ end.url = (args: { server: number | { id: number } } | [server: number | { id: n
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-end.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+end.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: end.url(args, options),
     method: 'post',
 })
@@ -62,7 +62,7 @@ end.post = (args: { server: number | { id: number } } | [server: number | { id: 
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-const endForm = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const endForm = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: end.url(args, options),
     method: 'post',
 })
@@ -72,7 +72,7 @@ const endForm = (args: { server: number | { id: number } } | [server: number | {
 * @see app/Http/Controllers/ServerUserController.php:239
 * @route '/app/server-users/{server}/sessions/end'
 */
-endForm.post = (args: { server: number | { id: number } } | [server: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+endForm.post = (args: { server: string | number | { id: string | number } } | [server: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: end.url(args, options),
     method: 'post',
 })
