@@ -29,6 +29,10 @@ const labels: Record<string, { title: string; hint: string }> = {
     },
     metrics: { title: 'Metrics', hint: 'Charts and running processes' },
     logs: { title: 'Logs', hint: 'Edit means marking entries as resolved' },
+    monitors: {
+        title: 'Monitors',
+        hint: 'Watch websites, ping and ports; Edit adds, changes and removes them',
+    },
     backups: {
         title: 'Backups',
         hint: 'Add, change and remove the monitored backups',

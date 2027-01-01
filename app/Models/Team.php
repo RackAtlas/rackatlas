@@ -66,6 +66,11 @@ class Team extends Model
         return $this->hasMany(SshKey::class);
     }
 
+    public function monitors(): HasMany
+    {
+        return $this->hasMany(Monitor::class);
+    }
+
     public function backups(): HasMany
     {
         return $this->hasMany(Backup::class);

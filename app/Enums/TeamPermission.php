@@ -13,6 +13,7 @@ enum TeamPermission: string
     case Docker = 'docker';
     case Metrics = 'metrics';
     case Logs = 'logs';
+    case Monitors = 'monitors';
     case Backups = 'backups';
     case SshKeys = 'ssh_keys';
     case Databases = 'databases';

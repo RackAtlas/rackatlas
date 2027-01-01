@@ -7,6 +7,7 @@ import {
     Database,
     DatabaseBackup,
     FolderTree,
+    HeartPulse,
     Globe,
     KeyRound,
     LayoutGrid,
@@ -37,6 +38,7 @@ import { index as filesIndex } from '@/routes/files';
 import { index as firewallIndex } from '@/routes/firewall';
 import { index as logsIndex } from '@/routes/logs';
 import { index as metricsIndex } from '@/routes/metrics';
+import { index as monitorsIndex } from '@/routes/monitors';
 import { index as networkIndex } from '@/routes/network';
 import { index as nginxIndex } from '@/routes/nginx';
 import { index as redisIndex } from '@/routes/redis';
@@ -401,6 +403,19 @@ export function teamSections(
                     title: 'Logs',
                     icon: ScrollText,
                     href: toUrl(logsIndex()),
+                }),
+            ],
+        },
+        {
+            id: 'availability',
+            title: 'Availability',
+            icon: HeartPulse,
+            tabs: [
+                ...item('monitors.view', {
+                    id: 'monitors',
+                    title: 'Monitors',
+                    icon: HeartPulse,
+                    href: toUrl(monitorsIndex()),
                 }),
             ],
         },

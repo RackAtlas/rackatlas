@@ -18,6 +18,7 @@ Schedule::command('redis:collect-metrics')->everyMinute()->withoutOverlapping(5)
 Schedule::command('docker:collect')->everyMinute()->withoutOverlapping(5)->runInBackground();
 Schedule::command('servers:check-agents')->everyMinute()->withoutOverlapping(2)->runInBackground();
 Schedule::command('servers:evaluate-alerts')->everyMinute()->withoutOverlapping(2)->runInBackground();
+Schedule::command('monitors:check')->everyMinute()->withoutOverlapping(5)->runInBackground();
 Schedule::command('demo:refresh')->everyMinute()->withoutOverlapping(2)->runInBackground();
 Schedule::command('servers:scan-files')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
 Schedule::command('backups:check')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground();

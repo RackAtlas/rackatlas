@@ -10,6 +10,7 @@ import {
     MemoryStick,
     Network,
     Globe,
+    HeartPulse,
     Plus,
     ScrollText,
     Search,
@@ -41,6 +42,7 @@ import { index as databasesIndex } from '@/routes/databases';
 import { index as documentsIndex } from '@/routes/documents';
 import { index as logsIndex } from '@/routes/logs';
 import { index as metricsIndex } from '@/routes/metrics';
+import { index as monitorsIndex } from '@/routes/monitors';
 import { index as networkIndex } from '@/routes/network';
 import { index as nginxIndex } from '@/routes/nginx';
 import { edit as editProfile } from '@/routes/profile';
@@ -264,6 +266,14 @@ export function CommandPalette() {
                 href: toUrl(nginxIndex()),
                 permission: 'metrics.view',
                 keywords: 'web traffic requests access log',
+            },
+            {
+                id: 'monitors',
+                label: t('Monitors'),
+                icon: HeartPulse,
+                href: toUrl(monitorsIndex()),
+                permission: 'monitors.view',
+                keywords: 'uptime availability ping port curl',
             },
             {
                 id: 'mysql',

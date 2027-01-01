@@ -25,6 +25,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IpInfoController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\MetricsProcessesController;
+use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\NginxController;
 use App\Http\Controllers\OtherTeamServersController;
@@ -258,6 +259,13 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:10,1')
         ->name('backups.regenerate');
     Route::delete('backups/{backup}', [BackupController::class, 'destroy'])->name('backups.destroy');
+
+    Route::get('monitors', [MonitorController::class, 'index'])->middleware('permission:monitors.view')->name('monitors.index');
+    Route::post('monitors', [MonitorController::class, 'store'])->middleware('throttle:30,1')->name('monitors.store');
+    Route::put('monitors/{monitor}', [MonitorController::class, 'update'])->middleware('throttle:30,1')->name('monitors.update');
+    Route::post('monitors/{monitor}/toggle', [MonitorController::class, 'toggle'])->name('monitors.toggle');
+    Route::post('monitors/{monitor}/check', [MonitorController::class, 'check'])->middleware('throttle:20,1')->name('monitors.check');
+    Route::delete('monitors/{monitor}', [MonitorController::class, 'destroy'])->name('monitors.destroy');
 
     Route::get('documents', [DocumentController::class, 'index'])->middleware('permission:docs.view')->name('documents.index');
     Route::get('documents/create', [DocumentController::class, 'create'])->middleware('permission:docs.edit')->name('documents.create');

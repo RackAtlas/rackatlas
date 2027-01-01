@@ -28,6 +28,7 @@ import NetworkController from './NetworkController'
 import IpInfoController from './IpInfoController'
 import NginxController from './NginxController'
 import BackupController from './BackupController'
+import MonitorController from './MonitorController'
 import DocumentController from './DocumentController'
 import Admin from './Admin'
 
@@ -62,6 +63,7 @@ const Controllers = {
     IpInfoController: Object.assign(IpInfoController, IpInfoController),
     NginxController: Object.assign(NginxController, NginxController),
     BackupController: Object.assign(BackupController, BackupController),
+    MonitorController: Object.assign(MonitorController, MonitorController),
     DocumentController: Object.assign(DocumentController, DocumentController),
     Admin: Object.assign(Admin, Admin),
 }
