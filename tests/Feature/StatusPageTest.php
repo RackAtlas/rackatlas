@@ -8,11 +8,9 @@ use App\Models\MonitorDay;
 use App\Models\StatusPage;
 use App\Models\Team;
 use App\Models\User;
-use App\Services\Monitoring\DnsRecords;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Mockery\MockInterface;
 use Tests\TestCase;
 
 class StatusPageTest extends TestCase
@@ -102,47 +100,6 @@ class StatusPageTest extends TestCase
         $page = StatusPage::factory()->create(['is_published' => false]);
 
         $this->get(route('status.show', $page->slug))->assertNotFound();
-    }
-
-    public function test_an_own_domain_is_verified_by_dns_and_then_shows_only_the_page(): void
-    {
-        config(['app.url' => 'http://localhost']);
-        $page = StatusPage::factory()->create();
-        $owner = $page->team->owner;
-
-        $this->actingAs($owner)
-            ->put(route('status-pages.domain.update', $page), ['domain' => 'https://Status.Acme.test/'])
-            ->assertSessionHasNoErrors();
-        $this->assertSame('status.acme.test', $page->refresh()->custom_domain);
-
-        $this->mock(DnsRecords::class, function (MockInterface $dns) use ($page) {
-            $dns->shouldReceive('txt')->with('_rackatlas.status.acme.test')->andReturn([], [$page->domain_token]);
-            $dns->shouldReceive('cname')->andReturn(['localhost']);
-        });
-
-        $this->actingAs($owner)->post(route('status-pages.domain.verify', $page))->assertSessionHasErrors('domain');
-        $this->actingAs($owner)->post(route('status-pages.domain.verify', $page))->assertSessionHasNoErrors();
-        $this->assertSame('https://status.acme.test', $page->refresh()->publicUrl());
-
-        auth()->logout();
-        $this->get('http://status.acme.test/')->assertOk()->assertInertia(fn ($view) => $view->component('status/show'));
-        $this->get('http://status.acme.test/login')->assertNotFound();
-        $this->get('http://localhost/login')->assertOk();
-
-        $page->update(['is_published' => false]);
-        $this->get('http://status.acme.test/')->assertNotFound();
-    }
-
-    public function test_the_domain_of_the_app_cannot_be_taken(): void
-    {
-        config(['app.url' => 'https://rackatlas.test']);
-        $page = StatusPage::factory()->create();
-
-        foreach (['rackatlas.test', 'status.rackatlas.test', 'not a domain'] as $domain) {
-            $this->actingAs($page->team->owner)
-                ->put('/app/status-pages/'.$page->id.'/domain', ['domain' => $domain])
-                ->assertSessionHasErrors('domain');
-        }
     }
 
     public function test_only_those_who_may_edit_monitors_manage_pages(): void

@@ -31,7 +31,6 @@ import NginxController from './NginxController'
 import BackupController from './BackupController'
 import MonitorController from './MonitorController'
 import StatusPageController from './StatusPageController'
-import StatusPageDomainController from './StatusPageDomainController'
 import DocumentController from './DocumentController'
 import Admin from './Admin'
 
@@ -69,7 +68,6 @@ const Controllers = {
     BackupController: Object.assign(BackupController, BackupController),
     MonitorController: Object.assign(MonitorController, MonitorController),
     StatusPageController: Object.assign(StatusPageController, StatusPageController),
-    StatusPageDomainController: Object.assign(StatusPageDomainController, StatusPageDomainController),
     DocumentController: Object.assign(DocumentController, DocumentController),
     Admin: Object.assign(Admin, Admin),
 }

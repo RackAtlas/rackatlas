@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -18,9 +17,6 @@ use Illuminate\Support\Facades\Storage;
  * @property int $team_id
  * @property string $title
  * @property string $slug
- * @property string|null $custom_domain
- * @property string|null $domain_token
- * @property Carbon|null $domain_verified_at
  * @property string|null $description
  * @property string|null $footer
  * @property string|null $website_url
@@ -62,7 +58,6 @@ class StatusPage extends Model
             'show_uptime' => 'boolean',
             'show_response_time' => 'boolean',
             'is_published' => 'boolean',
-            'domain_verified_at' => 'datetime',
         ];
     }
 
@@ -77,28 +72,6 @@ class StatusPage extends Model
         return $this->belongsToMany(Monitor::class)
             ->withPivot('label', 'section', 'position')
             ->orderByPivot('position');
-    }
-
-    public static function appHost(): string
-    {
-        return strtolower((string) parse_url(config('app.url'), PHP_URL_HOST));
-    }
-
-    /** What the CNAME record of an own domain points to. */
-    public static function cnameTarget(): string
-    {
-        return strtolower(config('monitoring.status_cname_target') ?: self::appHost());
-    }
-
-    public function domainRecordName(): string
-    {
-        return "_rackatlas.{$this->custom_domain}";
-    }
-
-    /** Where visitors find the page. */
-    public function publicUrl(): string
-    {
-        return $this->domain_verified_at === null ? route('status.show', $this->slug) : "https://{$this->custom_domain}";
     }
 
     public function logoUrl(): ?string

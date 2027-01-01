@@ -243,7 +243,7 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\StatusPageController::update
-* @see app/Http/Controllers/StatusPageController.php:79
+* @see app/Http/Controllers/StatusPageController.php:72
 * @route '/app/status-pages/{statusPage}'
 */
 export const update = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -258,7 +258,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\StatusPageController::update
-* @see app/Http/Controllers/StatusPageController.php:79
+* @see app/Http/Controllers/StatusPageController.php:72
 * @route '/app/status-pages/{statusPage}'
 */
 update.url = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -291,7 +291,7 @@ update.url = (args: { statusPage: string | number | { id: string | number } } | 
 
 /**
 * @see \App\Http\Controllers\StatusPageController::update
-* @see app/Http/Controllers/StatusPageController.php:79
+* @see app/Http/Controllers/StatusPageController.php:72
 * @route '/app/status-pages/{statusPage}'
 */
 update.put = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -301,7 +301,7 @@ update.put = (args: { statusPage: string | number | { id: string | number } } | 
 
 /**
 * @see \App\Http\Controllers\StatusPageController::update
-* @see app/Http/Controllers/StatusPageController.php:79
+* @see app/Http/Controllers/StatusPageController.php:72
 * @route '/app/status-pages/{statusPage}'
 */
 const updateForm = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -316,7 +316,7 @@ const updateForm = (args: { statusPage: string | number | { id: string | number 
 
 /**
 * @see \App\Http\Controllers\StatusPageController::update
-* @see app/Http/Controllers/StatusPageController.php:79
+* @see app/Http/Controllers/StatusPageController.php:72
 * @route '/app/status-pages/{statusPage}'
 */
 updateForm.put = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -333,7 +333,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\StatusPageController::destroy
-* @see app/Http/Controllers/StatusPageController.php:107
+* @see app/Http/Controllers/StatusPageController.php:100
 * @route '/app/status-pages/{statusPage}'
 */
 export const destroy = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -348,7 +348,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\StatusPageController::destroy
-* @see app/Http/Controllers/StatusPageController.php:107
+* @see app/Http/Controllers/StatusPageController.php:100
 * @route '/app/status-pages/{statusPage}'
 */
 destroy.url = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -381,7 +381,7 @@ destroy.url = (args: { statusPage: string | number | { id: string | number } } |
 
 /**
 * @see \App\Http\Controllers\StatusPageController::destroy
-* @see app/Http/Controllers/StatusPageController.php:107
+* @see app/Http/Controllers/StatusPageController.php:100
 * @route '/app/status-pages/{statusPage}'
 */
 destroy.delete = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -391,7 +391,7 @@ destroy.delete = (args: { statusPage: string | number | { id: string | number } 
 
 /**
 * @see \App\Http\Controllers\StatusPageController::destroy
-* @see app/Http/Controllers/StatusPageController.php:107
+* @see app/Http/Controllers/StatusPageController.php:100
 * @route '/app/status-pages/{statusPage}'
 */
 const destroyForm = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -406,7 +406,7 @@ const destroyForm = (args: { statusPage: string | number | { id: string | number
 
 /**
 * @see \App\Http\Controllers\StatusPageController::destroy
-* @see app/Http/Controllers/StatusPageController.php:107
+* @see app/Http/Controllers/StatusPageController.php:100
 * @route '/app/status-pages/{statusPage}'
 */
 destroyForm.delete = (args: { statusPage: string | number | { id: string | number } } | [statusPage: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

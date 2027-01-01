@@ -43,7 +43,6 @@ use App\Http\Controllers\ServerUserController;
 use App\Http\Controllers\Settings\LanguageController;
 use App\Http\Controllers\Settings\WidgetTokenController;
 use App\Http\Controllers\StatusPageController;
-use App\Http\Controllers\StatusPageDomainController;
 use App\Http\Controllers\UpdateController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
@@ -275,8 +274,6 @@ Route::prefix('app')->middleware(['auth', 'verified'])->group(function () {
     Route::post('status-pages', [StatusPageController::class, 'store'])->middleware('throttle:20,1')->name('status-pages.store');
     Route::get('status-pages/{statusPage}/edit', [StatusPageController::class, 'edit'])->name('status-pages.edit');
     Route::put('status-pages/{statusPage}', [StatusPageController::class, 'update'])->middleware('throttle:30,1')->name('status-pages.update');
-    Route::put('status-pages/{statusPage}/domain', [StatusPageDomainController::class, 'update'])->middleware('throttle:20,1')->name('status-pages.domain.update');
-    Route::post('status-pages/{statusPage}/domain/verify', [StatusPageDomainController::class, 'verify'])->middleware('throttle:10,1')->name('status-pages.domain.verify');
     Route::delete('status-pages/{statusPage}', [StatusPageController::class, 'destroy'])->name('status-pages.destroy');
 
     Route::get('documents', [DocumentController::class, 'index'])->middleware('permission:docs.view')->name('documents.index');

@@ -14,11 +14,7 @@ class PublicStatusPageController extends Controller
      */
     public function __invoke(StatusPageData $data, string $slug): Response
     {
-        return $this->render($data, StatusPage::query()->where('slug', $slug)->where('is_published', true)->firstOrFail());
-    }
-
-    public function render(StatusPageData $data, StatusPage $page): Response
-    {
+        $page = StatusPage::query()->where('slug', $slug)->where('is_published', true)->firstOrFail();
         $monitors = $page->monitors;
         $states = collect($data->monitors($monitors))->keyBy('id');
 

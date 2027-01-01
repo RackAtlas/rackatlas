@@ -13,9 +13,6 @@ return [
 
     'max_status_pages_per_team' => 5,
 
-    // What teams point the CNAME record of their own status page domain to. Empty = the host of APP_URL.
-    'status_cname_target' => env('STATUS_PAGE_CNAME_TARGET'),
-
     // How long the results of single checks are kept.
     'keep_days' => 7,
 

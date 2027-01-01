@@ -27,7 +27,7 @@ class StatusPageController extends Controller
                 ? $team->statusPages()->withCount('monitors')->orderBy('title')->get()
                     ->map(fn (StatusPage $page) => [
                         ...$page->only('id', 'title', 'is_published', 'monitors_count'),
-                        'url' => $page->publicUrl(),
+                        'url' => route('status.show', $page->slug),
                     ])
                 : [],
         ]);
@@ -57,14 +57,7 @@ class StatusPageController extends Controller
             'page' => [
                 ...$statusPage->only('id', 'title', 'slug', 'description', 'footer', 'website_url', 'accent', 'theme', 'history_days', 'show_uptime', 'show_response_time', 'is_published'),
                 'logo_url' => $statusPage->logoUrl(),
-                'url' => $statusPage->publicUrl(),
-                'domain' => [
-                    'name' => $statusPage->custom_domain,
-                    'verified' => $statusPage->domain_verified_at !== null,
-                    'cname_target' => StatusPage::cnameTarget(),
-                    'txt_name' => $statusPage->custom_domain === null ? null : $statusPage->domainRecordName(),
-                    'txt_value' => $statusPage->domain_token,
-                ],
+                'url' => route('status.show', $statusPage->slug),
                 'monitors' => $statusPage->monitors->map(fn (Monitor $monitor) => [
                     'id' => $monitor->id,
                     'label' => $monitor->pivot->label,

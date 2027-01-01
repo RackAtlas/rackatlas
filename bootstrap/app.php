@@ -10,7 +10,6 @@ use App\Http\Middleware\NoIndexPrivatePages;
 use App\Http\Middleware\RememberMobileLogin;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
-use App\Http\Middleware\ServeStatusDomain;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SignInBiometricDevice;
 use App\Http\Middleware\TrackDevice;
@@ -67,7 +66,6 @@ return Application::configure(basePath: dirname(__DIR__))
             NoIndexPrivatePages::class,
             VerifyTurnstile::class,
             HandleInertiaRequests::class,
-            ServeStatusDomain::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

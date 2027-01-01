@@ -2601,19 +2601,5 @@
     "No data": "Bez dát",
     "Powered by :name": "Beží na :name",
     "Open page": "Otvoriť stránku",
-    "Colour mode": "Režim",
-    "Use a domain of your own.": "Použite vlastnú doménu.",
-    "Domain saved.": "Doména uložená.",
-    "The TXT record was not found yet. A change of DNS can take up to an hour.": "TXT záznam sa zatiaľ nenašiel. Zmena DNS môže trvať aj hodinu.",
-    "Domain verified.": "Doména overená.",
-    "Domain verified, but the CNAME record does not point here yet.": "Doména overená, ale CNAME záznam sem zatiaľ nesmeruje.",
-    ":type record": ":type záznam",
-    "Own domain": "Vlastná doména",
-    "Verified": "Overená",
-    "Waiting for verification": "Čaká na overenie",
-    "Enter a subdomain, for example status.example.com. A domain without a subdomain cannot have a CNAME record.": "Zadajte subdoménu, napríklad status.example.com. Doména bez subdomény nemôže mať CNAME záznam.",
-    "Add both records below where you manage the DNS of the domain. In Cloudflare set the CNAME to \"DNS only\".": "Oba záznamy nižšie pridajte tam, kde spravujete DNS domény. V Cloudflare nastavte CNAME na „DNS only“.",
-    "Click Verify. A change of DNS can take up to an hour.": "Kliknite na Overiť. Zmena DNS môže trvať aj hodinu.",
-    "The HTTPS certificate of your domain has to be set up on the RackAtlas server. Ask its administrator.": "HTTPS certifikát pre vašu doménu treba nastaviť na serveri RackAtlas. Obráťte sa na jeho správcu.",
-    "Verify": "Overiť"
+    "Colour mode": "Režim"
 }

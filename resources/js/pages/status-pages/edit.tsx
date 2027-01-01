@@ -3,9 +3,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Trash2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { ComponentProps, FormEvent } from 'react';
 import StatusPageController from '@/actions/App/Http/Controllers/StatusPageController';
-import StatusPageDomainController from '@/actions/App/Http/Controllers/StatusPageDomainController';
 import InputError from '@/components/input-error';
-import CopyField from '@/components/servers/copy-field';
 import { StatusView } from '@/components/status/status-view';
 import type {
     StatusDay,
@@ -31,16 +29,7 @@ type Page = Omit<StatusLook, 'logo_url'> & {
     is_published: boolean;
     logo_url: string | null;
     url: string;
-    domain: Domain;
     monitors: { id: number; label: string | null; section: string | null }[];
-};
-
-type Domain = {
-    name: string | null;
-    verified: boolean;
-    cname_target: string;
-    txt_name: string | null;
-    txt_value: string | null;
 };
 
 type Monitor = {
@@ -67,108 +56,6 @@ const fieldClass =
     'w-full rounded-md border border-input bg-white dark:bg-input/30 px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 const card = 'space-y-4 rounded-xl border bg-card p-4 shadow-xs';
-
-/** The own domain of the page, saved on its own, with the DNS records to set. */
-function CustomDomain({ pageId, domain }: { pageId: number; domain: Domain }) {
-    const { t } = useTranslation();
-    const form = useForm({ domain: domain.name ?? '' });
-
-    const save = (event: FormEvent) => {
-        event.preventDefault();
-        form.put(StatusPageDomainController.update.url(pageId), {
-            preserveScroll: true,
-        });
-    };
-
-    const verify = () =>
-        router.post(
-            StatusPageDomainController.verify.url(pageId),
-            {},
-            {
-                preserveScroll: true,
-                onError: (errors) => form.setError('domain', errors.domain),
-                onSuccess: () => form.clearErrors(),
-            },
-        );
-
-    const record = (type: string, name: string, value: string) => (
-        <div className="space-y-2 rounded-lg border p-3">
-            <p className="text-xs font-semibold">
-                {t(':type record', { type })}
-            </p>
-            <CopyField label={t('Name')} value={name} />
-            <CopyField label={t('Value')} value={value} />
-        </div>
-    );
-
-    return (
-        <form onSubmit={save} className={card}>
-            <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold">{t('Own domain')}</h2>
-                {domain.name && (
-                    <span
-                        className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
-                            domain.verified
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
-                        )}
-                    >
-                        {domain.verified
-                            ? t('Verified')
-                            : t('Waiting for verification')}
-                    </span>
-                )}
-            </div>
-
-            <div className="space-y-1.5">
-                <div className="flex gap-2">
-                    <Input
-                        value={form.data.domain}
-                        onChange={(e) => form.setData('domain', e.target.value)}
-                        placeholder="status.example.com"
-                        aria-label={t('Own domain')}
-                    />
-                    <Button type="submit" disabled={form.processing}>
-                        {t('Save')}
-                    </Button>
-                </div>
-                <InputError message={form.errors.domain} />
-            </div>
-
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-                <li>
-                    {t(
-                        'Enter a subdomain, for example status.example.com. A domain without a subdomain cannot have a CNAME record.',
-                    )}
-                </li>
-                <li>
-                    {t(
-                        'Add both records below where you manage the DNS of the domain. In Cloudflare set the CNAME to "DNS only".',
-                    )}
-                </li>
-                <li>
-                    {t('Click Verify. A change of DNS can take up to an hour.')}
-                </li>
-                <li>
-                    {t(
-                        'The HTTPS certificate of your domain has to be set up on the RackAtlas server. Ask its administrator.',
-                    )}
-                </li>
-            </ol>
-
-            {domain.name && domain.txt_name && domain.txt_value && (
-                <>
-                    {record('CNAME', domain.name, domain.cname_target)}
-                    {record('TXT', domain.txt_name, domain.txt_value)}
-                    <Button type="button" variant="outline" onClick={verify}>
-                        {t('Verify')}
-                    </Button>
-                </>
-            )}
-        </form>
-    );
-}
 
 export default function EditStatusPage({
     page,
@@ -328,323 +215,289 @@ export default function EditStatusPage({
 
             <div className="@container mx-auto w-full max-w-[100rem] p-4 md:p-6">
                 <div className="grid items-start gap-6 @4xl:grid-cols-2">
-                    <div className="min-w-0 space-y-4">
-                        <form onSubmit={submit} className="space-y-4">
-                            <div className={card}>
-                                {flag('is_published', t('Published'))}
-                                {text('title', t('Name'))}
-                                {text('slug', t('Address of the page'))}
-                                <p className="text-xs break-all text-muted-foreground">
-                                    {page.url}
-                                </p>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="status-description">
-                                        {t('Description')}
-                                    </Label>
-                                    <textarea
-                                        id="status-description"
-                                        rows={2}
-                                        className={fieldClass}
-                                        value={data.description}
+                    <form onSubmit={submit} className="min-w-0 space-y-4">
+                        <div className={card}>
+                            {flag('is_published', t('Published'))}
+                            {text('title', t('Name'))}
+                            {text('slug', t('Address of the page'))}
+                            <p className="text-xs break-all text-muted-foreground">
+                                {page.url}
+                            </p>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="status-description">
+                                    {t('Description')}
+                                </Label>
+                                <textarea
+                                    id="status-description"
+                                    rows={2}
+                                    className={fieldClass}
+                                    value={data.description}
+                                    onChange={(e) =>
+                                        setData('description', e.target.value)
+                                    }
+                                />
+                                <InputError message={errors.description} />
+                            </div>
+                            {text('website_url', t('Your website'), {
+                                placeholder: 'https://example.com',
+                            })}
+                            {text('footer', t('Footer text'))}
+                        </div>
+
+                        <div className={card}>
+                            <h2 className="font-semibold">{t('Appearance')}</h2>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="status-logo">Logo</Label>
+                                <div className="flex gap-2">
+                                    <Input
+                                        // A new key empties the picker after saving or removing.
+                                        key={`${page.logo_url}-${data.remove_logo}`}
+                                        id="status-logo"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
                                         onChange={(e) =>
-                                            setData(
-                                                'description',
-                                                e.target.value,
-                                            )
+                                            setData((values) => ({
+                                                ...values,
+                                                logo:
+                                                    e.target.files?.[0] ?? null,
+                                                remove_logo: false,
+                                            }))
                                         }
                                     />
-                                    <InputError message={errors.description} />
-                                </div>
-                                {text('website_url', t('Your website'), {
-                                    placeholder: 'https://example.com',
-                                })}
-                                {text('footer', t('Footer text'))}
-                            </div>
-
-                            <div className={card}>
-                                <h2 className="font-semibold">
-                                    {t('Appearance')}
-                                </h2>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="status-logo">Logo</Label>
-                                    <div className="flex gap-2">
-                                        <Input
-                                            // A new key empties the picker after saving or removing.
-                                            key={`${page.logo_url}-${data.remove_logo}`}
-                                            id="status-logo"
-                                            type="file"
-                                            accept="image/png,image/jpeg,image/webp"
-                                            onChange={(e) =>
+                                    {logo && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() =>
                                                 setData((values) => ({
                                                     ...values,
-                                                    logo:
-                                                        e.target.files?.[0] ??
-                                                        null,
-                                                    remove_logo: false,
+                                                    logo: null,
+                                                    remove_logo: true,
                                                 }))
                                             }
+                                        >
+                                            {t('Remove')}
+                                        </Button>
+                                    )}
+                                </div>
+                                <InputError message={errors.logo} />
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="status-accent">
+                                    {t('Colour')}
+                                </Label>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {ACCENTS.map((color) => (
+                                        <button
+                                            key={color}
+                                            type="button"
+                                            onClick={() =>
+                                                setData('accent', color)
+                                            }
+                                            aria-label={color}
+                                            aria-pressed={data.accent === color}
+                                            className={cn(
+                                                'size-7 rounded-full border-2 border-transparent',
+                                                data.accent === color &&
+                                                    'border-foreground',
+                                            )}
+                                            style={{ background: color }}
                                         />
-                                        {logo && (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    setData((values) => ({
-                                                        ...values,
-                                                        logo: null,
-                                                        remove_logo: true,
-                                                    }))
-                                                }
-                                            >
-                                                {t('Remove')}
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <InputError message={errors.logo} />
+                                    ))}
+                                    <input
+                                        id="status-accent"
+                                        type="color"
+                                        value={data.accent}
+                                        onChange={(e) =>
+                                            setData('accent', e.target.value)
+                                        }
+                                        className="h-8 w-12 cursor-pointer bg-transparent"
+                                    />
+                                </div>
+                                <InputError message={errors.accent} />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="status-theme">
+                                        {t('Colour mode')}
+                                    </Label>
+                                    <select
+                                        id="status-theme"
+                                        className={fieldClass}
+                                        value={data.theme}
+                                        onChange={(e) =>
+                                            setData(
+                                                'theme',
+                                                e.target.value as Page['theme'],
+                                            )
+                                        }
+                                    >
+                                        <option value="auto">
+                                            {t('By the visitor')}
+                                        </option>
+                                        <option value="light">
+                                            {t('Light')}
+                                        </option>
+                                        <option value="dark">
+                                            {t('Dark')}
+                                        </option>
+                                    </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="status-accent">
-                                        {t('Colour')}
+                                    <Label htmlFor="status-history">
+                                        {t('History')}
                                     </Label>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        {ACCENTS.map((color) => (
-                                            <button
-                                                key={color}
-                                                type="button"
-                                                onClick={() =>
-                                                    setData('accent', color)
-                                                }
-                                                aria-label={color}
-                                                aria-pressed={
-                                                    data.accent === color
-                                                }
-                                                className={cn(
-                                                    'size-7 rounded-full border-2 border-transparent',
-                                                    data.accent === color &&
-                                                        'border-foreground',
-                                                )}
-                                                style={{ background: color }}
-                                            />
+                                    <select
+                                        id="status-history"
+                                        className={fieldClass}
+                                        value={data.history_days}
+                                        onChange={(e) =>
+                                            setData(
+                                                'history_days',
+                                                Number(e.target.value),
+                                            )
+                                        }
+                                    >
+                                        {[30, 90].map((days) => (
+                                            <option key={days} value={days}>
+                                                {t('Last :days days', {
+                                                    days,
+                                                })}
+                                            </option>
                                         ))}
-                                        <input
-                                            id="status-accent"
-                                            type="color"
-                                            value={data.accent}
+                                    </select>
+                                </div>
+                            </div>
+                            {flag('show_uptime', t('Show availability'))}
+                            {flag(
+                                'show_response_time',
+                                t('Show response time'),
+                            )}
+                        </div>
+
+                        <div className={card}>
+                            <h2 className="font-semibold">{t('Monitors')}</h2>
+                            {monitors.length === 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    {t('No monitors yet')}
+                                </p>
+                            )}
+                            <div className="flex flex-wrap gap-2">
+                                {monitors.map((monitor) => {
+                                    const on = chosen.some(
+                                        (entry) => entry.id === monitor.id,
+                                    );
+
+                                    return (
+                                        <Button
+                                            key={monitor.id}
+                                            type="button"
+                                            size="sm"
+                                            variant={on ? 'default' : 'outline'}
+                                            aria-pressed={on}
+                                            onClick={() => toggle(monitor.id)}
+                                        >
+                                            {monitor.name}
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+                            {chosen.length > 0 && (
+                                <p className="text-xs text-muted-foreground">
+                                    {t(
+                                        'Visitors see the public name and never the address of a monitor.',
+                                    )}
+                                </p>
+                            )}
+                            <ul className="space-y-2">
+                                {chosen.map((entry, position) => (
+                                    <li key={entry.id} className="flex gap-2">
+                                        <Input
+                                            value={entry.label}
+                                            maxLength={100}
+                                            placeholder={
+                                                byId.get(entry.id)!.name
+                                            }
+                                            aria-label={t('Public name')}
                                             onChange={(e) =>
-                                                setData(
-                                                    'accent',
+                                                change(
+                                                    entry.id,
+                                                    'label',
                                                     e.target.value,
                                                 )
                                             }
-                                            className="h-8 w-12 cursor-pointer bg-transparent"
                                         />
-                                    </div>
-                                    <InputError message={errors.accent} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="status-theme">
-                                            {t('Colour mode')}
-                                        </Label>
-                                        <select
-                                            id="status-theme"
-                                            className={fieldClass}
-                                            value={data.theme}
+                                        <Input
+                                            value={entry.section}
+                                            maxLength={60}
+                                            placeholder={t('Section')}
+                                            aria-label={t('Section')}
                                             onChange={(e) =>
-                                                setData(
-                                                    'theme',
-                                                    e.target
-                                                        .value as Page['theme'],
+                                                change(
+                                                    entry.id,
+                                                    'section',
+                                                    e.target.value,
                                                 )
                                             }
-                                        >
-                                            <option value="auto">
-                                                {t('By the visitor')}
-                                            </option>
-                                            <option value="light">
-                                                {t('Light')}
-                                            </option>
-                                            <option value="dark">
-                                                {t('Dark')}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="status-history">
-                                            {t('History')}
-                                        </Label>
-                                        <select
-                                            id="status-history"
-                                            className={fieldClass}
-                                            value={data.history_days}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'history_days',
-                                                    Number(e.target.value),
-                                                )
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            disabled={position === 0}
+                                            aria-label={t('Move up')}
+                                            onClick={() =>
+                                                move(position, position - 1)
                                             }
                                         >
-                                            {[30, 90].map((days) => (
-                                                <option key={days} value={days}>
-                                                    {t('Last :days days', {
-                                                        days,
-                                                    })}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                                {flag('show_uptime', t('Show availability'))}
-                                {flag(
-                                    'show_response_time',
-                                    t('Show response time'),
-                                )}
-                            </div>
-
-                            <div className={card}>
-                                <h2 className="font-semibold">
-                                    {t('Monitors')}
-                                </h2>
-                                {monitors.length === 0 && (
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('No monitors yet')}
-                                    </p>
-                                )}
-                                <div className="flex flex-wrap gap-2">
-                                    {monitors.map((monitor) => {
-                                        const on = chosen.some(
-                                            (entry) => entry.id === monitor.id,
-                                        );
-
-                                        return (
-                                            <Button
-                                                key={monitor.id}
-                                                type="button"
-                                                size="sm"
-                                                variant={
-                                                    on ? 'default' : 'outline'
-                                                }
-                                                aria-pressed={on}
-                                                onClick={() =>
-                                                    toggle(monitor.id)
-                                                }
-                                            >
-                                                {monitor.name}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                                {chosen.length > 0 && (
-                                    <p className="text-xs text-muted-foreground">
-                                        {t(
-                                            'Visitors see the public name and never the address of a monitor.',
-                                        )}
-                                    </p>
-                                )}
-                                <ul className="space-y-2">
-                                    {chosen.map((entry, position) => (
-                                        <li
-                                            key={entry.id}
-                                            className="flex gap-2"
+                                            <ArrowUp className="size-4" />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            disabled={
+                                                position === chosen.length - 1
+                                            }
+                                            aria-label={t('Move down')}
+                                            onClick={() =>
+                                                move(position, position + 1)
+                                            }
                                         >
-                                            <Input
-                                                value={entry.label}
-                                                maxLength={100}
-                                                placeholder={
-                                                    byId.get(entry.id)!.name
-                                                }
-                                                aria-label={t('Public name')}
-                                                onChange={(e) =>
-                                                    change(
-                                                        entry.id,
-                                                        'label',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                            <Input
-                                                value={entry.section}
-                                                maxLength={60}
-                                                placeholder={t('Section')}
-                                                aria-label={t('Section')}
-                                                onChange={(e) =>
-                                                    change(
-                                                        entry.id,
-                                                        'section',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                disabled={position === 0}
-                                                aria-label={t('Move up')}
-                                                onClick={() =>
-                                                    move(position, position - 1)
-                                                }
-                                            >
-                                                <ArrowUp className="size-4" />
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                disabled={
-                                                    position ===
-                                                    chosen.length - 1
-                                                }
-                                                aria-label={t('Move down')}
-                                                onClick={() =>
-                                                    move(position, position + 1)
-                                                }
-                                            >
-                                                <ArrowDown className="size-4" />
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                                            <ArrowDown className="size-4" />
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
 
-                            <div className="flex flex-wrap gap-2">
-                                <Button
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    {t('Save')}
+                        <div className="flex flex-wrap gap-2">
+                            <Button type="submit" disabled={form.processing}>
+                                {t('Save')}
+                            </Button>
+                            {page.is_published && (
+                                <Button variant="outline" asChild>
+                                    <a
+                                        href={page.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <ExternalLink className="size-4" />
+                                        {t('Open page')}
+                                    </a>
                                 </Button>
-                                {page.is_published && (
-                                    <Button variant="outline" asChild>
-                                        <a
-                                            href={page.url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            <ExternalLink className="size-4" />
-                                            {t('Open page')}
-                                        </a>
-                                    </Button>
-                                )}
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    className="ml-auto text-destructive hover:text-destructive"
-                                    onClick={remove}
-                                >
-                                    <Trash2 className="size-4" />
-                                    {t('Delete')}
-                                </Button>
-                            </div>
-                        </form>
-
-                        <CustomDomain
-                            // Saving another domain starts the card over.
-                            key={page.domain.name ?? ''}
-                            pageId={page.id}
-                            domain={page.domain}
-                        />
-                    </div>
+                            )}
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="ml-auto text-destructive hover:text-destructive"
+                                onClick={remove}
+                            >
+                                <Trash2 className="size-4" />
+                                {t('Delete')}
+                            </Button>
+                        </div>
+                    </form>
 
                     <div className="min-w-0 space-y-2 @4xl:sticky @4xl:top-4">
                         <p className="text-sm font-medium text-muted-foreground">
