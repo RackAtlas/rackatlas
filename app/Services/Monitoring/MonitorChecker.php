@@ -70,7 +70,11 @@ class MonitorChecker
                 $pool->as((string) $id)
                     ->timeout($monitor->timeout_seconds)
                     ->connectTimeout($monitor->timeout_seconds)
-                    ->withUserAgent('RackAtlas-Monitor')
+                    ->withUserAgent(config('monitoring.user_agent'))
+                    ->withHeaders([
+                        'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                        'Accept-Language' => 'sk,cs;q=0.9,en;q=0.8',
+                    ])
                     ->withOptions([
                         'curl' => [CURLOPT_RESOLVE => ["{$url->getHost()}:{$port}:{$ip}"]],
                         'allow_redirects' => [

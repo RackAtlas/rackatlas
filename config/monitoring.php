@@ -8,6 +8,9 @@ return [
 
     'max_per_team' => (int) env('MONITORING_MAX_PER_TEAM', 50),
 
+    // Firewalls of many websites answer 403 to anything that does not look like a browser.
+    'user_agent' => env('MONITORING_USER_AGENT') ?: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 RackAtlas-Monitor/1.0',
+
     // How long the results of single checks are kept.
     'keep_days' => 7,
 

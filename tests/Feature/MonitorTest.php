@@ -53,6 +53,17 @@ class MonitorTest extends TestCase
             ->where('monitors.0.uptime_day', 100));
     }
 
+    public function test_websites_are_asked_like_a_browser_would_ask(): void
+    {
+        Http::fake(['*' => Http::response('ok')]);
+        Monitor::factory()->create();
+
+        $this->artisan('monitors:check');
+
+        Http::assertSent(fn ($request) => str_starts_with($request->header('User-Agent')[0], 'Mozilla/5.0')
+            && $request->hasHeader('Accept-Language'));
+    }
+
     public function test_the_team_is_told_once_when_it_goes_down_and_once_when_it_is_back(): void
     {
         Notification::fake();
